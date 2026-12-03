@@ -99,8 +99,10 @@ off what is done and name the exact function or field that satisfies it.
       name),
       `run_strikes` (strike running / new strike), `build_live_content`
       (which page is showing), `policy_label` (locked policy),
-      `total_artifact_bonus` (placed or not), `add_artifact_copy` (duplicate
-      or new), `run_expedition` (can afford), `can_place_bet` (bet limits),
+      `total_artifact_bonus` (placed or not), `artifact_stat_bonus` (which
+      stat), `available_rarity` (rarity fully found), `expedition_batch_size`
+      (fewer left than asked), `build_expedition_controls` (nothing left),
+      `run_expedition` (can afford, anything left), `can_place_bet` (bet limits),
       `roll_prompt` (difficulty), `start_typing_round` (bet accepted),
       `buy_research` (can buy), `is_requirement_met` (research needed),
       `nav_label` (War badge), `build_research_chips` (research
@@ -157,8 +159,9 @@ off what is done and name the exact function or field that satisfies it.
       `build_event_chips` (warning or running)
 - [x] At least 1 loop over the list/dict of dataclass instances, used in a
       meaningful way — _where (main answer):_ `total_artifact_bonus` loops
-      over `state.owned_artifacts`, skips unplaced artifacts, and totals the
-      bonuses that feed `calculate_total_bonus` and income. _Also:_
+      over `state.owned_artifacts`, skips unplaced artifacts, and totals one
+      stat's bonuses, which feed stocking, delivery, customers, income
+      (`calculate_total_bonus`), and air defense damage (`boosted_dps`). _Also:_
       `total_item_effect` (loops over
       `state.buy_items` to total each stat), `build_buy_list`,
       `total_goods_bonus` (`state.goods_types`), `total_strike_risk` and the

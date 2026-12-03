@@ -543,13 +543,27 @@ trigger an event now, reach the next contribution gate, jump to Wave 31
 with its requirements met), plus one button per tick speed
 (`debug_set_speed`), for demos and play-testing.
 
-**Artifacts page (gacha):** pay for expeditions (buttons for X1, X5, X10,
-X100; price grows only slightly) to get random artifacts with rarity tiers
-(e.g. common / rare / legendary with weighted odds). Artifacts are NOT
-equally good. Duplicates increase that artifact's copy count/level. Only
-artifacts placed in the 6x2 grid (12 slots) give bonuses. An "Organize" page
-uses one SelectBox per slot to choose which owned artifact goes there.
-Adjacency bonuses come in a later phase.
+**Artifacts page (gacha, overhaul phase 7):** pay for expeditions
+(buttons X1, X5, X10, X100; each expedition costs `EXPEDITION_COST_GROWTH`
+(6%) more than the last). The player owns at most one of each of the 20
+`ARTIFACT_ROWS` (11 common, 6 rare, 3 legendary; `RARITY_WEIGHTS`
+85/13/2). An expedition finds only unowned artifacts: `roll_rarity`, then
+`available_rarity` moves on to the next rarity with one left, and
+`roll_artifact_row` picks among `unowned_rows_of_rarity`.
+`expedition_batch_size` shrinks a batch to what is left (`run_expedition`,
+`build_expedition_controls`; "Nothing left to find." when all 20 are
+owned). Each artifact boosts one or two stats (`STAT_` order:
+procurement = stocking, delivery, marketing = customers, income, war =
+defense damage; `artifact_stat_bonus`, `total_artifact_bonus(owned,
+stat)`), feeding `total_stocking_bonus`, `total_delivery_bonus`,
+`current_market_size`, `calculate_total_bonus`, and `boosted_dps` (the
+War page and `run_wave`). Legendary abilities: `Artifact.ability`
+(`ABILITY_CASINO_WIN` on the Divine Guardians of the Eastern Wind;
+`has_placed_ability`). Only artifacts placed in the 6x2 grid (12 slots)
+count. The bonus summary merges them into one line
+(`artifact_summary_effects`). An "Organize" page uses one SelectBox per
+slot to choose which owned artifact goes there. Adjacency bonuses come in
+a later phase.
 
 **Casino page:** deliberately silly games of chance/skill using in-game money.
 First game: a typing test — pick a difficulty (SelectBox), type the prompt

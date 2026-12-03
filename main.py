@@ -1456,55 +1456,98 @@ RARITY_RARE = "rare"
 RARITY_LEGENDARY = "legendary"
 # Each row: rarity and its weight. Weights add up to 100, so they read as %.
 RARITY_WEIGHTS = [
-    [RARITY_COMMON, 70],
-    [RARITY_RARE, 25],
-    [RARITY_LEGENDARY, 5],
+    [RARITY_COMMON, 85],
+    [RARITY_RARE, 13],
+    [RARITY_LEGENDARY, 2],
 ]
 
-# Each row: emoji, name, rarity, income bonus as a fraction, and description.
+# The stats an artifact can boost, in the order of each row's bonus list.
+STAT_PROCUREMENT = 0
+STAT_DELIVERY = 1
+STAT_MARKETING = 2
+STAT_INCOME = 3
+STAT_WAR = 4
+# What each stat is called in effect text, in the same order. Procurement
+# raises stocking, Marketing raises customers, War raises defense damage.
+STAT_LABELS = ["stocking", "delivery", "customers", "income", "defense"]
+
+# Legendary abilities (Artifact.ability); "" means none.
+ABILITY_NONE = ""
+ABILITY_CASINO_WIN = "casino_win"
+CASINO_WIN_TEXT = "Ability: every casino game is an instant win."
+NOTHING_LEFT_TEXT = "Nothing left to find."
+
+# Each row: emoji, name, rarity, bonuses as fractions in STAT_ order
+# [procurement, delivery, marketing, income, war], description, ability.
+# 11 common (one small stat), 6 rare (one larger stat or two small ones),
+# 3 legendary (big boosts). The player owns at most one of each.
 ARTIFACT_ROWS = [
-    ["📎", "Ceremonial Paperclip", RARITY_COMMON, 0.01,
-     "Held the Q3 merger together. Also some receipts."],
-    ["🧾", "Infinite Receipt", RARITY_COMMON, 0.015,
-     "Legal confirms that it is, technically, still printing."],
-    ["☕", "Mug of Eternal Lukewarmness", RARITY_COMMON, 0.02,
-     "Never hot, never cold. Much like the benefits package."],
-    ["🪑", "Ergonomic Stool of Compliance", RARITY_COMMON, 0.02,
-     "Designed so that nobody sits for longer than policy allows."],
-    ["🏷️", "Clearance Sticker of Destiny", RARITY_COMMON, 0.025,
-     "Everything must go. Including, eventually, you."],
-    ["🖊️", "Pen Chained to the Desk", RARITY_COMMON, 0.03,
-     "Our most trusted long-term asset retention program."],
-    ["🗿", "Head of Human Resources", RARITY_RARE, 0.05,
-     "Stone-faced and unmoved by your complaint. Exceeds expectations."],
-    ["📠", "Fax Machine of the Ancients", RARITY_RARE, 0.06,
-     "Still the only device approved by the accounting department."],
-    ["🦆", "Senior Rubber Duck Consultant", RARITY_RARE, 0.07,
-     "Bills by the hour to listen. Has never once disagreed."],
-    ["📊", "Upward-Only Chart", RARITY_RARE, 0.08,
-     "The axes are unlabeled, so the investors are thrilled."],
-    ["🧿", "Eye of the Shift Supervisor", RARITY_RARE, 0.10,
-     "Sees every bathroom break. Forgives none of them."],
+    ["📎", "Ceremonial Paperclip", RARITY_COMMON, [0.03, 0, 0, 0, 0],
+     "Held the Q3 merger together. Also some receipts.", ABILITY_NONE],
+    ["🪑", "Ergonomic Stool of Compliance", RARITY_COMMON, [0.04, 0, 0, 0, 0],
+     "Designed so that nobody sits for longer than policy allows.",
+     ABILITY_NONE],
+    ["☕", "Mug of Eternal Lukewarmness", RARITY_COMMON, [0, 0.03, 0, 0, 0],
+     "Never hot, never cold. Much like the benefits package.",
+     ABILITY_NONE],
+    ["🧿", "Eye of the Shift Supervisor", RARITY_COMMON, [0, 0.04, 0, 0, 0],
+     "Sees every bathroom break. Forgives none of them.", ABILITY_NONE],
+    ["🏷️", "Clearance Sticker of Destiny", RARITY_COMMON, [0, 0, 0.03, 0, 0],
+     "Everything must go. Including, eventually, you.", ABILITY_NONE],
+    ["🔑", "Key to the Executive Washroom", RARITY_COMMON,
+     [0, 0, 0.04, 0, 0],
+     "Opens nothing. Impresses everyone.", ABILITY_NONE],
+    ["🧾", "Infinite Receipt", RARITY_COMMON, [0, 0, 0, 0.02, 0],
+     "Legal confirms that it is, technically, still printing.",
+     ABILITY_NONE],
+    ["🖊️", "Pen Chained to the Desk", RARITY_COMMON, [0, 0, 0, 0.03, 0],
+     "Our most trusted long-term asset retention program.", ABILITY_NONE],
+    ["🏆", "Employee of the Millennium", RARITY_COMMON, [0, 0, 0, 0.03, 0],
+     "Awarded to the only worker who never requested a day off.",
+     ABILITY_NONE],
+    ["🧯", "Decorative Fire Extinguisher", RARITY_COMMON, [0, 0, 0, 0, 0.05],
+     "Inspected every year by the same intern. Never once used.",
+     ABILITY_NONE],
+    ["🔭", "Gift Shop Binoculars", RARITY_COMMON, [0, 0, 0, 0, 0.05],
+     "Spots incoming drones almost as early as hearing them does.",
+     ABILITY_NONE],
+    ["🗿", "Head of Human Resources", RARITY_RARE, [0, 0, 0, 0.06, 0],
+     "Stone-faced and unmoved by your complaint. Exceeds expectations.",
+     ABILITY_NONE],
+    ["📠", "Fax Machine of the Ancients", RARITY_RARE, [0, 0.08, 0, 0, 0],
+     "Still the only device approved by the accounting department.",
+     ABILITY_NONE],
+    ["🦆", "Senior Rubber Duck Consultant", RARITY_RARE,
+     [0.05, 0.03, 0, 0, 0],
+     "Bills by the hour to listen. Has never once disagreed.",
+     ABILITY_NONE],
+    ["📊", "Upward-Only Chart", RARITY_RARE, [0, 0, 0.05, 0.04, 0],
+     "The axes are unlabeled, so the investors are thrilled.",
+     ABILITY_NONE],
     # These two also slow the war's threat meter while placed
     # (THREAT_GROWTH_REDUCTIONS).
-    ["🪖", HARD_HAT_ARTIFACT, RARITY_RARE, 0.02,
-     "Protects against falling debris and follow-up questions."],
-    ["📻", RADIO_ARTIFACT, RARITY_LEGENDARY, 0.10,
-     "Only plays good news. Every station. Even the weather."],
-    ["👑", "Crown of Synergy", RARITY_LEGENDARY, 0.20,
-     "Whoever wears it may say 'circle back' without consequence."],
-    ["🏆", "Employee of the Millennium", RARITY_LEGENDARY, 0.30,
-     "Awarded to the only worker who never requested a day off."],
-    ["💼", "Golden Parachute", RARITY_LEGENDARY, 0.40,
-     "Opens automatically the moment anyone asks about the audit."],
+    ["🪖", HARD_HAT_ARTIFACT, RARITY_RARE, [0, 0, 0, 0, 0.10],
+     "Protects against falling debris and follow-up questions.",
+     ABILITY_NONE],
+    ["📻", RADIO_ARTIFACT, RARITY_RARE, [0, 0, 0.06, 0, 0],
+     "Only plays good news. Every station. Even the weather.",
+     ABILITY_NONE],
+    ["👑", "Crown of Synergy", RARITY_LEGENDARY, [0, 0.10, 0.15, 0, 0],
+     "Whoever wears it may say 'circle back' without consequence.",
+     ABILITY_NONE],
+    ["💼", "Golden Parachute", RARITY_LEGENDARY, [0.10, 0, 0, 0.20, 0],
+     "Opens automatically the moment anyone asks about the audit.",
+     ABILITY_NONE],
+    ["🐉", "Divine Guardians of the Eastern Wind", RARITY_LEGENDARY,
+     [0, 0, 0, 0, 0.20],
+     "Two jade lions from an airport gift shop. The casino has banned "
+     "them twice.", ABILITY_CASINO_WIN],
 ]
-
-# Each duplicate adds this fraction of the artifact's base bonus.
-COPY_BONUS_FRACTION = 0.10
 
 EXPEDITION_AMOUNTS = [1, 5, 10, 100]
 EXPEDITION_BASE_COST = 500.0
-EXPEDITION_COST_GROWTH = 1.01
+# Each expedition costs this much more than the one before it.
+EXPEDITION_COST_GROWTH = 1.06
 
 GRID_ROWS = 2
 GRID_COLUMNS = 6
@@ -2168,17 +2211,25 @@ class Artifact:
         emoji: The placeholder picture.
         name: The artifact's name.
         rarity: One of the RARITY_ constants.
-        income_bonus: The income bonus of one copy, as a fraction.
+        procurement_bonus: Extra stocking while placed, as a fraction.
+        delivery_bonus: Extra delivery while placed, as a fraction.
+        marketing_bonus: Extra customers while placed, as a fraction.
+        income_bonus: Extra income while placed, as a fraction.
+        war_bonus: Extra air defense damage while placed, as a fraction.
         description: The funny corporate flavor text.
-        copies: How many copies the player has found.
+        ability: A legendary ability (ABILITY_ constant), or ABILITY_NONE.
         slot: The grid slot it sits in (0-11), or NOT_PLACED.
     """
     emoji: str
     name: str
     rarity: str
+    procurement_bonus: float
+    delivery_bonus: float
+    marketing_bonus: float
     income_bonus: float
+    war_bonus: float
     description: str
-    copies: int
+    ability: str
     slot: int
 
 
@@ -2875,21 +2926,33 @@ def make_certain_strike_state() -> State:
     return state
 
 
-def make_test_artifact(name: str, income_bonus: float, copies: int,
+def make_test_artifact(name: str, income_bonus: float,
                        slot: int) -> Artifact:
-    """Build a simple common Artifact for tests.
+    """Build a simple common Artifact for tests that only boosts income.
 
     Args:
         name: The artifact's name.
-        income_bonus: The income bonus of one copy.
-        copies: How many copies are owned.
+        income_bonus: The income bonus while placed.
         slot: The grid slot, or NOT_PLACED.
 
     Returns:
         A new common Artifact with the emoji "A".
     """
-    return Artifact("A", name, RARITY_COMMON, income_bonus, "Test", copies,
-                    slot)
+    return Artifact("A", name, RARITY_COMMON, 0.0, 0.0, 0.0, income_bonus,
+                    0.0, "Test", ABILITY_NONE, slot)
+
+
+def make_war_artifact(slot: int) -> Artifact:
+    """Build a legendary test Artifact with +50% defense and the casino win.
+
+    Args:
+        slot: The grid slot, or NOT_PLACED.
+
+    Returns:
+        A new legendary Artifact named "Guard".
+    """
+    return Artifact("G", "Guard", RARITY_LEGENDARY, 0.0, 0.0, 0.0, 0.0, 0.5,
+                    "Test", ABILITY_CASINO_WIN, slot)
 
 
 # The clock reading (in seconds) at which test typing rounds begin.
@@ -2931,8 +2994,8 @@ def make_artifact_state() -> State:
         is not placed.
     """
     state = make_new_state()
-    state.owned_artifacts = [make_test_artifact("Alpha", 0.1, 1, 0),
-                             make_test_artifact("Beta", 0.5, 1, NOT_PLACED)]
+    state.owned_artifacts = [make_test_artifact("Alpha", 0.1, 0),
+                             make_test_artifact("Beta", 0.5, NOT_PLACED)]
     return state
 
 
@@ -5705,10 +5768,10 @@ assert_equal(threat_growth_reduction(make_new_state().research, []), 0.0)
 # Done research counts; an artifact counts only once it is placed.
 assert_equal(threat_growth_reduction(
     [make_test_research(SHELTER_RESEARCH, "", True)],
-    [make_test_artifact(RADIO_ARTIFACT, 0.1, 1, NOT_PLACED)]), 0.25)
+    [make_test_artifact(RADIO_ARTIFACT, 0.1, NOT_PLACED)]), 0.25)
 assert_equal(threat_growth_reduction(
     [make_test_research(SHELTER_RESEARCH, "", True)],
-    [make_test_artifact(RADIO_ARTIFACT, 0.1, 1, 0)]), 0.5)
+    [make_test_artifact(RADIO_ARTIFACT, 0.1, 0)]), 0.5)
 
 
 def threat_extra_attackers(threat: float, wave_size: int) -> list[int]:
@@ -5863,6 +5926,92 @@ def total_dps(defenses: list[DefenseEquipment], altitude: str) -> float:
 assert_equal(total_dps(make_new_state().defenses, ALTITUDE_LOW), 30.0)
 assert_equal(total_dps(make_new_state().defenses, ALTITUDE_MEDIUM), 16.0)
 assert_equal(total_dps(make_new_state().defenses, ALTITUDE_HIGH), 0.0)
+
+
+def artifact_stat_bonus(artifact: Artifact, stat: int) -> float:
+    """Read how much an artifact boosts one stat.
+
+    Args:
+        artifact: The artifact to measure.
+        stat: One of the STAT_ constants.
+
+    Returns:
+        The bonus as a fraction, where 0.5 means +50%.
+    """
+    if stat == STAT_PROCUREMENT:
+        return artifact.procurement_bonus
+    elif stat == STAT_DELIVERY:
+        return artifact.delivery_bonus
+    elif stat == STAT_MARKETING:
+        return artifact.marketing_bonus
+    elif stat == STAT_INCOME:
+        return artifact.income_bonus
+    return artifact.war_bonus
+
+
+assert_equal(artifact_stat_bonus(make_test_artifact("A", 0.1, 0),
+                                 STAT_INCOME), 0.1)
+assert_equal(artifact_stat_bonus(make_test_artifact("A", 0.1, 0),
+                                 STAT_WAR), 0.0)
+assert_equal(artifact_stat_bonus(make_war_artifact(0), STAT_WAR), 0.5)
+
+
+def total_artifact_bonus(owned_artifacts: list[Artifact], stat: int) -> float:
+    """Total one stat's bonuses from the artifacts placed in the grid.
+
+    REQUIREMENT: This is the project's main loop over a list of dataclass
+    instances. It visits each Artifact in state.owned_artifacts, skips any
+    that aren't in the grid, and adds the rest into the chosen bonus.
+
+    Args:
+        owned_artifacts: Every artifact the player owns.
+        stat: One of the STAT_ constants.
+
+    Returns:
+        The combined bonus as a fraction.
+    """
+    total = 0.0
+    for artifact in owned_artifacts:
+        if artifact.slot != NOT_PLACED:
+            total = total + artifact_stat_bonus(artifact, stat)
+    return total
+
+
+assert_equal(total_artifact_bonus([], STAT_INCOME), 0.0)
+# Only Alpha is placed, so Beta's +50% must not count.
+assert_equal(total_artifact_bonus(make_artifact_state().owned_artifacts,
+                                  STAT_INCOME), 0.1)
+assert_equal(total_artifact_bonus(make_artifact_state().owned_artifacts,
+                                  STAT_WAR), 0.0)
+
+
+def boosted_dps(state: State, altitude: str) -> float:
+    """Find the air defense damage per second, raised by placed artifacts.
+
+    Args:
+        state: The current game state.
+        altitude: One of the ALTITUDE_ constants.
+
+    Returns:
+        total_dps x (1 + the placed artifacts' war effectiveness).
+    """
+    war_bonus = total_artifact_bonus(state.owned_artifacts, STAT_WAR)
+    return total_dps(state.defenses, altitude) * (1 + war_bonus)
+
+
+def make_war_artifact_state() -> State:
+    """Build a new-game State with a +50% defense artifact placed.
+
+    Returns:
+        A new-game State whose grid holds the test Guard artifact.
+    """
+    state = make_new_state()
+    state.owned_artifacts = [make_war_artifact(0)]
+    return state
+
+
+assert_equal(boosted_dps(make_new_state(), ALTITUDE_LOW), 30.0)
+assert_equal(boosted_dps(make_war_artifact_state(), ALTITUDE_LOW), 45.0)
 
 
 def damage_attackers(attackers: list[Attacker], altitude: str,
@@ -6331,7 +6480,7 @@ def run_wave(state: State, interval_ms: int) -> None:
     """
     leftovers = []
     for altitude in ALTITUDES:
-        damage = total_dps(state.defenses, altitude) * interval_ms / 1000
+        damage = boosted_dps(state, altitude) * interval_ms / 1000
         leftovers.append(damage_attackers(state.attackers, altitude, damage))
     spill_damage(state.attackers, leftovers)
     run_spawners(state.attackers, interval_ms,
@@ -7745,49 +7894,6 @@ assert_equal(total_goods_income_bonus(make_war_state()), 0.0)
 # Artifacts: expeditions, copies, and the grid
 # ---------------------------------------------------------------------------
 
-def artifact_bonus(artifact: Artifact) -> float:
-    """Calculate an artifact's income bonus, including its duplicates.
-
-    Args:
-        artifact: The artifact to measure.
-
-    Returns:
-        The bonus as a fraction, where 0.5 means +50%.
-    """
-    extra_copies = artifact.copies - 1
-    return artifact.income_bonus * (1 + COPY_BONUS_FRACTION * extra_copies)
-
-
-assert_equal(artifact_bonus(make_test_artifact("A", 0.1, 1, 0)), 0.1)
-assert_equal(round(artifact_bonus(make_test_artifact("A", 0.1, 6, 0)), 3),
-             0.15)
-
-
-def total_artifact_bonus(owned_artifacts: list[Artifact]) -> float:
-    """Total the income bonuses of the artifacts placed in the grid.
-
-    REQUIREMENT: This is the project's main loop over a list of dataclass
-    instances. It visits each Artifact in state.owned_artifacts, skips any
-    that aren't in the grid, and adds the rest into the income bonus.
-
-    Args:
-        owned_artifacts: Every artifact the player owns.
-
-    Returns:
-        The combined bonus as a fraction.
-    """
-    total = 0.0
-    for artifact in owned_artifacts:
-        if artifact.slot != NOT_PLACED:
-            total = total + artifact_bonus(artifact)
-    return total
-
-
-assert_equal(total_artifact_bonus([]), 0.0)
-# Only Alpha is placed, so Beta's +50% must not count.
-assert_equal(total_artifact_bonus(make_artifact_state().owned_artifacts), 0.1)
-
-
 def expedition_cost(expeditions_bought: int) -> float:
     """Calculate the price of the next single expedition.
 
@@ -7801,7 +7907,7 @@ def expedition_cost(expeditions_bought: int) -> float:
 
 
 assert_equal(expedition_cost(0), EXPEDITION_BASE_COST)
-assert_equal(round(expedition_cost(1), 2), 505.0)
+assert_equal(round(expedition_cost(1), 2), 530.0)
 
 
 def expedition_batch_cost(expeditions_bought: int, count: int) -> float:
@@ -7821,7 +7927,7 @@ def expedition_batch_cost(expeditions_bought: int, count: int) -> float:
 
 
 assert_equal(expedition_batch_cost(0, 0), 0.0)
-assert_equal(round(expedition_batch_cost(0, 2), 2), 1005.0)
+assert_equal(round(expedition_batch_cost(0, 2), 2), 1030.0)
 
 
 def expedition_money_required(expeditions_bought: int, count: int,
@@ -7901,10 +8007,10 @@ def rarity_for_roll(roll: int) -> str:
 
 
 assert_equal(rarity_for_roll(1), RARITY_COMMON)
-assert_equal(rarity_for_roll(70), RARITY_COMMON)
-assert_equal(rarity_for_roll(71), RARITY_RARE)
-assert_equal(rarity_for_roll(95), RARITY_RARE)
-assert_equal(rarity_for_roll(96), RARITY_LEGENDARY)
+assert_equal(rarity_for_roll(85), RARITY_COMMON)
+assert_equal(rarity_for_roll(86), RARITY_RARE)
+assert_equal(rarity_for_roll(98), RARITY_RARE)
+assert_equal(rarity_for_roll(99), RARITY_LEGENDARY)
 assert_equal(rarity_for_roll(100), RARITY_LEGENDARY)
 
 
@@ -7919,10 +8025,33 @@ def roll_rarity() -> str:
     return rarity_for_roll(random.randint(1, total_rarity_weight()))
 
 
-def artifact_rows_of_rarity(rarity: str) -> list[list]:
-    """Find the catalog rows with a given rarity.
+def is_artifact_owned(owned_artifacts: list[Artifact], name: str) -> bool:
+    """Check whether the player already owns the artifact with a name.
 
     Args:
+        owned_artifacts: Every artifact the player owns.
+        name: The artifact name to look for.
+
+    Returns:
+        True if an owned artifact has that name.
+    """
+    for artifact in owned_artifacts:
+        if artifact.name == name:
+            return True
+    return False
+
+
+assert_equal(is_artifact_owned(make_artifact_state().owned_artifacts,
+                               "Beta"), True)
+assert_equal(is_artifact_owned([], "Beta"), False)
+
+
+def unowned_rows_of_rarity(owned_artifacts: list[Artifact],
+                           rarity: str) -> list[list]:
+    """Find the catalog rows of a rarity that the player doesn't own yet.
+
+    Args:
+        owned_artifacts: Every artifact the player owns.
         rarity: The rarity to look for.
 
     Returns:
@@ -7930,30 +8059,164 @@ def artifact_rows_of_rarity(rarity: str) -> list[list]:
     """
     matching_rows = []
     for row in ARTIFACT_ROWS:
-        if row[2] == rarity:
+        if row[2] == rarity and not is_artifact_owned(owned_artifacts,
+                                                       row[1]):
             matching_rows.append(row)
     return matching_rows
 
 
-assert_equal(len(artifact_rows_of_rarity(RARITY_COMMON)), 6)
-assert_equal(len(artifact_rows_of_rarity(RARITY_RARE)), 6)
-assert_equal(len(artifact_rows_of_rarity(RARITY_LEGENDARY)), 4)
-assert_equal(artifact_rows_of_rarity("imaginary"), [])
+assert_equal(len(unowned_rows_of_rarity([], RARITY_COMMON)), 11)
+assert_equal(len(unowned_rows_of_rarity([], RARITY_RARE)), 6)
+assert_equal(len(unowned_rows_of_rarity([], RARITY_LEGENDARY)), 3)
+assert_equal(unowned_rows_of_rarity([], "imaginary"), [])
+# Owning the Propaganda Radio leaves 5 rare artifacts to find.
+assert_equal(len(unowned_rows_of_rarity(
+    [make_test_artifact(RADIO_ARTIFACT, 0.0, NOT_PLACED)], RARITY_RARE)), 5)
 
 
-def roll_artifact_row(rarity: str) -> list:
-    """Randomly choose one catalog row of the given rarity.
+def count_unowned_artifacts(owned_artifacts: list[Artifact]) -> int:
+    """Count the catalog artifacts the player hasn't found yet.
+
+    Args:
+        owned_artifacts: Every artifact the player owns.
+
+    Returns:
+        How many ARTIFACT_ROWS are not owned.
+    """
+    count = 0
+    for row in ARTIFACT_ROWS:
+        if not is_artifact_owned(owned_artifacts, row[1]):
+            count = count + 1
+    return count
+
+
+assert_equal(count_unowned_artifacts([]), len(ARTIFACT_ROWS))
+assert_equal(count_unowned_artifacts(
+    [make_test_artifact(RADIO_ARTIFACT, 0.0, NOT_PLACED)]),
+    len(ARTIFACT_ROWS) - 1)
+
+
+def own_every_artifact_of(rarity: str) -> list[Artifact]:
+    """Build a collection holding every catalog artifact of one rarity.
+
+    Args:
+        rarity: The rarity to collect.
+
+    Returns:
+        One unplaced test artifact per catalog row of that rarity.
+    """
+    owned_artifacts = []
+    for row in unowned_rows_of_rarity([], rarity):
+        owned_artifacts.append(make_test_artifact(row[1], 0.0, NOT_PLACED))
+    return owned_artifacts
+
+
+def available_rarity(owned_artifacts: list[Artifact], rarity: str) -> str:
+    """Pick the rarity an expedition finds, skipping fully found ones.
+
+    If every artifact of the rolled rarity is owned, the next rarity in
+    RARITY_WEIGHTS that still has one is used instead (wrapping around).
+
+    Args:
+        owned_artifacts: Every artifact the player owns.
+        rarity: The rarity that was rolled.
+
+    Returns:
+        A rarity with an unowned artifact, or "" if every one is owned.
+    """
+    start = 0
+    for index in range(len(RARITY_WEIGHTS)):
+        if RARITY_WEIGHTS[index][0] == rarity:
+            start = index
+    for step in range(len(RARITY_WEIGHTS)):
+        row = RARITY_WEIGHTS[(start + step) % len(RARITY_WEIGHTS)]
+        if len(unowned_rows_of_rarity(owned_artifacts, row[0])) > 0:
+            return row[0]
+    return ""
+
+
+assert_equal(available_rarity([], RARITY_RARE), RARITY_RARE)
+# Every common is owned, so a common roll finds a rare one instead.
+assert_equal(available_rarity(own_every_artifact_of(RARITY_COMMON),
+                              RARITY_COMMON), RARITY_RARE)
+# Every legendary is owned, so the search wraps around to common.
+assert_equal(available_rarity(own_every_artifact_of(RARITY_LEGENDARY),
+                              RARITY_LEGENDARY), RARITY_COMMON)
+
+
+def own_every_artifact() -> list[Artifact]:
+    """Build a collection holding every catalog artifact.
+
+    Returns:
+        One unplaced test artifact per row of ARTIFACT_ROWS.
+    """
+    return (own_every_artifact_of(RARITY_COMMON)
+            + own_every_artifact_of(RARITY_RARE)
+            + own_every_artifact_of(RARITY_LEGENDARY))
+
+
+assert_equal(available_rarity(own_every_artifact(), RARITY_COMMON), "")
+
+
+def expedition_batch_size(owned_artifacts: list[Artifact],
+                          count: int) -> int:
+    """Shrink an expedition batch to the artifacts still left to find.
+
+    Args:
+        owned_artifacts: Every artifact the player owns.
+        count: How many expeditions the player asked for.
+
+    Returns:
+        The smaller of count and the number of unowned artifacts.
+    """
+    left = count_unowned_artifacts(owned_artifacts)
+    if count > left:
+        return left
+    return count
+
+
+assert_equal(expedition_batch_size([], 5), 5)
+assert_equal(expedition_batch_size([], 100), len(ARTIFACT_ROWS))
+assert_equal(expedition_batch_size(own_every_artifact(), 1), 0)
+
+
+def roll_artifact_row(owned_artifacts: list[Artifact], rarity: str) -> list:
+    """Randomly choose one unowned catalog row of the given rarity.
 
     Uses randomness, so it has no unit test.
 
     Args:
-        rarity: The rarity to choose from.
+        owned_artifacts: Every artifact the player owns.
+        rarity: The rarity to choose from; it must have an unowned row.
 
     Returns:
         One row from ARTIFACT_ROWS.
     """
-    rows = artifact_rows_of_rarity(rarity)
+    rows = unowned_rows_of_rarity(owned_artifacts, rarity)
     return rows[random.randint(0, len(rows) - 1)]
+
+
+def has_placed_ability(owned_artifacts: list[Artifact],
+                       ability: str) -> bool:
+    """Check whether a placed artifact gives a legendary ability.
+
+    Args:
+        owned_artifacts: Every artifact the player owns.
+        ability: One of the ABILITY_ constants.
+
+    Returns:
+        True if an artifact in the grid has that ability.
+    """
+    for artifact in owned_artifacts:
+        if artifact.slot != NOT_PLACED and artifact.ability == ability:
+            return True
+    return False
+
+
+assert_equal(has_placed_ability([make_war_artifact(0)], ABILITY_CASINO_WIN),
+             True)
+assert_equal(has_placed_ability([make_war_artifact(NOT_PLACED)],
+                                ABILITY_CASINO_WIN), False)
 
 
 def artifact_label(artifact: Artifact) -> str:
@@ -7968,7 +8231,7 @@ def artifact_label(artifact: Artifact) -> str:
     return artifact.emoji + " " + artifact.name
 
 
-assert_equal(artifact_label(make_test_artifact("Alpha", 0.1, 1, 0)), "A Alpha")
+assert_equal(artifact_label(make_test_artifact("Alpha", 0.1, 0)), "A Alpha")
 
 
 def find_artifact_index(owned_artifacts: list[Artifact], label: str) -> int:
@@ -7993,7 +8256,7 @@ assert_equal(find_artifact_index([], "A Beta"), NOT_FOUND)
 
 
 def artifact_from_row(row: list) -> Artifact:
-    """Build a one-copy, unplaced Artifact from a catalog row.
+    """Build an unplaced Artifact from a catalog row.
 
     Args:
         row: One row of ARTIFACT_ROWS.
@@ -8001,72 +8264,23 @@ def artifact_from_row(row: list) -> Artifact:
     Returns:
         A new Artifact, so the global row is never modified.
     """
-    return Artifact(row[0], row[1], row[2], row[3], row[4], 1, NOT_PLACED)
+    bonuses = row[3]
+    return Artifact(row[0], row[1], row[2], bonuses[STAT_PROCUREMENT],
+                    bonuses[STAT_DELIVERY], bonuses[STAT_MARKETING],
+                    bonuses[STAT_INCOME], bonuses[STAT_WAR], row[4], row[5],
+                    NOT_PLACED)
 
 
-assert_equal(artifact_from_row(["A", "Alpha", RARITY_COMMON, 0.1, "Test"]),
-             make_test_artifact("Alpha", 0.1, 1, NOT_PLACED))
-
-
-def add_artifact_copy(owned_artifacts: list[Artifact], row: list) -> None:
-    """Add a found artifact, or one more copy if it is a duplicate.
-
-    Args:
-        owned_artifacts: Every artifact the player owns; updated here.
-        row: The catalog row that was found.
-    """
-    found = artifact_from_row(row)
-    index = find_artifact_index(owned_artifacts, artifact_label(found))
-    if index == NOT_FOUND:
-        owned_artifacts.append(found)
-    else:
-        owned_artifacts[index].copies = owned_artifacts[index].copies + 1
-
-
-def added_twice_artifacts() -> list[Artifact]:
-    """Add the same catalog row to an empty collection twice.
-
-    Returns:
-        The resulting list of owned artifacts.
-    """
-    owned_artifacts = []
-    row = ["A", "Alpha", RARITY_COMMON, 0.1, "Test"]
-    add_artifact_copy(owned_artifacts, row)
-    add_artifact_copy(owned_artifacts, row)
-    return owned_artifacts
-
-
-assert_equal(added_twice_artifacts(),
-             [make_test_artifact("Alpha", 0.1, 2, NOT_PLACED)])
-
-
-def summarize_finds(find_texts: list[str]) -> list[str]:
-    """Combine repeated expedition finds into one line each.
-
-    Args:
-        find_texts: One line of text for every artifact found.
-
-    Returns:
-        One line per different find, such as "A Alpha x3".
-    """
-    counts = {}
-    for text in find_texts:
-        if text in counts:
-            counts[text] = counts[text] + 1
-        else:
-            counts[text] = 1
-    lines = []
-    for text in counts:
-        lines.append(text + " x" + str(counts[text]))
-    return lines
-
-
-assert_equal(summarize_finds([]), [])
-assert_equal(summarize_finds(["A", "B", "A"]), ["A x2", "B x1"])
+assert_equal(artifact_from_row(["A", "Alpha", RARITY_COMMON,
+                                [0.0, 0.0, 0.0, 0.1, 0.0], "Test",
+                                ABILITY_NONE]),
+             make_test_artifact("Alpha", 0.1, NOT_PLACED))
 
 
 def collect_expedition_finds(state: State, count: int) -> None:
     """Roll each expedition in a batch and record what was found.
+
+    Every expedition finds an artifact the player doesn't own yet.
 
     Uses randomness, so it has no unit test.
 
@@ -8076,11 +8290,12 @@ def collect_expedition_finds(state: State, count: int) -> None:
     """
     find_texts = []
     for expedition in range(count):
-        rarity = roll_rarity()
-        row = roll_artifact_row(rarity)
-        add_artifact_copy(state.owned_artifacts, row)
-        find_texts.append(row[0] + " " + row[1] + " (" + rarity + ")")
-    state.last_expedition_finds = summarize_finds(find_texts)
+        rarity = available_rarity(state.owned_artifacts, roll_rarity())
+        if rarity != "":
+            row = roll_artifact_row(state.owned_artifacts, rarity)
+            state.owned_artifacts.append(artifact_from_row(row))
+            find_texts.append(row[0] + " " + row[1] + " (" + rarity + ")")
+    state.last_expedition_finds = find_texts
 
 
 def slot_choice(owned_artifacts: list[Artifact], slot: int) -> str:
@@ -8157,12 +8372,12 @@ def artifacts_after_placing(choices: list[str]) -> list[Artifact]:
 
 # Choosing Beta moves it in, and Alpha is taken out of the grid.
 assert_equal(artifacts_after_placing(["A Beta", EMPTY_SLOT]),
-             [make_test_artifact("Alpha", 0.1, 1, NOT_PLACED),
-              make_test_artifact("Beta", 0.5, 1, 0)])
+             [make_test_artifact("Alpha", 0.1, NOT_PLACED),
+              make_test_artifact("Beta", 0.5, 0)])
 # An artifact chosen twice stays in the earliest slot.
 assert_equal(artifacts_after_placing([EMPTY_SLOT, "A Beta", "A Beta"]),
-             [make_test_artifact("Alpha", 0.1, 1, NOT_PLACED),
-              make_test_artifact("Beta", 0.5, 1, 1)])
+             [make_test_artifact("Alpha", 0.1, NOT_PLACED),
+              make_test_artifact("Beta", 0.5, 1)])
 
 
 # ---------------------------------------------------------------------------
@@ -8316,7 +8531,7 @@ assert_equal(item_delivery_boost(
 
 
 def total_stocking_bonus(state: State) -> float:
-    """Add the percentage stocking bonuses from policies and research.
+    """Add the percentage stocking bonuses: policies, research, artifacts.
 
     Args:
         state: The current game state.
@@ -8325,7 +8540,8 @@ def total_stocking_bonus(state: State) -> float:
         The combined stocking bonus as a fraction.
     """
     return (total_policy_stocking_bonus(state.policies)
-            + total_research_stocking_bonus(state.research))
+            + total_research_stocking_bonus(state.research)
+            + total_artifact_bonus(state.owned_artifacts, STAT_PROCUREMENT))
 
 
 assert_equal(total_stocking_bonus(make_new_state()), 0.0)
@@ -8333,7 +8549,8 @@ assert_equal(total_stocking_bonus(make_finished_research_state(0)), 0.1)
 
 
 def total_delivery_bonus(state: State) -> float:
-    """Add the percentage delivery bonuses from policies, research, items.
+    """Add the percentage delivery bonuses: policies, research, items,
+    and placed artifacts.
 
     Args:
         state: The current game state.
@@ -8343,7 +8560,8 @@ def total_delivery_bonus(state: State) -> float:
     """
     return (total_policy_delivery_bonus(state.policies)
             + total_research_delivery_bonus(state.research)
-            + item_delivery_boost(state.buy_items))
+            + item_delivery_boost(state.buy_items)
+            + total_artifact_bonus(state.owned_artifacts, STAT_DELIVERY))
 
 
 assert_equal(total_delivery_bonus(make_new_state()), 0.0)
@@ -8511,12 +8729,17 @@ def current_market_size(state: State) -> int:
 
     Returns:
         MARKET_SIZE plus the customers added by Marketing items, completed
-        research, owned logistics companies, and the starting location.
+        research, owned logistics companies, and the starting location,
+        then raised by the placed artifacts' marketing bonus (rounded down).
     """
-    return (MARKET_SIZE + total_item_effect(state.buy_items, EFFECT_MARKET)
-            + total_research_market_bonus(state.research)
-            + int(total_company_effect(state.companies, SECTOR_LOGISTICS))
-            + START_LOCATION_MARKET_BONUS)
+    customers = (MARKET_SIZE
+                 + total_item_effect(state.buy_items, EFFECT_MARKET)
+                 + total_research_market_bonus(state.research)
+                 + int(total_company_effect(state.companies,
+                                            SECTOR_LOGISTICS))
+                 + START_LOCATION_MARKET_BONUS)
+    marketing = total_artifact_bonus(state.owned_artifacts, STAT_MARKETING)
+    return int(customers * (1 + marketing))
 
 
 assert_equal(current_market_size(make_new_state()), MARKET_SIZE)
@@ -8596,7 +8819,7 @@ def calculate_total_bonus(state: State) -> float:
     """
     return (total_goods_income_bonus(state)
             + total_policy_income_bonus(state.policies)
-            + total_artifact_bonus(state.owned_artifacts))
+            + total_artifact_bonus(state.owned_artifacts, STAT_INCOME))
 
 
 assert_equal(calculate_total_bonus(make_new_state()), 0.0)
@@ -9476,22 +9699,49 @@ assert_equal(percent_text(0.0), "+0%")
 assert_equal(percent_text(-0.5), "-50%")
 
 
-def artifact_percent_text(fraction: float) -> str:
-    """Turn a small bonus into percent text with one decimal place.
-
-    One decimal is needed because a duplicate can add as little as +0.1%.
+def artifact_effects(artifact: Artifact) -> list[str]:
+    """List what one artifact boosts while placed.
 
     Args:
-        fraction: The fraction, where 0.011 means 1.1%.
+        artifact: The artifact to describe.
 
     Returns:
-        The text, such as "+1.1%".
+        One text per boosted stat, such as "+3% stocking".
     """
-    return "+" + str(round(fraction * 100, 1)) + "%"
+    effects = []
+    for stat in range(len(STAT_LABELS)):
+        bonus = artifact_stat_bonus(artifact, stat)
+        if bonus != 0:
+            effects.append(percent_text(bonus) + " " + STAT_LABELS[stat])
+    return effects
 
 
-assert_equal(artifact_percent_text(0.011), "+1.1%")
-assert_equal(artifact_percent_text(0.4), "+40.0%")
+assert_equal(artifact_effects(make_test_artifact("A", 0.1, 0)),
+             ["+10% income"])
+assert_equal(artifact_effects(make_war_artifact(0)), ["+50% defense"])
+
+
+def artifact_summary_effects(owned_artifacts: list[Artifact]) -> list[str]:
+    """List the combined bonuses of every placed artifact, one per stat.
+
+    Args:
+        owned_artifacts: Every artifact the player owns.
+
+    Returns:
+        One text per boosted stat, such as "+12% income".
+    """
+    effects = []
+    for stat in range(len(STAT_LABELS)):
+        bonus = total_artifact_bonus(owned_artifacts, stat)
+        if bonus != 0:
+            effects.append(percent_text(bonus) + " " + STAT_LABELS[stat])
+    return effects
+
+
+assert_equal(artifact_summary_effects([]), [])
+assert_equal(artifact_summary_effects(
+    [make_test_artifact("A", 0.1, 0), make_war_artifact(1)]),
+    ["+10% income", "+50% defense"])
 
 
 def describe_policy(policy: Policy) -> str:
@@ -10108,8 +10358,7 @@ def bonus_summary_lines(state: State) -> list[list[str]]:
     placed = count_placed_artifacts(state.owned_artifacts)
     if placed > 0:
         add_summary_line(lines, "🏺 Artifacts (" + str(placed) + " placed)",
-                         [artifact_percent_text(total_artifact_bonus(
-                             state.owned_artifacts)) + " income"])
+                         artifact_summary_effects(state.owned_artifacts))
     add_summary_line(lines, "🏢 Acquisitions ("
                      + str(count_owned_companies(state.companies))
                      + " owned)", company_summary_effects(state.companies))
@@ -10142,7 +10391,7 @@ assert_equal(bonus_summary_lines(make_new_state()), [])
 assert_equal(bonus_summary_lines(make_finished_research_state(0)),
              [["🔬 Research", "+10% stocking"]])
 assert_equal(bonus_summary_lines(make_artifact_state()),
-             [["🏺 Artifacts (1 placed)", "+10.0% income"]])
+             [["🏺 Artifacts (1 placed)", "+10% income"]])
 assert_equal(bonus_summary_lines(make_state_with_income_bonuses()),
              [["🧺 Goods (1 sold)", "+15% income"],
               ["🏢 Acquisitions (1 owned)", "1 goods suppliers"],
@@ -10672,7 +10921,7 @@ def build_altitude_summary(state: State) -> Div:
     rows = [build_card_head("Altitude Summary", [])]
     for altitude in ALTITUDES:
         hp = enemy_hp(state.attackers, altitude)
-        dps = total_dps(state.defenses, altitude)
+        dps = boosted_dps(state, altitude)
         rows.append(Div(
             Span(altitude.capitalize()),
             Span("enemy " + str(round(hp)) + " HP · ours " + str(round(dps))
@@ -11984,13 +12233,18 @@ def build_expedition_action(state: State, count: int) -> Button:
     Returns:
         The button for this batch size.
     """
-    price = expedition_batch_cost(state.expeditions_bought, count)
-    return Button("X" + str(count) + " for " + format_money(price),
+    size = expedition_batch_size(state.owned_artifacts, count)
+    price = expedition_batch_cost(state.expeditions_bought, size)
+    return Button("X" + str(size) + " for " + format_money(price),
                   "run_expedition", [Argument("count", count)])
 
 
 def build_expedition_controls(state: State) -> Div:
     """Build the expedition buttons, one for each batch size.
+
+    A batch never holds more expeditions than there are artifacts left,
+    so batch sizes that would repeat a smaller button are left out. Once
+    every artifact is found, the buttons are replaced by a note.
 
     Args:
         state: The current game state.
@@ -11998,11 +12252,21 @@ def build_expedition_controls(state: State) -> Div:
     Returns:
         A card holding the expedition buttons.
     """
+    left = count_unowned_artifacts(state.owned_artifacts)
+    head = build_card_head("Expeditions", [str(len(state.owned_artifacts))
+                                           + " of " + str(len(ARTIFACT_ROWS))
+                                           + " found"])
+    if left == 0:
+        return Div(head, Div(NOTHING_LEFT_TEXT, classes="muted"),
+                   classes="card")
     buttons = []
+    previous_size = 0
     for count in EXPEDITION_AMOUNTS:
-        buttons.append(build_expedition_action(state, count))
-    return Div(build_card_head("Expeditions", []),
-               Div(buttons, classes="button-row expedition"),
+        size = expedition_batch_size(state.owned_artifacts, count)
+        if size > previous_size:
+            buttons.append(build_expedition_action(state, count))
+        previous_size = size
+    return Div(head, Div(buttons, classes="button-row expedition"),
                classes="card")
 
 
@@ -12028,7 +12292,7 @@ def build_grid_rows(owned_artifacts: list[Artifact]) -> list[list[str]]:
 assert_equal(len(build_grid_rows([])), GRID_ROWS)
 assert_equal(len(build_grid_rows([])[0]), GRID_COLUMNS)
 # Slot 7 is the second row, second column.
-assert_equal(build_grid_rows([make_test_artifact("Alpha", 0.1, 1, 7)])[1][1],
+assert_equal(build_grid_rows([make_test_artifact("Alpha", 0.1, 7)])[1][1],
              "A Alpha")
 
 
@@ -12039,16 +12303,20 @@ def describe_artifact(artifact: Artifact) -> str:
         artifact: The artifact to describe.
 
     Returns:
-        Its label, rarity, copies, bonus, and flavor text.
+        Its label, rarity, bonuses, any ability, and flavor text.
     """
-    return (artifact_label(artifact) + " (" + artifact.rarity + ") x"
-            + str(artifact.copies) + ": "
-            + artifact_percent_text(artifact_bonus(artifact))
-            + " income when placed. " + artifact.description)
+    text = (artifact_label(artifact) + " (" + artifact.rarity + "): "
+            + join_effects(artifact_effects(artifact)) + " when placed. ")
+    if artifact.ability == ABILITY_CASINO_WIN:
+        text = text + CASINO_WIN_TEXT + " "
+    return text + artifact.description
 
 
-assert_equal(describe_artifact(make_test_artifact("Alpha", 0.1, 1, 0)),
-             "A Alpha (common) x1: +10.0% income when placed. Test")
+assert_equal(describe_artifact(make_test_artifact("Alpha", 0.1, 0)),
+             "A Alpha (common): +10% income when placed. Test")
+assert_equal(describe_artifact(make_war_artifact(0)),
+             "G Guard (legendary): +50% defense when placed. "
+             + CASINO_WIN_TEXT + " Test")
 
 
 def build_owned_artifact_list(state: State) -> Div:
@@ -12959,8 +13227,11 @@ assert_equal(organize_page(make_artifact_state()),
 def run_expedition(state: State, count: int) -> Page:
     """Pay for a batch of expeditions and collect what they find.
 
-    Uses randomness when the batch is bought, so only the "can't afford
-    it" path, which rolls nothing, has a unit test.
+    The batch shrinks to the artifacts still left to find, and nothing
+    is bought once every artifact is owned.
+
+    Uses randomness when the batch is bought, so only the paths that roll
+    nothing (can't afford it, nothing left) have unit tests.
 
     Args:
         state: The current game state.
@@ -12969,7 +13240,8 @@ def run_expedition(state: State, count: int) -> Page:
     Returns:
         The refreshed Artifacts page.
     """
-    if can_afford_expedition(state, count):
+    count = expedition_batch_size(state.owned_artifacts, count)
+    if count > 0 and can_afford_expedition(state, count):
         state.money = state.money - expedition_batch_cost(
             state.expeditions_bought, count)
         state.expeditions_bought = state.expeditions_bought + count
@@ -12980,6 +13252,23 @@ def run_expedition(state: State, count: int) -> Page:
 # The artifact test State has no money for 100 expeditions: nothing changes.
 assert_equal(run_expedition(make_artifact_state(), 100),
              make_expected_artifacts_page(make_artifacts_view_state()))
+
+
+def make_complete_collection_state() -> State:
+    """Build a rich Artifacts page State that owns every artifact.
+
+    Returns:
+        A State with plenty of money and the whole catalog owned.
+    """
+    state = make_artifacts_view_state()
+    state.money = 1000000.0
+    state.owned_artifacts = own_every_artifact()
+    return state
+
+
+# Every artifact is owned, so nothing is bought even with money to spare.
+assert_equal(run_expedition(make_complete_collection_state(), 1),
+             make_expected_artifacts_page(make_complete_collection_state()))
 
 
 @route
