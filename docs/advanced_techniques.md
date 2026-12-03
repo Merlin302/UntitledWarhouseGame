@@ -20,13 +20,15 @@ add a row here and one `# ADVANCED:` comment.
 | 8 | `Argument` | Lets a `Button` send an extra value to its route, so one route can serve many buttons. | `build_buy_amount_controls` | `buy_item`, `buy_research`, `buy_company`, `buy_defense`, `run_expedition`, `open_email`, `debug_add_money`, `debug_jump`, `debug_set_speed` buttons |
 | 9 | `random.random()` | Gives a decimal from 0 up to (not including) 1; comparing it with a chance (like 0.1) is true that often. | `roll_strike` | — |
 | 10 | `random.randint(a, b)` | Picks a whole number from `a` to `b`, including both ends. | `roll_wave_choices` | `roll_rarity`, `roll_artifact_row`, `roll_prompt`, `roll_list_item` |
-| 11 | `.isascii()` | True only if every character is a plain keyboard character, so symbols like a superscript ² can't sneak into `int(...)`. | `parse_bet` | — |
+| 11 | `.lower()` | Returns a copy of a string with every capital letter made lowercase, so "M" and "m" count as the same Wordle guess. (Replaced `.isascii()`, which left with the typed bet box in overhaul phase 8.) | `clean_letter_guess` | — |
 | 12 | `.capitalize()` | Returns a copy of a string with its first letter in upper case (`"stat"` → `"Stat"`). | `research_summary` | `build_altitude_summary`, `build_company_row` |
 | 13 | Default parameter values (`= False`) | A parameter with `= False` uses `False` when no value is sent. A locked goods type has no CheckBox, so the browser sends nothing for it. | `save_goods` | `save_policies` |
 | 14 | List repetition (`[x] * n`) | A list times a number repeats it: `["x"] * 3` is `["x", "x", "x"]`. Used in tests to build long sample lists. | test below `add_news` | tests for `state_after_emails`, `build_wave`, `spawn_attackers` |
 | 15 | The `time` module (`time.time()`) | Reads the computer's clock in seconds. Subtracting two readings gives how long something took (here, how long a typing test took). | the `import time` line | `current_time` |
 | 16 | Standard library modules in the balance simulator (`os`, `sys`, `io`, `contextlib.redirect_stdout`, `math.log`, `.ljust`) | The tool `tools/balance_sim.py` (not part of the game) finds `main.py`, turns its web server off, hides its test output while loading it, measures misses on a log scale, and pads table columns. | `tools/balance_sim.py` (top) | — |
 | 17 | `getattr` / `setattr`, `isinstance`, `.sort(reverse=True)` | Read or write a module's variable by its name (to raise one constant by 20% for a test run), check a value's type, and sort biggest first. Simulator only. | `run_sensitivity` in `tools/balance_sim.py` | `scaled_rows` |
+| 18 | Unicode escape `"\u200b"` (zero-width space) | A character that takes up no room on screen but is still part of the text. The shown typing prompt hides one every 3 letters, so pasted text no longer matches. | `ZERO_WIDTH_SPACE` | `add_zero_width` |
+| 19 | CSS `user-select: none` | Stops the browser from selecting (and so copying) an element's text. | `build_typing_form` (the rule is in `.prompt` in `THEME_CSS`) | — |
 
 ## On the course's "not covered" list, but not used
 

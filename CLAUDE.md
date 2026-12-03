@@ -565,12 +565,32 @@ count. The bonus summary merges them into one line
 slot to choose which owned artifact goes there. Adjacency bonuses come in
 a later phase.
 
-**Casino page:** deliberately silly games of chance/skill using in-game money.
-First game: a typing test — pick a difficulty (SelectBox), type the prompt
-(TextArea), reward based on accuracy and speed (real seconds between
-start and submit: `current_time` reads the clock; `settle_typing_round`
-takes the time as an argument so it stays testable). Easy = lowercase common words; hard = full quotes with
-character swaps (a→@, and→&, 0↔O).
+**Casino page (overhaul phase 8):** deliberately silly games using
+in-game money. `build_game_menu` shows one card per `GAME_ROWS` game with
+bet buttons for 1 / 5 / 15 minutes of current income (`BET_MINUTES`,
+`bet_for_minutes`, `current_bet`, at least `MIN_BET`); every game starts
+through the route `start_casino_game(game, minutes)` (`bet_refusal`: busy
+or `can_place_bet`; `begin_casino_game` deals it, the only randomness).
+A placed Divine Guardians of the Eastern Wind (`ABILITY_CASINO_WIN`) wins
+any game at once (`pay_guardian_win`, x`GUARDIAN_MULTIPLIER`). Games:
+- Typing test (`State.typing_round`): one prompt pool (`TYPING_PROMPTS`),
+  type it (TextArea), reward = bet x accuracy tier x speed tier (real
+  seconds: `current_time`; `settle_typing_round` takes the time as an
+  argument). Anti-paste: `.prompt` has `user-select: none`, the shown
+  prompt gets a zero-width space every `ZERO_WIDTH_EVERY` letters
+  (`add_zero_width`; the stored prompt has none), and above
+  `MAX_HUMAN_WPM` `calculate_payout` pays nothing ("foul play").
+- The other four use `State.casino_round` (`CasinoRound`: game, bet,
+  number, guesses; `end_casino_round` pays and clears it). Higher or
+  Lower (`settle_higher_lower` with the drawn card; ties lose;
+  `higher_lower_payout`, routes `guess_higher_lower`,
+  `cash_out_higher_lower`), One-Letter Wordle (TextBox `letter`,
+  `settle_letter_guess`, `wordle_hint` earlier/later = binary search,
+  `WORDLE_MULTIPLIERS`, route `guess_letter`), Trivia (`TRIVIA_QUESTIONS`,
+  graded by `roll_trivia_correct`, route `answer_trivia`), and the
+  "97.5% Get This Right" Trick Quiz (`TRICK_QUESTIONS`, 15 original
+  questions, route `answer_trick`). Each payout is a pure, tested
+  function.
 
 **Later phases (don't build yet, but don't block them):** Invest → Company
 upgrades (Admin = tick speed, Input = stocking multiplier, Output = sales

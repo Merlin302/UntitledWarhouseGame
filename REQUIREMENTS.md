@@ -5,10 +5,12 @@ off what is done and name the exact function or field that satisfies it.
 
 ## Site
 
-- [x] At least 7 routes — _where:_ 38 routes: `index`, `start_game`,
+- [x] At least 7 routes — _where:_ 43 routes: `index`, `start_game`,
       `company_page`, `business_page`, `research_page`, `buy_research`,
       `artifacts_page`, `organize_page`,
-      `casino_page`, `start_typing_round`, `submit_typing_round`,
+      `casino_page`, `start_casino_game`, `submit_typing_round`,
+      `guess_higher_lower`, `cash_out_higher_lower`, `guess_letter`,
+      `answer_trivia`, `answer_trick`,
       `save_goods`, `save_policies`, `run_expedition`, `save_artifact_grid`,
       `set_buy_amount`, `buy_item`, `raise_markup`, `lower_markup`, `tick`,
       `debug_page`, `debug_add_money`, `debug_jump`, `war_page`,
@@ -27,7 +29,7 @@ off what is done and name the exact function or field that satisfies it.
       page (`acquisitions_page`), ending screen (`ending_page`), Debug
       page
       (`debug_page`, demo tool)
-- [x] `State` dataclass with at least 4 fields — _where:_ `State` (55 fields)
+- [x] `State` dataclass with at least 4 fields — _where:_ `State` (56 fields)
 - [x] At least one State field is a list/dict of a second dataclass —
       _where:_ `State.owned_artifacts: list[Artifact]`,
       `State.buy_items: list[BuyItem]`,
@@ -44,8 +46,9 @@ off what is done and name the exact function or field that satisfies it.
       `strike_ticks_left` and `news_feed` (`tick`, through `run_strikes`),
       `owned_artifacts` (`run_expedition`, `save_artifact_grid`),
       `expeditions_bought` and `last_expedition_finds` (`run_expedition`),
-      `tick_count` (`tick`), `typing_round` and `last_casino_result`
-      (`start_typing_round`, `submit_typing_round`), `research` (`.is_done`),
+      `tick_count` (`tick`), `typing_round`, `casino_round`, and
+      `last_casino_result` (`start_casino_game`, `submit_typing_round`,
+      `guess_letter`, `answer_trick`, ...), `research` (`.is_done`),
       `money`, and `news_feed` (`buy_research`, through `complete_research`),
       `game_phase`, `war_goods_sold`, `war_contribution`, and `threat`
       (`tick`, through
@@ -81,9 +84,8 @@ off what is done and name the exact function or field that satisfies it.
       — _where:_ `TextBox("company_name")` in `build_start_content`, one
       `CheckBox` per goods type in `build_goods_form`, one `CheckBox` per
       policy in `build_policy_form`, one `SelectBox` per grid slot in
-      `build_organize_form`, `SelectBox("difficulty")` and `TextBox("bet")` in
-      `build_casino_setup_form`, `TextArea("typed_text")` in
-      `build_typing_form`
+      `build_organize_form`, `TextBox("letter")` (One-Letter Wordle) in
+      `build_round_card`, `TextArea("typed_text")` in `build_typing_form`
 - [x] At least 3 meaningful if statements — _where:_ `buy_item` (can afford),
       `build_buy_list` (`is_item_visible` research check),
       `build_buy_action`
@@ -103,7 +105,10 @@ off what is done and name the exact function or field that satisfies it.
       stat), `available_rarity` (rarity fully found), `expedition_batch_size`
       (fewer left than asked), `build_expedition_controls` (nothing left),
       `run_expedition` (can afford, anything left), `can_place_bet` (bet limits),
-      `roll_prompt` (difficulty), `start_typing_round` (bet accepted),
+      `bet_refusal` (busy / bet limits), `start_casino_game` (refused,
+      Guardian win, or deal), `is_guess_right` (higher / lower / tie),
+      `wordle_hint` (correct / earlier / later), `settle_letter_guess`
+      (invalid, right, out of guesses), `calculate_payout` (foul play),
       `buy_research` (can buy), `is_requirement_met` (research needed),
       `nav_label` (War badge), `build_research_chips` (research
       available), `controls_signature` (Research page open),
@@ -207,7 +212,9 @@ off what is done and name the exact function or field that satisfies it.
       `build_game_clock` (Clock), `build_start_content` (RemovePersistent),
       `build_buy_amount_controls` (Argument), `roll_strike`
       (`random.random`), `roll_wave_choices` (`random.randint`),
-      `parse_bet` (`.isascii`), `research_summary` (`.capitalize`),
+      `clean_letter_guess` (`.lower`), `ZERO_WIDTH_SPACE` (Unicode
+      escape), `build_typing_form` (CSS `user-select`),
+      `research_summary` (`.capitalize`),
       `save_goods` (default parameter values), and the test below
       `add_news` (list repetition), the `import time` line (the clock).
       `@keyframes` (the Inbox pulse) is covered by the `THEME_CSS`
@@ -224,9 +231,14 @@ off what is done and name the exact function or field that satisfies it.
       (its docstring says so) and only its "can't afford" path is tested;
       `roll_rarity`, `roll_artifact_row`, and `collect_expedition_finds` are
       random helpers, exempt, and say so in their docstrings;
-      `start_typing_round` uses randomness (its docstring says so) and only
-      its rejected-bet paths are tested; `roll_prompt` is exempt; the scoring
-      function `calculate_payout` is pure and tested;
+      `start_casino_game` deals with randomness (its docstring says so),
+      so only its refused-bet and Guardian-win paths are tested;
+      `guess_higher_lower` and `answer_trivia` are random and tested only
+      with no game running (their settle helpers take the roll as an
+      argument and are tested); `roll_prompt`, `roll_card`, `roll_letter`,
+      `roll_question`, `roll_trivia_correct`, and `begin_casino_game` are
+      exempt; every payout (`calculate_payout`, `higher_lower_payout`,
+      `wordle_payout`, `trivia_payout`, `trick_payout`) is pure and tested;
       `roll_wave_choices` and `generate_next_wave` are random helpers
       (docstrings say so); `build_wave` is pure and tested with fixed
       rolls, and `start_next_wave` is tested with a stored wave;

@@ -1559,15 +1559,48 @@ NOT_PLACED = -1
 NOT_FOUND = -1
 
 PAGE_CASINO = "casino"
-DIFFICULTY_EASY = "easy"
-DIFFICULTY_HARD = "hard"
-DIFFICULTY_OPTIONS = [DIFFICULTY_EASY, DIFFICULTY_HARD]
-DIFFICULTY_MULTIPLIERS = {DIFFICULTY_EASY: 1.0, DIFFICULTY_HARD: 2.0}
+# The casino's games. GAME_NONE means no game is on the table.
+GAME_NONE = ""
+GAME_TYPING = "typing"
+GAME_HIGHER_LOWER = "higher_lower"
+GAME_WORDLE = "wordle"
+GAME_TRIVIA = "trivia"
+GAME_TRICK = "trick"
+# Each row: game, title, and the rules shown on its card.
+GAME_ROWS = [
+    [GAME_TYPING, "⌨️ Typing Test",
+     "Type the prompt exactly. Accuracy and speed multiply the bet."],
+    [GAME_HIGHER_LOWER, "🃏 Higher or Lower",
+     "Guess whether the next card is higher or lower. Each right guess adds "
+     "x0.5; a tie loses. Cash out any time."],
+    [GAME_WORDLE, "🔤 One-Letter Wordle",
+     "Find the secret letter in 5 guesses. Each hint says earlier or later "
+     "in the alphabet. Fewer guesses pay more."],
+    [GAME_TRIVIA, "🎓 Corporate Trivia",
+     "Answer one question. The examiners grade at their own discretion."],
+    [GAME_TRICK, "🧠 97.5% Get This Right",
+     "One trick question. A small prize and a large embarrassment."],
+]
 
+# Bets are minutes of the current income (one button each).
+BET_MINUTES = [1, 5, 15]
+# The smallest bet, used while income is still tiny.
+MIN_BET = 10
 # A bet can be at most this fraction of the player's current money.
 CASINO_MAX_BET_FRACTION = 0.8
 CHARACTERS_PER_WORD = 5
 INVALID_BET_MESSAGE = "The casino rejects that bet. Check the limit."
+BUSY_MESSAGE = "Finish the game on the table first."
+
+# Typing faster than this (words per minute) counts as pasting: no payout.
+MAX_HUMAN_WPM = 200
+FOUL_PLAY_TEXT = " The casino suspects foul play."
+# The shown prompt gets an invisible character after every this many
+# letters, so pasted text no longer matches the stored prompt.
+ZERO_WIDTH_EVERY = 3
+# ADVANCED: "\u200b" is a Unicode escape for the zero-width space, a
+# character that takes up no room on screen but is still part of the text.
+ZERO_WIDTH_SPACE = "\u200b"
 
 # Each row: lowest value that earns the tier, and its payout multiplier.
 # Rows must go from lowest to highest.
@@ -1575,19 +1608,88 @@ ACCURACY_TIERS = [[0.0, 0.0], [0.8, 0.5], [0.95, 1.0], [1.0, 1.5]]
 # The values here are words per minute.
 SPEED_TIERS = [[0.0, 0.5], [20.0, 1.0], [40.0, 1.5], [70.0, 2.0]]
 
-EASY_PROMPTS = [
+# One pool for everyone, so the reward is the same for every player.
+TYPING_PROMPTS = [
     "the box is on the big truck and the van is out",
     "we move the goods to the store and then go back",
     "please pack each order and put it near the door",
     "all of our workers are happy and that is a rule",
-]
-# Hard prompts also go through swap_hard_characters before they are shown.
-HARD_PROMPTS = [
     "Our Q4 Outlook is 100% positive and 0% audited.",
     "Overtime is Optional, and Optional means 60 hours.",
     "Our Office has an Open door policy and 0 doors.",
-    "Profits rose 200% Once we stopped buying chairs and desks.",
+    "Profits rose 200% once we stopped buying chairs and desks.",
 ]
+
+# Higher or Lower: cards run from ace (1) to king (13).
+CARD_NAMES = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q",
+              "K"]
+GUESS_HIGHER = "higher"
+GUESS_LOWER = "lower"
+# Each right guess adds this to the cash-out multiplier (x1 at the start).
+HIGHER_LOWER_STEP = 0.5
+
+# One-Letter Wordle.
+ALPHABET = "abcdefghijklmnopqrstuvwxyz"
+# The payout multiplier for a win on guess 1, 2, 3, 4, or 5. Halving the
+# range each guess (binary search) always finds the letter by guess 5.
+WORDLE_MULTIPLIERS = [8.0, 4.0, 2.0, 1.2, 0.6]
+
+# Trivia: RNG decides whether an answer counts, whatever was picked.
+TRIVIA_WIN_PERCENT = 50
+TRIVIA_MULTIPLIER = 1.9
+# Each row: the question and its four answers.
+TRIVIA_QUESTIONS = [
+    ["In what year was the first warehouse built?",
+     ["3000 BC", "1066", "1999", "Last Tuesday"]],
+    ["How many boxes can a forklift carry, emotionally?",
+     ["One", "Twelve", "None", "All of them"]],
+    ["Which department approves the approval forms?",
+     ["Compliance", "Legal", "The Approvals Department", "Nobody"]],
+    ["What does the 'Inc.' in Untitled Warehouse Inc. stand for?",
+     ["Incorporated", "Incoming", "Incomplete", "Incognito"]],
+    ["What is the top speed of an unladen delivery drone?",
+     ["40 km/h", "Classified", "It depends on the drone", "Yes"]],
+    ["Who moved the cheese in the staff fridge?",
+     ["Logistics", "Human Resources", "You did", "The Government"]],
+]
+
+# The Trick Quiz pays this multiple of the bet for a right answer.
+TRICK_MULTIPLIER = 1.3
+# Each row: the question, its four answers, and the right answer's index.
+TRICK_QUESTIONS = [
+    ["A truck holds 10 boxes. You load 10, then unload 3. How many boxes "
+     "did you load?", ["7", "10", "13", "3"], 1],
+    ["Which weighs more: 500 kg of feathers or 500 kg of bricks?",
+     ["The bricks", "The feathers", "They weigh the same", "The pallet"],
+     2],
+    ["In a forklift race, you pass the driver in 2nd place. What place "
+     "are you in now?", ["1st", "2nd", "3rd", "Fired"], 1],
+    ["Spell 'warehouse' backwards.",
+     ["esuoherawr", "esuohraew", "esuoheraw", "warehouse"], 2],
+    ["The memo says: 'Do not read this sentence.' Did you obey?",
+     ["Yes", "No", "I can't read", "Only on weekends"], 1],
+    ["A shift starts at 9:00 and lasts 8 hours with no breaks (policy). "
+     "When does it end?", ["17:00", "16:00", "18:00", "Never"], 0],
+    ["How many letters are in 'the alphabet'?", ["26", "11", "8", "3"], 1],
+    ["Which month has a letter Q in its name?",
+     ["June", "None of them", "October", "Quarterly"], 1],
+    ["What is 2 + 2 x 2?", ["8", "6", "4", "2"], 1],
+    ["You have 3 crates and take away 2. How many crates do you have?",
+     ["1", "2", "3", "5"], 1],
+    ["At Untitled Warehouse Inc., what goes up but never comes down?",
+     ["Prices", "Wages", "Morale", "The elevator"], 0],
+    ["Click the smallest number.", ["0.5", "0.25", "0.125", "1"], 2],
+    ["How many times can you subtract 5 from 25?",
+     ["5", "Once", "4", "20"], 1],
+    ["Which of these is not a fruit?",
+     ["Tomato", "Banana", "Forklift", "Apple"], 2],
+    ["A rooster lays an egg on the warehouse roof. Which way does it "
+     "roll?", ["Left", "Right", "Down", "Roosters don't lay eggs"], 3],
+]
+
+# A placed Divine Guardians of the Eastern Wind wins any game at once
+# and pays this multiple of the bet.
+GUARDIAN_MULTIPLIER = 2.0
 
 
 # ---------------------------------------------------------------------------
@@ -1968,6 +2070,7 @@ body .drafter-body-- .slot-grid select {
   margin: 6px 0;
 }
 .prompt {
+  user-select: none;
   font-family: ui-monospace, Consolas, monospace;
   background: var(--paper);
   border-left: 4px solid var(--amber);
@@ -2289,14 +2392,31 @@ class TypingRound:
 
     Attributes:
         prompt: The text to type; empty when no round is running.
-        difficulty: One of the DIFFICULTY_ constants.
         bet: The money already paid to enter this round.
         start_time: The clock reading (in seconds) when the round began.
     """
     prompt: str
-    difficulty: str
     bet: int
     start_time: float
+
+
+@dataclass
+class CasinoRound:
+    """One game of Higher or Lower, One-Letter Wordle, Trivia, or Trick Quiz.
+
+    Attributes:
+        game: One of the GAME_ constants; GAME_NONE when no game is running.
+        bet: The money already paid to play.
+        number: The current card (Higher or Lower), the secret letter's
+            position in ALPHABET (Wordle), or the question's row (Trivia
+            and Trick Quiz).
+        guesses: Right guesses so far (Higher or Lower) or wrong guesses
+            used (Wordle).
+    """
+    game: str
+    bet: int
+    number: int
+    guesses: int
 
 
 @dataclass
@@ -2361,6 +2481,7 @@ class State:
         controls_signature: Summary of the buttons the last tick drew.
         tick_count: Ticks since the game began; dates each email.
         typing_round: The casino typing test in progress, if any.
+        casino_round: The other casino game in progress, if any.
         last_casino_result: The message from the latest casino action.
         research: Every research project and whether it is done.
         game_phase: One of the PHASE_ constants (peace, war, war over).
@@ -2431,6 +2552,7 @@ class State:
     controls_signature: str
     tick_count: int
     typing_round: TypingRound
+    casino_round: CasinoRound
     last_casino_result: str
     research: list[Research]
     game_phase: str
@@ -2471,7 +2593,16 @@ def make_no_typing_round() -> TypingRound:
     Returns:
         A TypingRound with an empty prompt.
     """
-    return TypingRound("", DIFFICULTY_EASY, 0, 0.0)
+    return TypingRound("", 0, 0.0)
+
+
+def make_no_casino_round() -> CasinoRound:
+    """Build the placeholder that means no other casino game is running.
+
+    Returns:
+        A CasinoRound whose game is GAME_NONE.
+    """
+    return CasinoRound(GAME_NONE, 0, 0, 0)
 
 
 def make_no_event() -> GameEvent:
@@ -2596,6 +2727,7 @@ def make_new_state() -> State:
         controls_signature="",
         tick_count=0,
         typing_round=make_no_typing_round(),
+        casino_round=make_no_casino_round(),
         last_casino_result="",
         research=make_starting_research(),
         game_phase=PHASE_PEACE,
@@ -2970,8 +3102,25 @@ def make_typing_state() -> State:
     state = make_new_state()
     state.current_page = PAGE_CASINO
     state.money = 400.0
-    state.typing_round = TypingRound("hello", DIFFICULTY_EASY, 100,
-                                     TEST_START_TIME)
+    state.typing_round = TypingRound("hello", 100, TEST_START_TIME)
+    return state
+
+
+def make_round_state(game: str, number: int, guesses: int) -> State:
+    """Build a Casino page State with a Ŧ100 game on the table.
+
+    Args:
+        game: One of the GAME_ constants.
+        number: The round's card, letter position, or question row.
+        guesses: The round's right or wrong guesses so far.
+
+    Returns:
+        A State with Ŧ400 left after betting 100.
+    """
+    state = make_new_state()
+    state.current_page = PAGE_CASINO
+    state.money = 400.0
+    state.casino_round = CasinoRound(game, 100, number, guesses)
     return state
 
 
@@ -3217,6 +3366,32 @@ def expected_after_typing(payout: float, message: str) -> State:
     state.money = state.money + payout
     state.typing_round = make_no_typing_round()
     state.last_casino_result = message
+    return state
+
+
+def expected_after_round(payout: float, message: str) -> State:
+    """Build the State expected after a Ŧ100 game ends (make_round_state).
+
+    Args:
+        payout: The money the game should pay.
+        message: The result message that should be shown.
+
+    Returns:
+        A Casino page State with Ŧ400 plus the payout and no game running.
+    """
+    state = make_casino_view_state(message)
+    state.money = 400.0 + payout
+    return state
+
+
+def make_guardian_casino_state() -> State:
+    """Build a Casino page State with the casino-win artifact placed.
+
+    Returns:
+        A new-game State on the Casino page whose grid holds the Guard.
+    """
+    state = make_casino_view_state("")
+    state.owned_artifacts = [make_war_artifact(0)]
     return state
 
 
@@ -9416,52 +9591,47 @@ assert_equal(state_after_policy_news(False).news_feed,
 
 
 # ---------------------------------------------------------------------------
-# Casino: the typing test
+# Casino: bets and the five games
 # ---------------------------------------------------------------------------
 
-def swap_hard_characters(text: str) -> str:
-    """Apply the hard difficulty's character swaps.
-
-    "and" must become "&" before "a" becomes "@", or "and" would be broken
-    up first. 0 and O trade places, so they are swapped one at a time.
-
-    Args:
-        text: The original prompt.
-
-    Returns:
-        The prompt with and->&, a->@, 0->O, and O->0 applied.
-    """
-    swapped = text.replace("and", "&").replace("a", "@")
-    result = ""
-    for character in swapped:
-        if character == "0":
-            result = result + "O"
-        elif character == "O":
-            result = result + "0"
-        else:
-            result = result + character
-    return result
-
-
-assert_equal(swap_hard_characters("sand a 0 O"), "s& @ O 0")
-assert_equal(swap_hard_characters(""), "")
-
-
-def roll_prompt(difficulty: str) -> str:
-    """Randomly choose a prompt for a difficulty.
+def roll_prompt() -> str:
+    """Randomly choose a typing test prompt.
 
     Uses randomness, so it has no unit test.
-
-    Args:
-        difficulty: One of the DIFFICULTY_ constants.
 
     Returns:
         The prompt the player must type.
     """
-    if difficulty == DIFFICULTY_HARD:
-        index = random.randint(0, len(HARD_PROMPTS) - 1)
-        return swap_hard_characters(HARD_PROMPTS[index])
-    return EASY_PROMPTS[random.randint(0, len(EASY_PROMPTS) - 1)]
+    return TYPING_PROMPTS[random.randint(0, len(TYPING_PROMPTS) - 1)]
+
+
+def add_zero_width(prompt: str) -> str:
+    """Hide a zero-width space after every few letters of a prompt.
+
+    Only the shown prompt gets them; the stored one used for scoring has
+    none. Text copied from the screen and pasted therefore has extra
+    characters and fails the accuracy check.
+
+    Args:
+        prompt: The prompt to show.
+
+    Returns:
+        The prompt with ZERO_WIDTH_SPACE after every ZERO_WIDTH_EVERY
+        characters (never at the very end).
+    """
+    shown = ""
+    for index in range(len(prompt)):
+        shown = shown + prompt[index]
+        is_last = index == len(prompt) - 1
+        if (index + 1) % ZERO_WIDTH_EVERY == 0 and not is_last:
+            shown = shown + ZERO_WIDTH_SPACE
+    return shown
+
+
+assert_equal(add_zero_width("abcdef"), "abc" + ZERO_WIDTH_SPACE + "def")
+assert_equal(add_zero_width("abcdefg"), "abc" + ZERO_WIDTH_SPACE + "def"
+             + ZERO_WIDTH_SPACE + "g")
+assert_equal(add_zero_width(""), "")
 
 
 def score_accuracy(prompt: str, typed: str) -> float:
@@ -9495,6 +9665,9 @@ assert_equal(score_accuracy("abcd", "ab"), 0.5)
 assert_equal(score_accuracy("abcd", "abcdefgh"), 0.5)
 assert_equal(score_accuracy("abcd", "ABCD"), 0.0)
 assert_equal(score_accuracy("", ""), 0.0)
+# Pasting the shown prompt brings its hidden character along.
+assert_equal(round(score_accuracy("abcdef", add_zero_width("abcdef")), 2),
+             0.43)
 
 
 def current_time() -> float:
@@ -9572,59 +9745,72 @@ assert_equal(tier_multiplier(45.0, SPEED_TIERS), 1.5)
 assert_equal(tier_multiplier(200.0, SPEED_TIERS), 2.0)
 
 
-def calculate_payout(bet: int, accuracy: float, speed_wpm: float,
-                     difficulty: str) -> float:
+def calculate_payout(bet: int, accuracy: float, speed_wpm: float) -> float:
     """Calculate a typing test's winnings; this is the scoring function.
 
     Args:
         bet: The money that was bet.
         accuracy: The fraction of characters correct.
         speed_wpm: The typing speed in words per minute.
-        difficulty: One of the DIFFICULTY_ constants.
 
     Returns:
-        The bet times the accuracy, speed, and difficulty multipliers.
+        The bet times the accuracy and speed multipliers, or 0 if the
+        speed is above MAX_HUMAN_WPM (the text was surely pasted).
     """
+    if speed_wpm > MAX_HUMAN_WPM:
+        return 0.0
     return (bet * tier_multiplier(accuracy, ACCURACY_TIERS)
-            * tier_multiplier(speed_wpm, SPEED_TIERS)
-            * DIFFICULTY_MULTIPLIERS[difficulty])
+            * tier_multiplier(speed_wpm, SPEED_TIERS))
 
 
-assert_equal(calculate_payout(100, 1.0, 30.0, DIFFICULTY_EASY), 150.0)
-assert_equal(calculate_payout(100, 1.0, 30.0, DIFFICULTY_HARD), 300.0)
-assert_equal(calculate_payout(100, 1.0, 75.0, DIFFICULTY_HARD), 600.0)
-assert_equal(calculate_payout(100, 0.96, 10.0, DIFFICULTY_EASY), 50.0)
+assert_equal(calculate_payout(100, 1.0, 30.0), 150.0)
+assert_equal(calculate_payout(100, 1.0, 75.0), 300.0)
+assert_equal(calculate_payout(100, 0.96, 10.0), 50.0)
 # Poor accuracy loses the whole bet, however fast the typing was.
-assert_equal(calculate_payout(100, 0.5, 200.0, DIFFICULTY_HARD), 0.0)
+assert_equal(calculate_payout(100, 0.5, 150.0), 0.0)
+# Faster than any human: the casino pays nothing.
+assert_equal(calculate_payout(100, 1.0, 250.0), 0.0)
 
 
-def parse_bet(bet_text: str) -> int:
-    """Turn the text from the bet box into a number.
-
-    .isascii() rejects symbols such as a superscript 2, which .isdigit()
-    accepts but int() cannot convert.
+def bet_for_minutes(income_per_tick: float, interval_ms: int,
+                    minutes: int) -> int:
+    """Turn "minutes of income" into a bet.
 
     Args:
-        bet_text: What the player typed.
+        income_per_tick: The money earned in the latest tick.
+        interval_ms: The length of one tick in milliseconds.
+        minutes: How many minutes of income to bet.
 
     Returns:
-        The whole-number bet, or 0 if the text isn't a whole number.
+        The bet rounded down, but never below MIN_BET.
     """
-    cleaned = bet_text.strip()
-    # ADVANCED: .isascii() is True only if every character is a plain
-    # keyboard character, which keeps symbols like a superscript 2 out of int.
-    if cleaned.isdigit() and cleaned.isascii():
-        return int(cleaned)
-    return 0
+    per_minute = income_per_tick * 60000 / interval_ms
+    bet = int(per_minute * minutes)
+    if bet < MIN_BET:
+        return MIN_BET
+    return bet
 
 
-assert_equal(parse_bet("250"), 250)
-assert_equal(parse_bet(" 7 "), 7)
-assert_equal(parse_bet("abc"), 0)
-assert_equal(parse_bet("-5"), 0)
-assert_equal(parse_bet("1.5"), 0)
-assert_equal(parse_bet(""), 0)
-assert_equal(parse_bet("²"), 0)
+assert_equal(bet_for_minutes(0.0, 2000, 5), MIN_BET)
+assert_equal(bet_for_minutes(100.0, 2000, 1), 3000)
+assert_equal(bet_for_minutes(100.0, 1000, 15), 90000)
+
+
+def current_bet(state: State, minutes: int) -> int:
+    """Find the bet for some minutes of the player's current income.
+
+    Args:
+        state: The current game state.
+        minutes: How many minutes of income to bet.
+
+    Returns:
+        The bet, never below MIN_BET.
+    """
+    return bet_for_minutes(state.income_last_tick, tick_interval(state),
+                           minutes)
+
+
+assert_equal(current_bet(make_new_state(), 15), MIN_BET)
 
 
 def can_place_bet(bet: int, money: float, goods_in_stock: int) -> bool:
@@ -9652,6 +9838,236 @@ assert_equal(can_place_bet(401, 500.0, 5), False)
 # Within the 80% cap, but only 10 would be left for restocking.
 assert_equal(can_place_bet(40, 50.0, 0), False)
 assert_equal(can_place_bet(35, 50.0, 0), True)
+
+
+def card_name(card: int) -> str:
+    """Name a card for Higher or Lower.
+
+    Args:
+        card: The card's value, from 1 (ace) to 13 (king).
+
+    Returns:
+        Its name, such as "A", "7", or "K".
+    """
+    return CARD_NAMES[card - 1]
+
+
+assert_equal(card_name(1), "A")
+assert_equal(card_name(10), "10")
+assert_equal(card_name(13), "K")
+
+
+def roll_card() -> int:
+    """Draw a random card for Higher or Lower.
+
+    Uses randomness, so it has no unit test.
+
+    Returns:
+        A value from 1 to the number of CARD_NAMES.
+    """
+    return random.randint(1, len(CARD_NAMES))
+
+
+def is_guess_right(card: int, next_card: int, guess: str) -> bool:
+    """Check a Higher or Lower guess. A tie always loses.
+
+    Args:
+        card: The card on the table.
+        next_card: The card that was drawn next.
+        guess: GUESS_HIGHER or GUESS_LOWER.
+
+    Returns:
+        True if the next card went the guessed way.
+    """
+    if guess == GUESS_HIGHER:
+        return next_card > card
+    if guess == GUESS_LOWER:
+        return next_card < card
+    return False
+
+
+assert_equal(is_guess_right(5, 9, GUESS_HIGHER), True)
+assert_equal(is_guess_right(5, 2, GUESS_HIGHER), False)
+assert_equal(is_guess_right(5, 2, GUESS_LOWER), True)
+# The house always wins a tie.
+assert_equal(is_guess_right(5, 5, GUESS_HIGHER), False)
+assert_equal(is_guess_right(5, 5, GUESS_LOWER), False)
+
+
+def higher_lower_payout(bet: int, right_guesses: int) -> float:
+    """Calculate what cashing out of Higher or Lower pays.
+
+    Args:
+        bet: The money that was bet.
+        right_guesses: How many guesses in a row were right.
+
+    Returns:
+        The bet times (1 + HIGHER_LOWER_STEP per right guess).
+    """
+    return bet * (1 + HIGHER_LOWER_STEP * right_guesses)
+
+
+assert_equal(higher_lower_payout(100, 0), 100.0)
+assert_equal(higher_lower_payout(100, 3), 250.0)
+
+
+def letter_position(letter: str) -> int:
+    """Linear search for a letter's position in the alphabet.
+
+    Args:
+        letter: One lowercase letter.
+
+    Returns:
+        Its position (a = 0), or NOT_FOUND if it isn't a letter.
+    """
+    for index in range(len(ALPHABET)):
+        if ALPHABET[index] == letter:
+            return index
+    return NOT_FOUND
+
+
+assert_equal(letter_position("a"), 0)
+assert_equal(letter_position("z"), 25)
+assert_equal(letter_position("?"), NOT_FOUND)
+
+
+def clean_letter_guess(text: str) -> str:
+    """Turn the Wordle TextBox text into one lowercase letter.
+
+    Args:
+        text: What the player typed.
+
+    Returns:
+        The letter, or "" if the text isn't exactly one letter.
+    """
+    # ADVANCED: .lower() returns a copy of a string with every capital
+    # letter made lowercase, so "M" and "m" count as the same guess.
+    cleaned = text.strip().lower()
+    if len(cleaned) == 1 and letter_position(cleaned) != NOT_FOUND:
+        return cleaned
+    return ""
+
+
+assert_equal(clean_letter_guess(" M "), "m")
+assert_equal(clean_letter_guess("mm"), "")
+assert_equal(clean_letter_guess("7"), "")
+assert_equal(clean_letter_guess(""), "")
+
+
+def wordle_hint(answer: int, guess: str) -> str:
+    """Compare a Wordle guess with the secret letter.
+
+    Args:
+        answer: The secret letter's position in ALPHABET.
+        guess: One lowercase letter.
+
+    Returns:
+        "correct", "earlier" (the secret letter comes before the guess),
+        or "later".
+    """
+    position = letter_position(guess)
+    if position == answer:
+        return "correct"
+    elif answer < position:
+        return "earlier"
+    return "later"
+
+
+assert_equal(wordle_hint(2, "c"), "correct")
+assert_equal(wordle_hint(2, "m"), "earlier")
+assert_equal(wordle_hint(20, "m"), "later")
+
+
+def wordle_payout(bet: int, guess_number: int) -> float:
+    """Calculate what a Wordle win pays.
+
+    Args:
+        bet: The money that was bet.
+        guess_number: Which guess found the letter (1 to 5).
+
+    Returns:
+        The bet times that guess's WORDLE_MULTIPLIERS entry.
+    """
+    return bet * WORDLE_MULTIPLIERS[guess_number - 1]
+
+
+assert_equal(wordle_payout(100, 1), 800.0)
+assert_equal(wordle_payout(100, 5), 60.0)
+
+
+def roll_letter() -> int:
+    """Choose the secret Wordle letter.
+
+    Uses randomness, so it has no unit test.
+
+    Returns:
+        A position in ALPHABET.
+    """
+    return random.randint(0, len(ALPHABET) - 1)
+
+
+def roll_question(question_count: int) -> int:
+    """Choose a question row for Trivia or the Trick Quiz.
+
+    Uses randomness, so it has no unit test.
+
+    Args:
+        question_count: How many questions the pool holds.
+
+    Returns:
+        A row index from 0 to question_count - 1.
+    """
+    return random.randint(0, question_count - 1)
+
+
+def roll_trivia_correct() -> bool:
+    """Let the examiners decide whether a Trivia answer counts.
+
+    Uses randomness, so it has no unit test.
+
+    Returns:
+        True TRIVIA_WIN_PERCENT percent of the time.
+    """
+    return random.randint(1, 100) <= TRIVIA_WIN_PERCENT
+
+
+def trivia_payout(bet: int, is_correct: bool) -> float:
+    """Calculate what a Trivia answer pays.
+
+    Args:
+        bet: The money that was bet.
+        is_correct: Whether the examiners accepted the answer.
+
+    Returns:
+        The bet times TRIVIA_MULTIPLIER, or 0.
+    """
+    if is_correct:
+        return bet * TRIVIA_MULTIPLIER
+    return 0.0
+
+
+assert_equal(trivia_payout(100, True), 190.0)
+assert_equal(trivia_payout(100, False), 0.0)
+
+
+def trick_payout(bet: int, choice: int, right_choice: int) -> float:
+    """Calculate what a Trick Quiz answer pays.
+
+    Args:
+        bet: The money that was bet.
+        choice: The index of the answer picked.
+        right_choice: The index of the right answer.
+
+    Returns:
+        The bet times TRICK_MULTIPLIER if right, or 0.
+    """
+    if choice == right_choice:
+        return bet * TRICK_MULTIPLIER
+    return 0.0
+
+
+assert_equal(trick_payout(100, 2, 2), 130.0)
+assert_equal(trick_payout(100, 1, 2), 0.0)
 
 
 # ---------------------------------------------------------------------------
@@ -12433,15 +12849,22 @@ def describe_typing_result(accuracy: float, speed_wpm: float, bet: int,
         payout: The money won.
 
     Returns:
-        One line summarizing the round.
+        One line summarizing the round, with a warning if the speed was
+        above MAX_HUMAN_WPM.
     """
-    return ("Accuracy " + str(round(accuracy * 100)) + "%, "
+    text = ("Accuracy " + str(round(accuracy * 100)) + "%, "
             + str(round(speed_wpm)) + " WPM. Bet " + format_money(bet)
             + ", paid " + format_money(payout) + ".")
+    if speed_wpm > MAX_HUMAN_WPM:
+        text = text + FOUL_PLAY_TEXT
+    return text
 
 
 assert_equal(describe_typing_result(0.5, 30.0, 100, 150.0),
              "Accuracy 50%, 30 WPM. Bet Ŧ100.00, paid Ŧ150.00.")
+assert_equal(describe_typing_result(1.0, 300.0, 100, 0.0),
+             "Accuracy 100%, 300 WPM. Bet Ŧ100.00, paid Ŧ0.00."
+             + FOUL_PLAY_TEXT)
 
 
 def settle_typing_round(state: State, typed_text: str, now: float) -> None:
@@ -12458,8 +12881,7 @@ def settle_typing_round(state: State, typed_text: str, now: float) -> None:
     seconds = elapsed_seconds(typing_round.start_time, now)
     accuracy = score_accuracy(typing_round.prompt, typed_text)
     speed = words_per_minute(len(typed_text.strip()), seconds)
-    payout = calculate_payout(typing_round.bet, accuracy, speed,
-                              typing_round.difficulty)
+    payout = calculate_payout(typing_round.bet, accuracy, speed)
     state.money = state.money + payout
     state.last_casino_result = describe_typing_result(
         accuracy, speed, typing_round.bet, payout)
@@ -12490,22 +12912,384 @@ assert_equal(state_after_settling("nope", 2.0),
                  0.0, "Accuracy 0%, 24 WPM. Bet Ŧ100.00, paid Ŧ0.00."))
 
 
-def build_casino_setup_form() -> Div:
-    """Build the form that starts a typing test.
+def is_casino_busy(state: State) -> bool:
+    """Check whether a casino game is already on the table.
+
+    Args:
+        state: The current game state.
 
     Returns:
-        A Div holding the difficulty and bet inputs and the start button.
+        True if a typing test or another game is running.
     """
-    cap_text = str(round(CASINO_MAX_BET_FRACTION * 100))
-    return Div(
-        build_card_head("Typing Test", []),
-        Div("Difficulty",
-            SelectBox("difficulty", DIFFICULTY_OPTIONS, DIFFICULTY_EASY),
-            classes="form-row"),
-        Div("Bet (up to " + cap_text + "% of your money)",
-            TextBox("bet", ""), classes="form-row"),
-        Button("Start Typing", "start_typing_round"),
-    )
+    return (state.typing_round.prompt != ""
+            or state.casino_round.game != GAME_NONE)
+
+
+assert_equal(is_casino_busy(make_new_state()), False)
+assert_equal(is_casino_busy(make_typing_state()), True)
+assert_equal(is_casino_busy(make_round_state(GAME_WORDLE, 2, 0)), True)
+
+
+def bet_refusal(state: State, bet: int) -> str:
+    """Find why a new casino game can't start, if it can't.
+
+    Args:
+        state: The current game state.
+        bet: The bet the player chose.
+
+    Returns:
+        BUSY_MESSAGE, INVALID_BET_MESSAGE, or "" if the game may start.
+    """
+    if is_casino_busy(state):
+        return BUSY_MESSAGE
+    if not can_place_bet(bet, state.money, state.goods_in_stock):
+        return INVALID_BET_MESSAGE
+    return ""
+
+
+assert_equal(bet_refusal(make_new_state(), MIN_BET), "")
+assert_equal(bet_refusal(make_new_state(), 401), INVALID_BET_MESSAGE)
+assert_equal(bet_refusal(make_typing_state(), MIN_BET), BUSY_MESSAGE)
+
+
+def pay_guardian_win(state: State, bet: int) -> None:
+    """Win a game at once thanks to the Divine Guardians of the Eastern Wind.
+
+    Args:
+        state: The current game state; its money and message are updated.
+        bet: The bet the player chose.
+    """
+    payout = bet * GUARDIAN_MULTIPLIER
+    state.money = state.money - bet + payout
+    state.last_casino_result = ("🐉 The Divine Guardians win the game for "
+                                + "you. Bet " + format_money(bet)
+                                + ", paid " + format_money(payout) + ".")
+
+
+def state_after_guardian_win() -> State:
+    """Win a Ŧ10 game with the Divine Guardians placed.
+
+    Returns:
+        The Guardian casino State after pay_guardian_win.
+    """
+    state = make_guardian_casino_state()
+    pay_guardian_win(state, 10)
+    return state
+
+
+assert_equal(state_after_guardian_win().money, STARTING_MONEY + 10)
+assert_equal(state_after_guardian_win().last_casino_result,
+             "🐉 The Divine Guardians win the game for you. Bet Ŧ10.00, "
+             + "paid Ŧ20.00.")
+
+
+def begin_casino_game(state: State, game: str, bet: int) -> None:
+    """Take the bet and deal a new game.
+
+    Uses randomness (the prompt, card, letter, or question), so it has no
+    unit test.
+
+    Args:
+        state: The current game state; its money and rounds are updated.
+        game: One of the GAME_ constants.
+        bet: The bet, already checked by bet_refusal.
+    """
+    state.money = state.money - bet
+    state.last_casino_result = ""
+    if game == GAME_TYPING:
+        state.typing_round = TypingRound(roll_prompt(), bet, current_time())
+    elif game == GAME_HIGHER_LOWER:
+        state.casino_round = CasinoRound(game, bet, roll_card(), 0)
+    elif game == GAME_WORDLE:
+        state.casino_round = CasinoRound(game, bet, roll_letter(), 0)
+    elif game == GAME_TRIVIA:
+        state.casino_round = CasinoRound(
+            game, bet, roll_question(len(TRIVIA_QUESTIONS)), 0)
+    else:
+        state.casino_round = CasinoRound(
+            GAME_TRICK, bet, roll_question(len(TRICK_QUESTIONS)), 0)
+
+
+def end_casino_round(state: State, payout: float, message: str) -> None:
+    """Pay out a game and clear the table.
+
+    Args:
+        state: The current game state; its money and round are updated.
+        payout: The money won (0 for a loss).
+        message: The result message to show.
+    """
+    state.money = state.money + payout
+    state.last_casino_result = message
+    state.casino_round = make_no_casino_round()
+
+
+def settle_higher_lower(state: State, guess: str, next_card: int) -> None:
+    """Apply one Higher or Lower guess, given the card that was drawn.
+
+    Taking the drawn card as an argument keeps this function testable.
+
+    Args:
+        state: The current game state; its round and money are updated.
+        guess: GUESS_HIGHER or GUESS_LOWER.
+        next_card: The card that was drawn.
+    """
+    casino_round = state.casino_round
+    drawn = "Next card: " + card_name(next_card) + ". "
+    if is_guess_right(casino_round.number, next_card, guess):
+        casino_round.number = next_card
+        casino_round.guesses = casino_round.guesses + 1
+        payout = higher_lower_payout(casino_round.bet, casino_round.guesses)
+        state.last_casino_result = (drawn + "Right! Cash out for "
+                                    + format_money(payout)
+                                    + " or keep guessing.")
+    else:
+        end_casino_round(state, 0.0, drawn + "Wrong. The house keeps "
+                         + format_money(casino_round.bet) + ".")
+
+
+def state_after_card(guess: str, next_card: int) -> State:
+    """Guess on a Higher or Lower table showing a 7, after 1 right guess.
+
+    Args:
+        guess: GUESS_HIGHER or GUESS_LOWER.
+        next_card: The card that is drawn.
+
+    Returns:
+        The State after settle_higher_lower.
+    """
+    state = make_round_state(GAME_HIGHER_LOWER, 7, 1)
+    settle_higher_lower(state, guess, next_card)
+    return state
+
+
+def expected_higher_lower(card: int, guesses: int, message: str) -> State:
+    """Build a Higher or Lower State that is still running.
+
+    Args:
+        card: The card on the table.
+        guesses: The right guesses so far.
+        message: The result message that should be shown.
+
+    Returns:
+        The expected State.
+    """
+    state = make_round_state(GAME_HIGHER_LOWER, card, guesses)
+    state.last_casino_result = message
+    return state
+
+
+assert_equal(state_after_card(GUESS_HIGHER, 12),
+             expected_higher_lower(12, 2, "Next card: Q. Right! Cash out for "
+                                   + "Ŧ200.00 or keep guessing."))
+# A tie loses the bet.
+assert_equal(state_after_card(GUESS_LOWER, 7),
+             expected_after_round(0.0, "Next card: 7. Wrong. The house keeps "
+                                  + "Ŧ100.00."))
+
+
+def settle_letter_guess(state: State, letter_text: str) -> None:
+    """Apply one One-Letter Wordle guess.
+
+    Args:
+        state: The current game state; its round and money are updated.
+        letter_text: What the player typed in the TextBox.
+    """
+    casino_round = state.casino_round
+    letter = clean_letter_guess(letter_text)
+    if letter == "":
+        state.last_casino_result = "Type one letter from a to z."
+        return
+    guess_number = casino_round.guesses + 1
+    hint = wordle_hint(casino_round.number, letter)
+    if hint == "correct":
+        payout = wordle_payout(casino_round.bet, guess_number)
+        end_casino_round(state, payout, "'" + letter + "' is right on guess "
+                         + str(guess_number) + "! Paid "
+                         + format_money(payout) + ".")
+    elif guess_number == len(WORDLE_MULTIPLIERS):
+        end_casino_round(state, 0.0, "Not '" + letter
+                         + "'. Out of guesses: the letter was '"
+                         + ALPHABET[casino_round.number] + "'.")
+    else:
+        casino_round.guesses = guess_number
+        left = len(WORDLE_MULTIPLIERS) - guess_number
+        left_text = str(left) + " guesses left."
+        if left == 1:
+            left_text = "1 guess left."
+        state.last_casino_result = ("Not '" + letter + "': the letter is "
+                                    + hint + ". " + left_text)
+
+
+def state_after_letter(guesses: int, letter_text: str) -> State:
+    """Guess a letter when the secret letter is 'c' (position 2).
+
+    Args:
+        guesses: Wrong guesses already used.
+        letter_text: What the player typed.
+
+    Returns:
+        The State after settle_letter_guess.
+    """
+    state = make_round_state(GAME_WORDLE, 2, guesses)
+    settle_letter_guess(state, letter_text)
+    return state
+
+
+def expected_wordle(guesses: int, message: str) -> State:
+    """Build a Wordle State (secret letter 'c') that is still running.
+
+    Args:
+        guesses: Wrong guesses used.
+        message: The result message that should be shown.
+
+    Returns:
+        The expected State.
+    """
+    state = make_round_state(GAME_WORDLE, 2, guesses)
+    state.last_casino_result = message
+    return state
+
+
+assert_equal(state_after_letter(0, "M"),
+             expected_wordle(1, "Not 'm': the letter is earlier. 4 guesses "
+                             + "left."))
+assert_equal(state_after_letter(3, "a"),
+             expected_wordle(4, "Not 'a': the letter is later. 1 guess left."))
+assert_equal(state_after_letter(1, "??"),
+             expected_wordle(1, "Type one letter from a to z."))
+assert_equal(state_after_letter(1, "c"),
+             expected_after_round(400.0, "'c' is right on guess 2! Paid "
+                                  + "Ŧ400.00."))
+assert_equal(state_after_letter(4, "a"),
+             expected_after_round(0.0, "Not 'a'. Out of guesses: the letter "
+                                  + "was 'c'."))
+
+
+def settle_trivia_answer(state: State, choice: int, is_correct: bool) -> None:
+    """Grade a Trivia answer, given what the examiners decided.
+
+    Args:
+        state: The current game state; its round and money are updated.
+        choice: The index of the answer picked.
+        is_correct: Whether the examiners accept it (rolled elsewhere).
+    """
+    answer = TRIVIA_QUESTIONS[state.casino_round.number][1][choice]
+    payout = trivia_payout(state.casino_round.bet, is_correct)
+    if is_correct:
+        verdict = "The examiners accept '"
+    else:
+        verdict = "The examiners reject '"
+    end_casino_round(state, payout, verdict + answer + "'. Paid "
+                     + format_money(payout) + ".")
+
+
+def state_after_trivia(is_correct: bool) -> State:
+    """Answer "Yes" to the drone question (row 4) of Trivia.
+
+    Args:
+        is_correct: Whether the examiners accept it.
+
+    Returns:
+        The State after settle_trivia_answer.
+    """
+    state = make_round_state(GAME_TRIVIA, 4, 0)
+    settle_trivia_answer(state, 3, is_correct)
+    return state
+
+
+assert_equal(state_after_trivia(True),
+             expected_after_round(190.0, "The examiners accept 'Yes'. Paid "
+                                  + "Ŧ190.00."))
+assert_equal(state_after_trivia(False),
+             expected_after_round(0.0, "The examiners reject 'Yes'. Paid "
+                                  + "Ŧ0.00."))
+
+
+def settle_trick_answer(state: State, choice: int) -> None:
+    """Grade a Trick Quiz answer.
+
+    Args:
+        state: The current game state; its round and money are updated.
+        choice: The index of the answer picked.
+    """
+    row = TRICK_QUESTIONS[state.casino_round.number]
+    payout = trick_payout(state.casino_round.bet, choice, row[2])
+    if payout > 0:
+        message = ("Correct! You are in the 97.5%. Paid "
+                   + format_money(payout) + ".")
+    else:
+        message = ("Wrong: it was '" + row[1][row[2]]
+                   + "'. You are in the 2.5%.")
+    end_casino_round(state, payout, message)
+
+
+def state_after_trick(choice: int) -> State:
+    """Answer the "2 + 2 x 2" question (row 8) of the Trick Quiz.
+
+    Args:
+        choice: The index of the answer picked.
+
+    Returns:
+        The State after settle_trick_answer.
+    """
+    state = make_round_state(GAME_TRICK, 8, 0)
+    settle_trick_answer(state, choice)
+    return state
+
+
+assert_equal(state_after_trick(1),
+             expected_after_round(130.0, "Correct! You are in the 97.5%. "
+                                  + "Paid Ŧ130.00."))
+assert_equal(state_after_trick(0),
+             expected_after_round(0.0, "Wrong: it was '6'. You are in the "
+                                  + "2.5%."))
+
+
+def build_bet_buttons(state: State, game: str) -> Div:
+    """Build one bet button per BET_MINUTES entry for a game.
+
+    Args:
+        state: The current game state.
+        game: One of the GAME_ constants.
+
+    Returns:
+        A row of buttons, such as "1 min (Ŧ10.00)".
+    """
+    buttons = []
+    for minutes in BET_MINUTES:
+        buttons.append(Button(str(minutes) + " min ("
+                              + format_money(current_bet(state, minutes))
+                              + ")", "start_casino_game",
+                              [Argument("game", game),
+                               Argument("minutes", minutes)]))
+    return Div(buttons, classes="button-row")
+
+
+assert_equal(len(build_bet_buttons(make_new_state(), GAME_TRICK).content[0]),
+             len(BET_MINUTES))
+
+
+def build_game_menu(state: State) -> list:
+    """Build one card per casino game, each with its bet buttons.
+
+    The bets are shown as they were when the page was drawn; a game
+    always takes the bet for the income at the moment it starts.
+
+    Args:
+        state: The current game state.
+
+    Returns:
+        A list of cards.
+    """
+    cards = []
+    for row in GAME_ROWS:
+        cards.append(Div(build_card_head(row[1], []),
+                         Div(row[2], classes="muted"),
+                         build_bet_buttons(state, row[0]), classes="card"))
+    return cards
+
+
+assert_equal(len(build_game_menu(make_new_state())), len(GAME_ROWS))
 
 
 def build_typing_form(typing_round: TypingRound) -> Div:
@@ -12517,18 +13301,79 @@ def build_typing_form(typing_round: TypingRound) -> Div:
     Returns:
         A Div holding the prompt, the TextArea, and the submit button.
     """
+    # ADVANCED: the "prompt" CSS class sets user-select: none, which stops
+    # the browser from selecting (and so copying) the prompt's text.
     return Div(
         build_card_head("Type this exactly", []),
-        Div(typing_round.prompt, classes="prompt"),
+        Div(add_zero_width(typing_round.prompt), classes="prompt"),
         TextArea("typed_text", ""),
         Button("Submit", "submit_typing_round"),
     )
+
+
+def build_answer_buttons(answers: list[str], route: str) -> Div:
+    """Build one button per answer of a quiz question.
+
+    Args:
+        answers: The answers, in order.
+        route: The route each button calls with its answer's index.
+
+    Returns:
+        A row of answer buttons.
+    """
+    buttons = []
+    for index in range(len(answers)):
+        buttons.append(Button(answers[index], route,
+                              [Argument("choice", index)]))
+    return Div(buttons, classes="button-row")
+
+
+def build_round_card(casino_round: CasinoRound) -> Div:
+    """Build the table for the game in progress.
+
+    Args:
+        casino_round: The game in progress.
+
+    Returns:
+        A card with that game's question or controls.
+    """
+    if casino_round.game == GAME_HIGHER_LOWER:
+        payout = higher_lower_payout(casino_round.bet, casino_round.guesses)
+        return Div(build_card_head("🃏 Higher or Lower", []),
+                   Div("Card on the table: " + card_name(casino_round.number),
+                       classes="prompt"),
+                   Div("Right guesses: " + str(casino_round.guesses)
+                       + ". Cashing out now pays " + format_money(payout)
+                       + ".", classes="muted"),
+                   Div(Button("Higher", "guess_higher_lower",
+                              [Argument("guess", GUESS_HIGHER)]),
+                       Button("Lower", "guess_higher_lower",
+                              [Argument("guess", GUESS_LOWER)]),
+                       Button("Cash out", "cash_out_higher_lower"),
+                       classes="button-row"))
+    if casino_round.game == GAME_WORDLE:
+        left = len(WORDLE_MULTIPLIERS) - casino_round.guesses
+        return Div(build_card_head("🔤 One-Letter Wordle", []),
+                   Div("Guess the secret letter. Guesses left: " + str(left)
+                       + ".", classes="muted"),
+                   Div(TextBox("letter", ""),
+                       Button("Guess", "guess_letter"), classes="form-row"))
+    if casino_round.game == GAME_TRIVIA:
+        row = TRIVIA_QUESTIONS[casino_round.number]
+        return Div(build_card_head("🎓 Corporate Trivia", []),
+                   Div(row[0], classes="prompt"),
+                   build_answer_buttons(row[1], "answer_trivia"))
+    row = TRICK_QUESTIONS[casino_round.number]
+    return Div(build_card_head("🧠 97.5% Get This Right", []),
+               Div(row[0], classes="prompt"),
+               build_answer_buttons(row[1], "answer_trick"))
 
 
 def build_casino_content(state: State) -> list:
     """Build the Casino page's content.
 
     The forms sit outside the live area so ticks can't erase typing.
+    Shows the game in progress, or a menu of every game.
 
     Args:
         state: The current game state.
@@ -12536,14 +13381,19 @@ def build_casino_content(state: State) -> list:
     Returns:
         A list of the page's components.
     """
-    if state.typing_round.prompt == "":
-        form = build_casino_setup_form()
+    result = Div(Div(state.last_casino_result, classes="result"),
+                 classes="card narrow")
+    if state.typing_round.prompt != "":
+        table = [Div(build_typing_form(state.typing_round),
+                     classes="card narrow")]
+    elif state.casino_round.game != GAME_NONE:
+        table = [Div(build_round_card(state.casino_round),
+                     classes="card narrow")]
     else:
-        form = build_typing_form(state.typing_round)
+        table = [Div(build_game_menu(state), classes="dashboard")]
     return [
         Div(build_live_content(state), id="live_area"),
-        Div(Div(Div(state.last_casino_result, classes="result"), form,
-                classes="card narrow"), classes="page"),
+        Div([result] + table, classes="page"),
     ]
 
 
@@ -13311,7 +14161,7 @@ assert_equal(save_artifact_grid(make_artifact_state(), EMPTY_SLOT, EMPTY_SLOT,
 
 @route
 def casino_page(state: State) -> Page:
-    """Show the typing test's setup form or the round in progress.
+    """Show the casino's game menu or the game in progress.
 
     Args:
         state: The current game state.
@@ -13331,43 +14181,64 @@ assert_equal(casino_page(make_typing_state()),
 
 
 @route
-def start_typing_round(state: State, difficulty: str, bet: str) -> Page:
-    """Take the bet and begin a typing test with a random prompt.
+def start_casino_game(state: State, game: str, minutes: int) -> Page:
+    """Bet some minutes of income and start a casino game.
 
-    Uses randomness when the bet is accepted, so only the rejected bet
-    path, which rolls nothing, has a unit test.
+    With the Divine Guardians of the Eastern Wind placed, the game is won
+    at once. Otherwise the game is dealt with randomness, so only the
+    refused bet and the Guardian win, which roll nothing, are tested.
 
     Args:
         state: The current game state.
-        difficulty: The chosen difficulty.
-        bet: The text from the bet box.
+        game: One of the GAME_ constants.
+        minutes: How many minutes of income to bet (from BET_MINUTES).
 
     Returns:
         The refreshed Casino page.
     """
-    bet_amount = parse_bet(bet)
-    if state.typing_round.prompt != "":
-        return casino_page(state)
-    if can_place_bet(bet_amount, state.money, state.goods_in_stock):
-        state.money = state.money - bet_amount
-        state.typing_round = TypingRound(roll_prompt(difficulty), difficulty,
-                                         bet_amount, current_time())
-        state.last_casino_result = ""
+    bet = current_bet(state, minutes)
+    refusal = bet_refusal(state, bet)
+    if refusal != "":
+        state.last_casino_result = refusal
+    elif has_placed_ability(state.owned_artifacts, ABILITY_CASINO_WIN):
+        pay_guardian_win(state, bet)
     else:
-        state.last_casino_result = INVALID_BET_MESSAGE
+        begin_casino_game(state, game, bet)
     return casino_page(state)
 
 
-assert_equal(start_typing_round(make_new_state(), DIFFICULTY_EASY, "abc"),
+def make_broke_casino_state() -> State:
+    """Build a Casino page State with too little money for any bet.
+
+    Returns:
+        A new-game State on the Casino page with Ŧ5.
+    """
+    state = make_casino_view_state("")
+    state.money = 5.0
+    return state
+
+
+def expected_broke_refusal() -> State:
+    """Build the broke Casino State after its bet was refused.
+
+    Returns:
+        The broke State showing INVALID_BET_MESSAGE.
+    """
+    state = make_broke_casino_state()
+    state.last_casino_result = INVALID_BET_MESSAGE
+    return state
+
+
+# The Ŧ10 bet is over 80% of Ŧ5.
+assert_equal(start_casino_game(make_broke_casino_state(), GAME_TRIVIA, 1),
+             make_expected_casino_page(expected_broke_refusal()))
+# A second start during a round changes nothing but the message.
+assert_equal(start_casino_game(make_round_state(GAME_WORDLE, 2, 0),
+                               GAME_TRICK, 1),
              make_expected_casino_page(
-                 make_casino_view_state(INVALID_BET_MESSAGE)))
-# 401 is over 80% of the starting 500.
-assert_equal(start_typing_round(make_new_state(), DIFFICULTY_EASY, "401"),
-             make_expected_casino_page(
-                 make_casino_view_state(INVALID_BET_MESSAGE)))
-# A second start during a round changes nothing.
-assert_equal(start_typing_round(make_typing_state(), DIFFICULTY_HARD, "50"),
-             make_expected_casino_page(make_typing_state()))
+                 expected_wordle(0, BUSY_MESSAGE)))
+assert_equal(start_casino_game(make_guardian_casino_state(), GAME_TYPING, 1),
+             make_expected_casino_page(state_after_guardian_win()))
 
 
 @route
@@ -13392,6 +14263,118 @@ def submit_typing_round(state: State, typed_text: str) -> Page:
 # With no round running, a stray submit changes nothing.
 assert_equal(submit_typing_round(make_casino_view_state(""), "hello"),
              make_expected_casino_page(make_casino_view_state("")))
+
+
+@route
+def guess_higher_lower(state: State, guess: str) -> Page:
+    """Guess whether the next card is higher or lower.
+
+    Draws a random card, so only the "no game running" path is tested
+    here; the guess itself is tested below settle_higher_lower.
+
+    Args:
+        state: The current game state.
+        guess: GUESS_HIGHER or GUESS_LOWER.
+
+    Returns:
+        The refreshed Casino page.
+    """
+    if state.casino_round.game == GAME_HIGHER_LOWER:
+        settle_higher_lower(state, guess, roll_card())
+    return casino_page(state)
+
+
+assert_equal(guess_higher_lower(make_casino_view_state(""), GUESS_HIGHER),
+             make_expected_casino_page(make_casino_view_state("")))
+
+
+@route
+def cash_out_higher_lower(state: State) -> Page:
+    """Leave Higher or Lower and collect the winnings so far.
+
+    Args:
+        state: The current game state.
+
+    Returns:
+        The refreshed Casino page.
+    """
+    casino_round = state.casino_round
+    if casino_round.game == GAME_HIGHER_LOWER:
+        payout = higher_lower_payout(casino_round.bet, casino_round.guesses)
+        end_casino_round(state, payout, "Cashed out after "
+                         + str(casino_round.guesses) + " right guesses. Paid "
+                         + format_money(payout) + ".")
+    return casino_page(state)
+
+
+assert_equal(cash_out_higher_lower(make_round_state(GAME_HIGHER_LOWER, 7, 2)),
+             make_expected_casino_page(expected_after_round(
+                 200.0, "Cashed out after 2 right guesses. Paid Ŧ200.00.")))
+
+
+@route
+def guess_letter(state: State, letter: str) -> Page:
+    """Guess the secret letter of One-Letter Wordle.
+
+    Args:
+        state: The current game state.
+        letter: The text typed in the letter TextBox.
+
+    Returns:
+        The refreshed Casino page.
+    """
+    if state.casino_round.game == GAME_WORDLE:
+        settle_letter_guess(state, letter)
+    return casino_page(state)
+
+
+assert_equal(guess_letter(make_round_state(GAME_WORDLE, 2, 0), "m"),
+             make_expected_casino_page(expected_wordle(
+                 1, "Not 'm': the letter is earlier. 4 guesses left.")))
+
+
+@route
+def answer_trivia(state: State, choice: int) -> Page:
+    """Answer the Trivia question; the examiners grade it at random.
+
+    Uses randomness, so only the "no game running" path is tested here;
+    the grading is tested below settle_trivia_answer.
+
+    Args:
+        state: The current game state.
+        choice: The index of the answer picked.
+
+    Returns:
+        The refreshed Casino page.
+    """
+    if state.casino_round.game == GAME_TRIVIA:
+        settle_trivia_answer(state, choice, roll_trivia_correct())
+    return casino_page(state)
+
+
+assert_equal(answer_trivia(make_casino_view_state(""), 0),
+             make_expected_casino_page(make_casino_view_state("")))
+
+
+@route
+def answer_trick(state: State, choice: int) -> Page:
+    """Answer the Trick Quiz question.
+
+    Args:
+        state: The current game state.
+        choice: The index of the answer picked.
+
+    Returns:
+        The refreshed Casino page.
+    """
+    if state.casino_round.game == GAME_TRICK:
+        settle_trick_answer(state, choice)
+    return casino_page(state)
+
+
+assert_equal(answer_trick(make_round_state(GAME_TRICK, 8, 0), 1),
+             make_expected_casino_page(expected_after_round(
+                 130.0, "Correct! You are in the 97.5%. Paid Ŧ130.00.")))
 
 
 @route
