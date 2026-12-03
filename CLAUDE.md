@@ -136,7 +136,9 @@ other than `@dataclass` and `@route`, try/except, generators, JavaScript.
    jittered by midpoint displacement seeded from each edge's end points
    (a shared border is computed once, so neighbors meet exactly), lakes,
    cities (capitals, the four starting locations, extras), the neutral
-   neighbors Pellucia and Vesk, labels, and a legend. Run:
+   neighbors Pellucia and Vesk (`neutral_lands`: narrow strips at the
+   map's edges sharing Libra's west and east borders), labels, and a
+   legend. Run:
    `py -3.10 tools/polish_map.py`; the preview is
    `docs/screenshots/world_map_preview.png` (headless Edge screenshot).
 1. **All balance numbers are global constants in one block at the top of

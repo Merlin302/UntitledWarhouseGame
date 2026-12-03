@@ -6,7 +6,9 @@ after changing the map:
     py -3.10 tools/polish_map.py
 
 It reads the three country polygons from docs/map.svg (never edited),
-gives every border a jagged, natural look, and adds lakes, cities, neutral
+adds two neutral neighbors that share Libra's west and east borders
+(narrow strips at the map's edges, so the world feels bigger without
+taking much of the map), gives every border a jagged, natural look, and adds lakes, cities, neutral
 neighbors, labels, and a legend. The jitter uses random.Random seeded from
 each border's two end points, so every run gives the same map, and a
 border shared by two countries is computed once and reused (reversed if
@@ -43,15 +45,12 @@ COAST_ROUGHNESS = 0.18
 MAX_OFFSET = 38.0
 MIN_SEGMENT = 9.0
 
-# Neutral neighbors (fictional): name, label position, outline.
-NEUTRAL_LANDS = [
-    ["PELLUCIA", (112, 450),
-     [(-20, 235), (150, 225), (232, 300), (252, 420), (205, 560),
-      (125, 640), (-20, 660)]],
-    ["VESK", (1792, 545),
-     [(1700, 440), (1790, 415), (1880, 455), (1890, 560), (1840, 640),
-      (1735, 625), (1690, 540)]],
-]
+# Neutral neighbors (fictional), built by neutral_lands from Libra's own
+# border points so the shared borders match: name, label position, and
+# the extra outline points beyond the shared border.
+PELLUCIA_COAST = [(-20, 720), (-20, 130), (240, 105)]
+VESK_COAST = [(1990, 900), (1990, 170), (1760, 150)]
+NEUTRAL_LABELS = [["PELLUCIA", (150, 430)], ["VESK", (1790, 600)]]
 
 # Lakes: center, radius, seed.
 LAKES = [
@@ -64,7 +63,7 @@ LAKES = [
 # Cities: name, position, kind ("capital", "start", "city"), label side.
 CITIES = [
     ["Concordia", (1000, 380), "capital", "below"],
-    ["Port Aldmouth", (385, 360), "start", "right"],
+    ["Port Aldmouth", (560, 150), "start", "below"],
     ["Ironreach", (800, 612), "start", "above"],
     ["Northhold", (1300, 155), "start", "below"],
     ["Millbrook", (480, 460), "city", "below"],
@@ -100,6 +99,25 @@ def read_polygons(path):
             points.append((float(x_text), float(y_text)))
         polygons.append((SOURCE_CLASSES[match.group(2)], points))
     return polygons
+
+
+def neutral_lands(polygons):
+    """Build Pellucia (west) and Vesk (east), bordering Libra.
+
+    Libra's points 24 and 0-6 are its west side and 15-18 its east side.
+    Pellucia also borders Tokorovka's north coast (its last point to
+    Libra's point 6), and Vesk Khamere's north coast (its points 0-1).
+    """
+    shapes = {}
+    for kind, points in polygons:
+        shapes[kind] = points
+    libra = shapes["home"]
+    red = shapes["enemy"]
+    green = shapes["friendly"]
+    pellucia = ([libra[24]] + libra[0:7] + [red[-1]] + PELLUCIA_COAST)
+    vesk = ([libra[18], libra[17], libra[16], libra[15], green[1]]
+            + VESK_COAST)
+    return [("neutral", pellucia), ("neutral", vesk)]
 
 
 def subdivide(start, end, roughness, rng):
@@ -275,6 +293,7 @@ def legend():
 def build_map():
     """Build the whole polished SVG text."""
     polygons = read_polygons(SOURCE)
+    polygons = neutral_lands(polygons) + polygons
     counts = shared_edges(polygons)
     parts = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '
              + str(WIDTH) + ' ' + str(HEIGHT) + '" font-family="' + FONT
@@ -282,21 +301,12 @@ def build_map():
              + 'the Union of Tokorovka, and the Union of Khamere">',
              '<rect width="' + str(WIDTH) + '" height="' + str(HEIGHT)
              + '" fill="' + OCEAN + '"/>']
-    for name, position, outline in NEUTRAL_LANDS:
-        fill, stroke = LAND_STYLES["neutral"]
-        jagged = []
-        for index in range(len(outline)):
-            rng = random.Random(name + str(index))
-            jagged = jagged + subdivide(outline[index],
-                                        outline[(index + 1) % len(outline)],
-                                        COAST_ROUGHNESS, rng)
-        parts.append(polygon(jagged, fill, stroke, 3))
     for kind, points in polygons:
         fill, stroke = LAND_STYLES[kind]
         parts.append(polygon(jagged_outline(points, counts), fill, stroke, 4))
     for center, radius, seed in LAKES:
         parts.append(polygon(blob(center, radius, seed), OCEAN, "#7d97ab", 3))
-    for name, position, outline in NEUTRAL_LANDS:
+    for name, position in NEUTRAL_LABELS:
         parts.append(label(name, position, 36, "600", fill="#5b5850"))
     for text, position, size in COUNTRY_LABELS:
         parts.append(label(text, position, size, "700"))
