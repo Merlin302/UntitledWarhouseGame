@@ -177,26 +177,46 @@ in the middle of a war (a loose reference to the Russian company Wildberries).
 Currency symbol: Ŧ.
 
 **Core loop (every tick):**
-1. Stocking: procurement agents buy goods into the warehouse.
-   Cost per unit: 15. Limited by warehouse capacity and money.
-2. Selling: units sold = the smallest of goods in stock, delivery capacity
-   (vans), and customer demand.
-3. Customer demand comes directly from customer loyalty (e.g.
-   demand = MARKET_SIZE * loyalty / 100). Loyalty is raised by marketing,
-   artifacts, upgrades, policies; lowered by high markup. Loyalty should drift
-   gradually toward a target each tick rather than jump, and stay in 0-100.
+1. Stocking: Procurement items buy goods into the warehouse at
+   `current_unit_cost` (`UNIT_COST`, x an event's cost multiplier),
+   limited by capacity and money. Stocking mode (`State.stockpile_mode`,
+   route `set_stocking_mode`, card `build_stocking_controls`):
+   "Restock normally" buys only up to what sells (`restock_rate`,
+   `current_sell_limit`); "Stockpile" fills the warehouse at full rate.
+2. Selling: units sold = the smallest of goods in stock, delivery capacity,
+   and customer demand.
+3. Customers vs satisfaction (overhaul phase 2): demand =
+   `current_market_size` (customers: `MARKET_SIZE` + Marketing items +
+   logistics acquisitions + research + `START_LOCATION_MARKET_BONUS`, a
+   stub for phase 9) x `State.loyalty` / 100. `loyalty` is shown as
+   "Customer satisfaction" (%); it drifts toward
+   `calculate_loyalty_target` (markup, policies, media companies).
 4. Income = units sold * sale price * (1 + total bonus), where
    sale price = unit cost * markup, and total bonus adds goods-type bonuses,
    artifact bonuses, and policy effects.
 
+**Supply events (overhaul phase 2):** `EVENT_ROWS` columns 8 and 9 are
+the stocking multiplier and unit cost multiplier while an event runs
+(`event_effect`, `event_stocking_multiplier`, `current_unit_cost`):
+port strike and border closure stop stocking, customs raid and rail line
+struck halve it, fuel shortage triples the unit cost. The 60 s warning
+lets the player switch to Stockpile first.
+
 **Company page (main dashboard):** money, goods stocked/sold per tick,
-delivery capacity, warehouse capacity %, customer loyalty, a bonus summary
-panel, the buy list, markup controls, and a World News feed (a list of recent
-flavor-text strings).
-- Buy list items (examples): Procurement Agent (+5 goods stocked/tick),
-  Fordov Delivery Van (+1 delivery capacity), Short Form Marketing Campaign
-  (+loyalty), Warehouse Expansion (+capacity), plus one-time unlocks like
-  "Next Generation Corporate Organization" (unlocks a policy).
+delivery capacity, warehouse capacity %, customer satisfaction, demand
+("X of Y customers"), the bonus summary (`build_bonus_summary`: one tag
+per stat, merging research, policies, companies, artifacts, goods, and
+events; effects in bold), the buy list, the Pricing and Stocking cards,
+and a World News feed (a list of recent flavor-text strings).
+- Buy list (overhaul phase 2): four tracks x 10 tiers in
+  `STARTING_ITEM_ROWS` (indexes 0-39, tier t's Procurement, Delivery,
+  Warehouse, Marketing at 4(t-1) to 4(t-1)+3), named as in
+  `docs/economy_and_content.md` section 3. Each tier's effect is about
+  4.5x the one below and its price 6x (placeholders for the simulator).
+  Tier 1 is free; tiers 2-5 need Supply Chain Tier 2-5, tiers 6-10 need
+  Wartime Logistics I-V (war research). Marketing adds customers
+  (`EFFECT_MARKET`). Index 40 is "Next Generation Corporate
+  Organization" (unlocks a policy), 41 the Better Conveyor Belt.
 - Each repeat purchase costs more (cost * COST_GROWTH ** owned).
 - X1 / X5 / X10 buttons set how many units one Buy click purchases.
 - New items appear only through research (`required_research`), never
@@ -348,8 +368,12 @@ by the constants and is tested below `calculate_income`
 
 **The War (phase W1 built: war economy):** `State.game_phase` goes
 peace -> war -> war_over (`PHASE_` constants). The war starts when
-total_earned reaches `WAR_START_EARNED` (`start_war`, run by
-`run_war_economy` in the tick), posting headlines. The player's country,
+income per tick (`max_income_per_tick`) reaches
+`WAR_INCOME_THRESHOLD`, but not before `WAR_EARLIEST_MS` of play
+(`is_war_due`). `run_war_countdown` (from `run_war_economy`) then posts
+`WAR_WARNING_NEWS` and counts `State.war_warning_ms_left` down from
+`WAR_WARNING_MS` (the "⚔️ War in" chip, `build_war_warning_chips`) before
+calling `start_war`, which posts headlines. The player's country,
 the Kalyxian Federation (`HOME_COUNTRY`), is the invader: it begins a
 "special intervention" in the Republic of Varnia (`ENEMY_COUNTRY`; both
 fictional), and Varnia and its friends abroad strike back at the

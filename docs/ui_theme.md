@@ -37,9 +37,10 @@ Screenshots: `docs/screenshots/theme_company_desktop.jpg` and
 
 - **Top bar** (`build_top_bar`): name, tabs (`build_nav`, current tab is
   amber), then `#live_numbers`. Money is always the first chip, on every
-  page. On the Company page the stat chips (`build_stat_chips`), nonzero
-  policy chips and strike warning (`build_policy_chips`), and effect tags
-  (`build_effect_tags`) follow.
+  page. On the Company page the stat chips (`build_stat_chips`), the
+  strike warning (`build_strike_chips`), and the bonus summary
+  (`build_bonus_summary`: one tag per stat, effects in bold `.fx`)
+  follow.
 - **Pages**: content sits in `Div(..., classes="page")` (centered, at most
   1100 px wide). Company uses `.dashboard` (3:2 columns), Business uses
   `.two-col` (1:1), and the other pages use one column of cards.

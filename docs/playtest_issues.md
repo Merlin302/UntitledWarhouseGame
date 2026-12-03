@@ -33,12 +33,14 @@ pass.
 | 25 | 2026-11-13, war rework | Balance | Losing a wave takes items from the repeatable item owned the most (usually Procurement Agents), and each lost unit makes the next one cheaper to rebuy, so the loss is mild. | open |
 | 26 | 2026-12-03, overhaul 1 | Pacing | The tick is now 2.0 s (was 0.67 s), so the old economy runs about 3x slower until overhaul phase 2 rebalances it. Reveal research costs, `REVEAL_RESEARCH_EARNED`, and the placeholder tier research are guesses. | deferred |
 | 27 | 2026-12-03, overhaul 1 | Design | `economy_and_content.md` lists tick speeds 1.5 → 1.3 → 1.1 s (peace) and 0.9 / 0.7 / 0.5 s (war), but the spec (section 4, D5) and the phase 1 prompt say 2.0 → 1.8 → 1.6 → 1.4 → 1.2 → 1.0 s. The spec's values are built (`TICK_SPEED_LEVELS_MS`); the checkpoint table's tick column is out of date. | open |
-| 28 | 2026-12-03, overhaul 1 | Events | Events are announced, counted down, and posted in the news, but have no effect yet (phase 2 adds the supply effects). | open |
+| 29 | 2026-12-03, overhaul 2 | Pacing | `UNIT_COST` stays 15, so the first tick earns Ŧ22.5 rather than the checkpoint table's 10. Item prices follow the doc's x6-per-tier rule from a hand-picked tier-1 price, not "1.5 minutes of income"; the simulator (phase 4) is meant to tune them. | deferred |
+| 30 | 2026-12-03, overhaul 2 | Design | Three old research rows that unlocked items (Pickup Truck Study, Marketing Playbook, Zoning Permit) now give +10% delivery, +5 customers, and +10% stocking, since tiers are unlocked by Supply Chain research. | open |
 
 ## Resolved
 
 | # | Found | Area | Issue | Fix |
 |---|-------|------|-------|-----|
+| 28 | 2026-12-03, overhaul 1 | Events | Events had no effect yet. Phase 2 added supply effects (`EVENT_ROWS` columns 8-9, `event_stocking_multiplier`, `current_unit_cost`) and the Stocking mode toggle. | overhaul 2 |
 | R1 | 2026-11-11, W1 | Business | Unsure whether goods selected before the war lose their bonus when sanctioned. Checked: `start_war` switches off every sanctioned goods type, so its bonus stops counting. A test was added (`make_veteran_electronics_state`). | 4278116 |
 | R2 | 2026-11-11, W2 | War | A failed dire wave reported "air defenses damaged" even when the 25% loss rounded down to 0 units. It now reports the real number lost. | 4278116 |
 | R3 | 2026-11-11, W3 | Debug | "End the war (win)" showed "Waves defended: 0 of 35". A debug win now counts every wave as defended. | ddd0672 |

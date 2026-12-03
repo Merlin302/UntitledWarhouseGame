@@ -5,7 +5,7 @@ off what is done and name the exact function or field that satisfies it.
 
 ## Site
 
-- [x] At least 7 routes — _where:_ 35 routes: `index`, `start_game`,
+- [x] At least 7 routes — _where:_ 36 routes: `index`, `start_game`,
       `company_page`, `business_page`, `research_page`, `buy_research`,
       `artifacts_page`, `organize_page`,
       `casino_page`, `start_typing_round`, `submit_typing_round`,
@@ -15,7 +15,8 @@ off what is done and name the exact function or field that satisfies it.
       `buy_defense`, `start_next_wave`, `war_victory_page`,
       `war_defeat_page`,
       `inbox_page`, `open_email`, `acquisitions_page`, `buy_company`,
-      `make_contribution`, `toggle_government_supply`, `debug_set_speed`
+      `make_contribution`, `toggle_government_supply`, `debug_set_speed`,
+      `set_stocking_mode`
 - [x] At least 5 pages — _where:_ start page (`index`), company page
       (`company_page`), Business page (`business_page`), Research page
       (`research_page`), Artifacts page
@@ -25,7 +26,7 @@ off what is done and name the exact function or field that satisfies it.
       (`inbox_page`), opened email page (`open_email`), Acquisitions
       page (`acquisitions_page`), Debug page
       (`debug_page`, demo tool)
-- [x] `State` dataclass with at least 4 fields — _where:_ `State` (49 fields)
+- [x] `State` dataclass with at least 4 fields — _where:_ `State` (51 fields)
 - [x] At least one State field is a list/dict of a second dataclass —
       _where:_ `State.owned_artifacts: list[Artifact]`,
       `State.buy_items: list[BuyItem]`,
@@ -66,7 +67,8 @@ off what is done and name the exact function or field that satisfies it.
       `reveal_for_research`), `speed_level` (`buy_research`,
       `debug_set_speed`), `play_ms`, `event`, `ms_until_event`, and
       `ms_until_flavor_news` (`tick`, through `run_events` and
-      `run_flavor_news`)
+      `run_flavor_news`), `stockpile_mode` (`set_stocking_mode`),
+      `war_warning_ms_left` (`tick`, through `run_war_countdown`)
 - [x] At least 3 input fields (TextBox, CheckBox, SelectBox, TextArea)
       — _where:_ `TextBox("company_name")` in `build_start_content`, one
       `CheckBox` per goods type in `build_goods_form`, one `CheckBox` per
@@ -77,8 +79,10 @@ off what is done and name the exact function or field that satisfies it.
 - [x] At least 3 meaningful if statements — _where:_ `buy_item` (can afford),
       `build_buy_list` (`is_item_visible` research check),
       `build_buy_action`
-      (sold out), `build_nav` (which tab is current), `build_policy_chips`
-      (only nonzero effects, strike warning), `clean_company_name` (blank
+      (sold out), `build_nav` (which tab is current), `build_strike_chips`
+      (strike warning), `add_summary_line` (only nonzero effects),
+      `restock_rate` (stocking mode), `is_war_due` (income and time),
+      `build_stocking_controls` (current mode), `clean_company_name` (blank
       name),
       `run_strikes` (strike running / new strike), `build_live_content`
       (which page is showing), `policy_label` (locked policy),
@@ -93,7 +97,7 @@ off what is done and name the exact function or field that satisfies it.
       starts / threat full), `build_goods_row` (sanctioned goods),
       `sanctions_multiplier` (peace or war), `percent_text` (negative),
       `describe_research_effect` (sanction recovery, parallel imports),
-      `active_effect_lines` (wartime sanctions tag),
+      `event_summary_effects` (event running),
       `apply_debug_jump` (which shortcut), `run_intermission` (meter full,
       briefing unread), `wave_blocker` (why a wave can't start: no war,
       wave running, briefing, boss war goods), `start_next_wave`

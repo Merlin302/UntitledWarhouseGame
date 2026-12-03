@@ -38,7 +38,7 @@ GAME_CLOCK_ID = "game_clock"
 BASE_TICK_MS = 2000
 TICK_SPEED_LEVELS_MS = [BASE_TICK_MS, 1800, 1600, 1400, 1200, 1000]
 
-STARTING_MONEY = 500.0
+STARTING_MONEY = 200.0
 UNIT_COST = 15
 
 STARTING_MARKUP = 1.5
@@ -46,11 +46,16 @@ MARKUP_STEP = 0.1
 MIN_MARKUP = 1.0
 MAX_MARKUP = 5.0
 
-BASE_STOCKING_RATE = 5
-BASE_DELIVERY_CAPACITY = 5
-BASE_WAREHOUSE_CAPACITY = 100
+BASE_STOCKING_RATE = 1
+BASE_DELIVERY_CAPACITY = 1
+BASE_WAREHOUSE_CAPACITY = 20
 
-MARKET_SIZE = 100
+# Customers: the market size before Marketing items, research, logistics
+# companies, and the starting location. Demand is market size x customer
+# satisfaction (loyalty) / 100.
+MARKET_SIZE = 4
+# The starting location's extra customers (0 until locations exist).
+START_LOCATION_MARKET_BONUS = 0
 STARTING_LOYALTY = 50.0
 MIN_LOYALTY = 0.0
 MAX_LOYALTY = 100.0
@@ -62,11 +67,15 @@ LOYALTY_DRIFT_FRACTION = 0.1
 
 COST_GROWTH = 1.15
 BUY_AMOUNTS = [1, 5, 10]
+# The two stocking modes (State.stockpile_mode), sent by their buttons.
+STOCKING_NORMAL = "normal"
+STOCKING_STOCKPILE = "stockpile"
 STARTING_BUY_AMOUNT = 1
 
 EFFECT_STOCKING = "stocking"
 EFFECT_DELIVERY = "delivery"
-EFFECT_LOYALTY = "loyalty"
+# Marketing items add customers (market size).
+EFFECT_MARKET = "market"
 EFFECT_CAPACITY = "capacity"
 EFFECT_UNLOCK = "unlock"
 # Each owned unit adds effect_amount percent to delivery capacity.
@@ -124,19 +133,108 @@ NO_REQUIREMENT = ""
 # Government's opinion). New items only ever appear through research,
 # which the player buys with a click, so a tick never has to redraw the
 # Buy list.
+#
+# Four tracks of ten tiers: Procurement (goods stocked per tick), Delivery
+# (goods delivered per tick), Warehouse (capacity), and Marketing
+# (customers). Tiers 2-5 are unlocked by Supply Chain research and tiers
+# 6-10 by Wartime Logistics research. Pricing rule: each tier's effect per
+# unit is about 4.5x the tier below, and its first unit costs about 6x the
+# tier below's first unit. Repeat units cost COST_GROWTH more each, so
+# once a few are owned, the next tier is the better deal.
 STARTING_ITEM_ROWS = [
-    ["Procurement Agent", "🧑‍💼", 100.0, EFFECT_STOCKING, 5, False,
+    # Tier 1
+    ["Intern With a Clipboard", "📋", 40.0, EFFECT_STOCKING, 1, False,
      NO_REQUIREMENT, False],
-    ["Fordov Delivery Van", "🚐", 50.0, EFFECT_DELIVERY, 1, False,
+    ["Bicycle Courier", "🚲", 30.0, EFFECT_DELIVERY, 1, False,
      NO_REQUIREMENT, False],
-    ["Short Form Marketing Campaign", "📱", 150.0, EFFECT_LOYALTY, 2, False,
-     MARKETING_PLAYBOOK, False],
-    ["Warehouse Expansion", "🏗️", 200.0, EFFECT_CAPACITY, 50, False,
-     ZONING_PERMIT, False],
+    ["Rented Garage", "🏚️", 25.0, EFFECT_CAPACITY, 20, False,
+     NO_REQUIREMENT, False],
+    ["Flyers on Lampposts", "📄", 50.0, EFFECT_MARKET, 3, False,
+     NO_REQUIREMENT, False],
+    # Tier 2
+    ["Procurement Agent", "🧑‍💼", 240.0, EFFECT_STOCKING, 5, False,
+     SUPPLY_CHAIN_2, False],
+    ["Fordov Delivery Van", "🚐", 180.0, EFFECT_DELIVERY, 5, False,
+     SUPPLY_CHAIN_2, False],
+    ["Warehouse Expansion", "🏗️", 150.0, EFFECT_CAPACITY, 90, False,
+     SUPPLY_CHAIN_2, False],
+    ["Short Form Marketing Campaign", "📱", 300.0, EFFECT_MARKET, 14, False,
+     SUPPLY_CHAIN_2, False],
+    # Tier 3
+    ["Bulk Buying Desk", "🗄️", 1440.0, EFFECT_STOCKING, 20, False,
+     SUPPLY_CHAIN_3, False],
+    ["Upgraded Pickup Truck", "🛻", 1080.0, EFFECT_DELIVERY, 20, False,
+     SUPPLY_CHAIN_3, True],
+    ["Pallet Racking", "🪜", 900.0, EFFECT_CAPACITY, 400, False,
+     SUPPLY_CHAIN_3, False],
+    ["Paid Product Reviews", "⭐", 1800.0, EFFECT_MARKET, 60, False,
+     SUPPLY_CHAIN_3, False],
+    # Tier 4
+    ["Wholesale Liaison Office", "🏬", 8640.0, EFFECT_STOCKING, 90, False,
+     SUPPLY_CHAIN_4, False],
+    ["Kamazov Box Truck", "🚚", 6480.0, EFFECT_DELIVERY, 90, False,
+     SUPPLY_CHAIN_4, False],
+    ["Climate-Controlled Wing", "❄️", 5400.0, EFFECT_CAPACITY, 1800, False,
+     SUPPLY_CHAIN_4, False],
+    ["Loyalty Card Program", "💳", 10800.0, EFFECT_MARKET, 270, False,
+     SUPPLY_CHAIN_4, False],
+    # Tier 5
+    ["Automated Supplier Portal", "🖥️", 51840.0, EFFECT_STOCKING, 400,
+     False, SUPPLY_CHAIN_5, False],
+    ["Regional Rail Car", "🚃", 38880.0, EFFECT_DELIVERY, 400, False,
+     SUPPLY_CHAIN_5, False],
+    ["Regional Fulfillment Center", "🏭", 32400.0, EFFECT_CAPACITY, 8000,
+     False, SUPPLY_CHAIN_5, False],
+    ["Prime-Time TV Spot", "📺", 64800.0, EFFECT_MARKET, 1200, False,
+     SUPPLY_CHAIN_5, False],
+    # Tier 6 (wartime)
+    ["Grey Import Broker", "🕶️", 311040.0, EFFECT_STOCKING, 1800, False,
+     WARTIME_LOGISTICS_1, False],
+    ["Armored Fordov Van", "🚓", 233280.0, EFFECT_DELIVERY, 1800, False,
+     WARTIME_LOGISTICS_1, False],
+    ["Bomb Shelter Storage", "🧱", 194400.0, EFFECT_CAPACITY, 36000, False,
+     WARTIME_LOGISTICS_1, False],
+    ["Patriotic Packaging", "🎁", 388800.0, EFFECT_MARKET, 5400, False,
+     WARTIME_LOGISTICS_1, False],
+    # Tier 7
+    ["Third-Country Re-Export Hub", "🌐", 1866240.0, EFFECT_STOCKING, 8000,
+     False, WARTIME_LOGISTICS_2, False],
+    ["Requisitioned Tractor Convoy", "🚜", 1399680.0, EFFECT_DELIVERY, 8000,
+     False, WARTIME_LOGISTICS_2, False],
+    ["Abandoned Metro Station", "🚇", 1166400.0, EFFECT_CAPACITY, 160000,
+     False, WARTIME_LOGISTICS_2, False],
+    ["State TV Product Placement", "📡", 2332800.0, EFFECT_MARKET, 24000,
+     False, WARTIME_LOGISTICS_2, False],
+    # Tier 8
+    ["Shadow Fleet Charter", "🚢", 11197440.0, EFFECT_STOCKING, 36000,
+     False, WARTIME_LOGISTICS_3, False],
+    ["Unmarked Cargo Plane", "🛩️", 8398080.0, EFFECT_DELIVERY, 36000,
+     False, WARTIME_LOGISTICS_3, False],
+    ["Decommissioned Missile Silo", "🕳️", 6998400.0, EFFECT_CAPACITY,
+     720000, False, WARTIME_LOGISTICS_3, False],
+    ['"Support Our Troops" Bundle', "🎖️", 13996800.0, EFFECT_MARKET,
+     108000, False, WARTIME_LOGISTICS_3, False],
+    # Tier 9
+    ["Sanctioned Goods Laundromat", "🫧", 67184640.0, EFFECT_STOCKING,
+     160000, False, WARTIME_LOGISTICS_4, False],
+    ['"Humanitarian" Corridor Truck', "🚛", 50388480.0, EFFECT_DELIVERY,
+     160000, False, WARTIME_LOGISTICS_4, False],
+    ["Mountain Bunker Complex", "⛰️", 41990400.0, EFFECT_CAPACITY, 3200000,
+     False, WARTIME_LOGISTICS_4, False],
+    ["Mandatory Workplace Catalog", "📚", 83980800.0, EFFECT_MARKET, 480000,
+     False, WARTIME_LOGISTICS_4, False],
+    # Tier 10
+    ['"Ministry Supply Quota"', "📜", 403107840.0, EFFECT_STOCKING, 720000,
+     False, WARTIME_LOGISTICS_5, False],
+    ["Dual-Use Drone Swarm", "🐝", 302330880.0, EFFECT_DELIVERY, 720000,
+     False, WARTIME_LOGISTICS_5, False],
+    ['"Strategic Reserve"', "🏦", 251942400.0, EFFECT_CAPACITY, 14400000,
+     False, WARTIME_LOGISTICS_5, False],
+    ["Anthem Jingle (Sung by a Choir of Interns)", "🎤", 503884800.0,
+     EFFECT_MARKET, 2160000, False, WARTIME_LOGISTICS_5, False],
+    # Extras outside the tracks
     ["Next Generation Corporate Organization", "🏢", 2000.0, EFFECT_UNLOCK, 1,
      True, RESTRUCTURING_STUDY, False],
-    ["Upgraded Pickup Truck", "🛻", 300.0, EFFECT_DELIVERY, 4, False,
-     PICKUP_TRUCK_STUDY, True],
     ["Better Conveyor Belt", "⚙️", 600.0, EFFECT_DELIVERY_BOOST, 5, False,
      CONVEYOR_RESEARCH, True],
 ]
@@ -234,15 +332,15 @@ CATEGORY_TIER = "supply chain"
 #   Pre-war: sells Household, Canned, Electronics, and War Supplies with
 #     all four suppliers: bonus 0.05 + 0.10 + 0.15 + 1.00 = 1.30, so each
 #     sale earns 22.50 x 2.30 = 51.75 (a profit of 36.75).
-#   War starts: Electronics is banned (bonus 1.15) and 80% of the profit
-#     is lost: 15 + (22.50 x 2.15 - 15) x 0.2 = 21.68, about 42% of
-#     pre-war. This is the crash.
+#   War starts: Electronics is banned (bonus 1.15) and 65% of the profit
+#     is lost: 15 + (22.50 x 2.15 - 15) x 0.35 = 26.68, about 52% of
+#     pre-war. This is the crash (about -50%).
 #   All three workarounds: Electronics is back and the multiplier is
-#     0.2 + 3 x 0.15 = 0.65: 15 + 36.75 x 0.65 = 38.89, about 75%.
+#     0.35 + 3 x 0.10 = 0.65: 15 + 36.75 x 0.65 = 38.89, about 75%.
 #   Plus the Body Armor and Drone Components suppliers (+0.60, +0.80):
 #     15 + (22.50 x 3.70 - 15) x 0.65 = 59.36, about 1.15x pre-war.
-SANCTIONS_INCOME_MULTIPLIER = 0.2
-WORKAROUND_RECOVERY = 0.15
+SANCTIONS_INCOME_MULTIPLIER = 0.35
+WORKAROUND_RECOVERY = 0.10
 
 # Each row: name, emoji, description, category, cost, stocking bonus,
 # delivery bonus (both fractions), market size bonus, the goods type it
@@ -262,7 +360,7 @@ RESEARCH_ROWS = [
      "Drivers report the app keeps routing them through a lake.", False, 0.0],
     [PICKUP_TRUCK_STUDY, "🛻",
      "A 40-page study concludes that bigger trucks hold more boxes.",
-     CATEGORY_EQUIPMENT, 1500.0, 0.0, 0.0, 0, "", 0.0, NO_REQUIREMENT,
+     CATEGORY_STAT, 1500.0, 0.0, 0.10, 0, "", 0.0, NO_REQUIREMENT,
      1500.0, "Study confirms trucks are 'like vans, but more so'.", False,
      0.0],
     [CONVEYOR_RESEARCH, "⚙️",
@@ -308,11 +406,11 @@ RESEARCH_ROWS = [
      True, 0.0],
     [MARKETING_PLAYBOOK, "📱",
      "A guide to dancing in front of boxes until people buy them.",
-     CATEGORY_EQUIPMENT, 100.0, 0.0, 0.0, 0, "", 0.0, NO_REQUIREMENT, 200.0,
+     CATEGORY_WORLD, 100.0, 0.0, 0.0, 5, "", 0.0, NO_REQUIREMENT, 200.0,
      "Warehouse staff now legally required to 'go viral' weekly.", False, 0.0],
     [ZONING_PERMIT, "🏗️",
-     "Permission to build more warehouse, signed in triplicate.",
-     CATEGORY_EQUIPMENT, 250.0, 0.0, 0.0, 0, "", 0.0, NO_REQUIREMENT, 500.0,
+     "Permission to build more loading docks, signed in triplicate.",
+     CATEGORY_STAT, 250.0, 0.10, 0.0, 0, "", 0.0, NO_REQUIREMENT, 500.0,
      "City approves expansion after warehouse promises 'fewer forklifts'.",
      False, 0.0],
     [RESTRUCTURING_STUDY, "🏢",
@@ -563,13 +661,19 @@ PHASE_WAR_OVER = "war_over"
 HOME_COUNTRY = "Kalyxian Federation"
 ENEMY_COUNTRY = "Republic of Varnia"
 
-# Lifetime earnings at which the war breaks out.
-WAR_START_EARNED = 40000.0
+# The war breaks out once income per tick reaches WAR_INCOME_THRESHOLD,
+# but never before WAR_EARLIEST_MS of play. The news warns
+# WAR_WARNING_MS ahead.
+WAR_INCOME_THRESHOLD = 300000.0
+WAR_EARLIEST_MS = 25 * 60 * 1000
+WAR_WARNING_MS = 60000
+WAR_WARNING_NEWS = ("Troops mass on the border 'for an exercise'; "
+                    + "officials promise nothing happens within the minute.")
 WAR_START_NEWS = ("BREAKING: The " + HOME_COUNTRY + " begins a 'special "
                   + "intervention' in the " + ENEMY_COUNTRY
                   + "! Markets 'mildly concerned'.")
 SANCTIONS_NEWS = ("Sanctions ban electronics and luxury imports; "
-                  + "analysts expect profits to 'drop 80%, at minimum'.")
+                  + "analysts expect profits to 'halve, at minimum'.")
 SIRENS_NEWS = ("Air raid sirens sound citywide. Read the briefing in your "
                + "Inbox before the first attack.")
 
@@ -797,16 +901,16 @@ EMAIL_ROWS = [
      "Congratulations on your new warehouse. I am John Johnson, your "
      + "Senior Advisor. I advise; you are liable.\n\n"
      + "How the business works, every tick:\n"
-     + "1. Procurement Agents buy goods into the warehouse at "
-     + CURRENCY_SYMBOL + str(UNIT_COST) + " each, until it is full or you "
-     + "are broke.\n"
-     + "2. Delivery Vans carry goods to customers. You sell the smallest "
-     + "of three numbers: goods in stock, delivery capacity, and customer "
-     + "demand.\n"
-     + "3. Demand comes from customer loyalty. A higher markup earns more "
-     + "per sale and makes customers like you less. They get over it, "
-     + "slowly.\n\n"
-     + "Start on the Company page: buy an agent and a few vans. Then watch "
+     + "1. Procurement (interns, for now) buys goods into the warehouse "
+     + "at " + CURRENCY_SYMBOL + str(UNIT_COST) + " each, until it is "
+     + "full or you are broke.\n"
+     + "2. Delivery (bicycle couriers, for now) carries goods to "
+     + "customers. You sell the smallest of three numbers: goods in "
+     + "stock, delivery capacity, and customer demand.\n"
+     + "3. Demand is your customers times their satisfaction. Marketing "
+     + "finds more customers. A higher markup earns more per sale and "
+     + "makes customers less satisfied. They get over it, slowly.\n\n"
+     + "Start on the Company page: buy an intern and a courier. Then watch "
      + "which number is holding you back, and buy more of that.\n\n"
      + "Regards,\nJohn Johnson\n"
      + "Sent from my desk, which I am told is temporary",
@@ -957,9 +1061,10 @@ EMAIL_ROWS = [
      + "which is the first thing that changed.\n\nCorporate HQ",
      False],
     [EMAIL_CRASH, SENDER_ADVISOR,
-     "Our profits have been cut by 80% (by our own Government)",
-     "Sanctions took effect this morning. Every sale now keeps a fifth of "
-     + "the profit it made yesterday, and electronics and luxury imports "
+     "Our profits have been halved (by our own Government)",
+     "Sanctions took effect this morning. Every sale now keeps about a "
+     + "third of the profit it made yesterday, and electronics and luxury "
+     + "imports "
      + "may no longer be sold. The Government calls this 'shared "
      + "sacrifice'. I checked, and we are the ones doing the sharing.\n\n"
      + "Here is my advice, which you are free to ignore and be wrong:\n"
@@ -1102,28 +1207,36 @@ EVENT_BORDER_CLOSURE = "border closure"
 EVENT_RAIL_STRUCK = "rail struck"
 # Each row: key, emoji, name, length in ms, whether it only happens in
 # wartime (otherwise only in peacetime), the warning headline, the
-# headline when it starts, and the headline when it ends.
+# headline when it starts, the headline when it ends, what it multiplies
+# the stocking rate by, and what it multiplies the cost of buying goods
+# by. Supply events only hit stocking: goods already in the warehouse
+# still sell, so a player who stockpiled keeps their income.
 EVENT_ROWS = [
     [EVENT_PORT_STRIKE, "⚓", "Port strike", 60000, False,
      "Dockworkers threaten to strike within the minute; stock up now.",
      "PORT STRIKE: no goods are coming in. Sell from stock.",
-     "Port strike ends after dockworkers are promised 'a feeling'."],
+     "Port strike ends after dockworkers are promised 'a feeling'.",
+     0.0, 1.0],
     [EVENT_FUEL_SHORTAGE, "⛽", "Fuel shortage", 60000, False,
      "Analysts expect a fuel shortage within the minute.",
      "FUEL SHORTAGE: buying goods now costs three times as much.",
-     "Fuel shortage over; drivers stop siphoning the CEO's car."],
+     "Fuel shortage over; drivers stop siphoning the CEO's car.",
+     1.0, 3.0],
     [EVENT_CUSTOMS_RAID, "🛃", "Customs raid", 45000, False,
      "Customs officers seen buying clipboards; a raid is expected soon.",
-     "CUSTOMS RAID: inspectors hold every incoming delivery.",
-     "Customs raid ends; inspectors leave with 'samples'."],
+     "CUSTOMS RAID: inspectors hold half of all incoming goods.",
+     "Customs raid ends; inspectors leave with 'samples'.",
+     0.5, 1.0],
     [EVENT_BORDER_CLOSURE, "🚧", "Border closure", 90000, True,
      "The Ministry hints that the borders will close 'shortly'.",
      "BORDERS CLOSED: imports stop. Sell from stock.",
-     "Borders reopen 'for humanitarian goods', meaning ours."],
+     "Borders reopen 'for humanitarian goods', meaning ours.",
+     0.0, 1.0],
     [EVENT_RAIL_STRUCK, "🛤️", "Rail line struck", 60000, True,
      "Air defense warns of drones heading for the rail line.",
-     "RAIL LINE STRUCK: deliveries in are delayed and cost double.",
-     "Rail line repaired with tape and patriotism."],
+     "RAIL LINE STRUCK: half the goods get through, at double the cost.",
+     "Rail line repaired with tape and patriotism.",
+     0.5, 2.0],
 ]
 
 FLAVOR_NEWS_PEACE = [
@@ -1516,6 +1629,12 @@ body .drafter-body-- .nav button.nav-pulse {
   border-radius: 999px;
   border: 1px solid var(--amber);
   color: var(--amber);
+}
+.fx {
+  font-weight: 700;
+}
+.tag .fx {
+  color: #ffffff;
 }
 .page {
   max-width: 1100px;
@@ -2067,6 +2186,10 @@ class State:
         event: The upcoming or running event (key "" = none).
         ms_until_event: Milliseconds until the next event is announced.
         ms_until_flavor_news: Milliseconds until the next flavor headline.
+        war_warning_ms_left: Milliseconds until the announced war starts
+            (0 = not announced).
+        stockpile_mode: Whether stocking fills the warehouse (True) or
+            only restocks what can be sold (False).
     """
     company_name: str
     money: float
@@ -2117,6 +2240,8 @@ class State:
     event: GameEvent
     ms_until_event: int
     ms_until_flavor_news: int
+    war_warning_ms_left: int
+    stockpile_mode: bool
 
 
 def make_no_typing_round() -> TypingRound:
@@ -2275,6 +2400,8 @@ def make_new_state() -> State:
         event=make_no_event(),
         ms_until_event=EVENT_FIRST_MS,
         ms_until_flavor_news=FLAVOR_NEWS_INTERVAL_MS,
+        war_warning_ms_left=0,
+        stockpile_mode=False,
     )
 
 
@@ -2672,6 +2799,17 @@ def make_expected_company_page(state: State) -> Page:
     return Page(state, build_company_content(state))
 
 
+def make_stockpile_state() -> State:
+    """Build a new game in "Stockpile" mode.
+
+    Returns:
+        A new-game State with stockpile_mode on.
+    """
+    state = make_new_state()
+    state.stockpile_mode = True
+    return state
+
+
 def make_business_state() -> State:
     """Build a new-game State that is viewing the Business page.
 
@@ -2725,7 +2863,7 @@ def make_unlocked_state() -> State:
         A new-game State with Next Generation Corporate Organization.
     """
     state = make_new_state()
-    state.buy_items[4].owned = 1
+    state.buy_items[40].owned = 1
     return state
 
 
@@ -2845,14 +2983,14 @@ def expected_with_buy_amount(amount: int) -> State:
     return state
 
 
-def expected_after_buying_van() -> State:
-    """Build the State expected after buying one Delivery Van.
+def expected_after_buying_courier() -> State:
+    """Build the State expected after buying one Bicycle Courier (item 1).
 
     Returns:
-        A new-game State with one van bought and paid for.
+        A new-game State with one courier bought and paid for.
     """
     state = make_new_state()
-    state.money = 450.0
+    state.money = STARTING_MONEY - STARTING_ITEM_ROWS[1][2]
     state.buy_items[1].owned = 1
     return state
 
@@ -2869,13 +3007,14 @@ def make_broke_state() -> State:
 
 
 def make_nearly_stranded_state() -> State:
-    """Build a State where buying a van would leave too little to stock.
+    """Build a State where buying a courier would leave too little to stock.
 
     Returns:
-        A new-game State with an empty warehouse and 60 money.
+        A new-game State with an empty warehouse and 40 money (a courier
+        costs 30, which would leave less than one unit's cost).
     """
     state = make_new_state()
-    state.money = 60.0
+    state.money = 40.0
     return state
 
 
@@ -2900,11 +3039,11 @@ def expected_after_first_tick() -> State:
         A new-game State updated by one tick's stocking and selling.
     """
     state = make_new_state()
-    state.money = 537.5
-    state.total_earned = 112.5
-    state.goods_stocked_last_tick = 5
-    state.goods_sold_last_tick = 5
-    state.income_last_tick = 112.5
+    state.money = 207.5
+    state.total_earned = 22.5
+    state.goods_stocked_last_tick = 1
+    state.goods_sold_last_tick = 1
+    state.income_last_tick = 22.5
     state.tick_count = 1
     state.play_ms = BASE_TICK_MS
     state.ms_until_event = EVENT_FIRST_MS - BASE_TICK_MS
@@ -2932,6 +3071,41 @@ def expected_business_tick() -> State:
     """
     state = expected_after_first_tick()
     state.current_page = PAGE_BUSINESS
+    return state
+
+
+def make_war_due_state() -> State:
+    """Build a peacetime State that has earned and played enough for war.
+
+    Returns:
+        A new-game State with income at WAR_INCOME_THRESHOLD and
+        WAR_EARLIEST_MS played.
+    """
+    state = make_new_state()
+    state.income_last_tick = WAR_INCOME_THRESHOLD
+    state.play_ms = WAR_EARLIEST_MS
+    return state
+
+
+def make_rich_early_state() -> State:
+    """Build a peacetime State with war-level income but too little play.
+
+    Returns:
+        The war-due State with no play time.
+    """
+    state = make_war_due_state()
+    state.play_ms = 0
+    return state
+
+
+def make_war_imminent_state() -> State:
+    """Build a peacetime State whose war warning runs out within 1000 ms.
+
+    Returns:
+        A new-game State with 1000 ms left on the war warning.
+    """
+    state = make_new_state()
+    state.war_warning_ms_left = 1000
     return state
 
 
@@ -3034,6 +3208,28 @@ def expected_after_planning() -> State:
     return state
 
 
+def make_fuel_shortage_state() -> State:
+    """Build a new game during a running fuel shortage.
+
+    Returns:
+        A new-game State whose fuel shortage has 30000 ms left.
+    """
+    state = make_new_state()
+    state.event = GameEvent(EVENT_FUEL_SHORTAGE, 0, 30000)
+    return state
+
+
+def make_flyer_state() -> State:
+    """Build a new game that owns three Flyers on Lampposts.
+
+    Returns:
+        A new-game State with buy_items[3].owned set to 3.
+    """
+    state = make_new_state()
+    state.buy_items[3].owned = 3
+    return state
+
+
 def make_poor_research_state() -> State:
     """Build the research State with too little money for any research.
 
@@ -3103,7 +3299,7 @@ def make_veteran_electronics_state() -> State:
         A peacetime State that will start the war and is selling
         Electronics.
     """
-    state = make_veteran_state()
+    state = make_war_imminent_state()
     state.goods_types[2].is_selling = True
     return state
 
@@ -3116,7 +3312,6 @@ def make_war_state() -> State:
     """
     state = make_new_state()
     state.game_phase = PHASE_WAR
-    state.total_earned = WAR_START_EARNED
     state.goods_types[0].is_selling = True
     state.goods_types[3].is_selling = True
     state.goods_sold_last_tick = 10
@@ -3358,7 +3553,7 @@ def make_losing_wave_state() -> State:
 
     Returns:
         A war State with a strong bomber, 500 ms left, 50 in stock, and 3
-        Procurement Agents.
+        Interns With a Clipboard.
     """
     state = make_wave_state()
     state.wave_ms_left = 500
@@ -4010,13 +4205,14 @@ def foreign_purchase_opinion_loss(item: BuyItem, quantity: int,
     return 0.0
 
 
-assert_equal(foreign_purchase_opinion_loss(make_new_state().buy_items[5], 5,
+# The Upgraded Pickup Truck (item 9) is foreign-made.
+assert_equal(foreign_purchase_opinion_loss(make_new_state().buy_items[9], 5,
                                            PHASE_WAR),
              5 * OPINION_LOSS_PER_FOREIGN_ITEM)
 # Domestic vans, or foreign trucks before the war: no loss.
-assert_equal(foreign_purchase_opinion_loss(make_new_state().buy_items[1], 5,
-                                           PHASE_WAR), 0.0)
 assert_equal(foreign_purchase_opinion_loss(make_new_state().buy_items[5], 5,
+                                           PHASE_WAR), 0.0)
+assert_equal(foreign_purchase_opinion_loss(make_new_state().buy_items[9], 5,
                                            PHASE_PEACE), 0.0)
 
 
@@ -5752,7 +5948,7 @@ assert_equal(state_after_wave_tick(make_wave_state()).waves_defended, 1)
 assert_equal(state_after_wave_tick(make_wave_state()).wave_ms_left, 0)
 assert_equal(len(state_after_wave_tick(make_wave_state()).next_wave),
              attacker_count(2))
-# The bomber survives the time limit: stock and a Procurement Agent are
+# The bomber survives the time limit: stock and an Intern are
 # lost, and production is cut.
 assert_equal(state_after_wave_tick(make_losing_wave_state()).goods_in_stock,
              40)
@@ -5817,8 +6013,47 @@ def start_war(state: State) -> None:
     generate_next_wave(state)
 
 
+def is_war_due(state: State) -> bool:
+    """Check whether the war is ready to be announced.
+
+    Args:
+        state: The current game state.
+
+    Returns:
+        True once income per tick reaches WAR_INCOME_THRESHOLD and at
+        least WAR_EARLIEST_MS have been played.
+    """
+    return (state.income_last_tick >= WAR_INCOME_THRESHOLD
+            and state.play_ms >= WAR_EARLIEST_MS)
+
+
+assert_equal(is_war_due(make_new_state()), False)
+assert_equal(is_war_due(make_war_due_state()), True)
+# Rich too early: no war yet.
+assert_equal(is_war_due(make_rich_early_state()), False)
+
+
+def run_war_countdown(state: State, interval_ms: int) -> None:
+    """Warn that the war is coming, then start it WAR_WARNING_MS later.
+
+    Once the warning is posted, the war comes even if income dips.
+
+    Args:
+        state: The game state to update.
+        interval_ms: The length of one tick in milliseconds.
+    """
+    if state.war_warning_ms_left > 0:
+        state.war_warning_ms_left = max(
+            0, state.war_warning_ms_left - interval_ms)
+        if state.war_warning_ms_left == 0:
+            start_war(state)
+    elif is_war_due(state):
+        state.war_warning_ms_left = WAR_WARNING_MS
+        state.news_feed = add_news(state.news_feed, WAR_WARNING_NEWS)
+
+
 def run_war_economy(state: State, interval_ms: int) -> None:
-    """Start the war when earnings are high enough, or run its economy.
+    """Count down to the war, or run the war's economy.
 
     During the war, this counts war goods sold, then either fights the
     current wave or fills the threat meter between waves (it uses
@@ -5830,8 +6065,7 @@ def run_war_economy(state: State, interval_ms: int) -> None:
         interval_ms: The length of one tick in milliseconds.
     """
     if state.game_phase == PHASE_PEACE:
-        if state.total_earned >= WAR_START_EARNED:
-            start_war(state)
+        run_war_countdown(state, interval_ms)
     elif state.game_phase == PHASE_WAR_OVER:
         state.raid_ms_left = max(0, state.raid_ms_left - interval_ms)
     else:
@@ -5858,17 +6092,24 @@ def state_after_war_economy(state: State) -> State:
     return state
 
 
-# Too little earned: still at peace.
+# Too little income: still at peace.
 assert_equal(state_after_war_economy(make_new_state()).game_phase,
              PHASE_PEACE)
-# Enough earned: war starts, Electronics is banned, and the news says so.
-assert_equal(state_after_war_economy(make_veteran_state()).game_phase,
+# Income high enough, late enough: the news warns, but no war yet.
+assert_equal(state_after_war_economy(make_war_due_state()).game_phase,
+             PHASE_PEACE)
+assert_equal(state_after_war_economy(make_war_due_state()).news_feed[0],
+             WAR_WARNING_NEWS)
+assert_equal(state_after_war_economy(
+    make_war_due_state()).war_warning_ms_left, WAR_WARNING_MS)
+# The warning runs out: war starts, and the news says so.
+assert_equal(state_after_war_economy(make_war_imminent_state()).game_phase,
              PHASE_WAR)
-assert_equal(state_after_war_economy(make_veteran_state()).news_feed[0],
+assert_equal(state_after_war_economy(make_war_imminent_state()).news_feed[0],
              WAR_START_NEWS)
 # The war starts with wave 1 already generated for the preview.
-assert_equal(len(state_after_war_economy(make_veteran_state()).next_wave),
-             attacker_count(1))
+assert_equal(len(state_after_war_economy(
+    make_war_imminent_state()).next_wave), attacker_count(1))
 # During the war: 5 of 10 units were war goods, and the threat fills.
 assert_equal(state_after_war_economy(make_war_state()).war_goods_sold, 5)
 assert_equal(state_after_war_economy(make_war_state()).threat,
@@ -5879,9 +6120,9 @@ assert_equal(state_after_war_economy(make_nearly_threatened_state()).threat,
 assert_equal(state_after_war_economy(
     make_nearly_threatened_state()).news_feed[0], SIRENS_NEWS)
 # The war email arrives when the war starts, then the sanctions crash email.
-assert_equal(state_after_war_economy(make_veteran_state()).inbox[1].key,
+assert_equal(state_after_war_economy(make_war_imminent_state()).inbox[1].key,
              EMAIL_WAR)
-assert_equal(state_after_war_economy(make_veteran_state()).inbox[0].key,
+assert_equal(state_after_war_economy(make_war_imminent_state()).inbox[0].key,
              EMAIL_CRASH)
 # The briefing email arrives unread at BRIEFING_THREAT.
 assert_equal(is_email_unread(state_after_war_economy(
@@ -5981,9 +6222,9 @@ assert_equal(is_research_available(
     [make_test_research("A", "", False)], 100.0, PHASE_PEACE), False)
 # The Defense Procurement License only appears once the war starts.
 assert_equal(is_research_available(make_new_state().research[8], [],
-                                   WAR_START_EARNED, PHASE_PEACE), False)
+                                   0.0, PHASE_PEACE), False)
 assert_equal(is_research_available(make_new_state().research[8], [],
-                                   WAR_START_EARNED, PHASE_WAR), True)
+                                   0.0, PHASE_WAR), True)
 
 
 def count_available_research(research: list[Research], total_earned: float,
@@ -6613,9 +6854,9 @@ def describe_company_effect(company: Company) -> str:
         return (percent_text(company.effect_amount) + " income from "
                 + company.goods_name)
     if company.sector == SECTOR_LOGISTICS:
-        return "+" + str(int(company.effect_amount)) + " market size"
+        return "+" + str(int(company.effect_amount)) + " customers"
     if company.sector == SECTOR_MEDIA:
-        return "+" + str(int(company.effect_amount)) + " loyalty target"
+        return "+" + str(int(company.effect_amount)) + " satisfaction"
     if company.sector == SECTOR_BANK:
         return percent_text(-company.effect_amount) + " confiscations"
     return ""
@@ -7297,6 +7538,55 @@ assert_equal(total_delivery_bonus(make_new_state()), 0.0)
 assert_equal(total_delivery_bonus(make_finished_research_state(1)), 0.1)
 
 
+def event_effect(state: State, column: int) -> float:
+    """Read one effect multiplier of the running event.
+
+    Args:
+        state: The current game state.
+        column: The EVENT_ROWS column to read (8 = stocking, 9 = cost).
+
+    Returns:
+        That multiplier while an event is running, otherwise 1.0.
+    """
+    if state.event.key == "" or state.event.warning_ms_left > 0:
+        return 1.0
+    return find_event_row(state.event.key)[column]
+
+
+def event_stocking_multiplier(state: State) -> float:
+    """Find what the running supply event multiplies stocking by.
+
+    Args:
+        state: The current game state.
+
+    Returns:
+        The event's stocking multiplier, or 1.0 with no event running.
+    """
+    return event_effect(state, 8)
+
+
+assert_equal(event_stocking_multiplier(make_new_state()), 1.0)
+# Only announced, not started yet: no effect.
+assert_equal(event_stocking_multiplier(make_event_state(5000, 60000)), 1.0)
+assert_equal(event_stocking_multiplier(make_event_state(0, 60000)), 0.0)
+
+
+def current_unit_cost(state: State) -> float:
+    """Find what buying one unit of goods costs right now.
+
+    Args:
+        state: The current game state.
+
+    Returns:
+        UNIT_COST times the running event's cost multiplier.
+    """
+    return UNIT_COST * event_effect(state, 9)
+
+
+assert_equal(current_unit_cost(make_new_state()), UNIT_COST * 1.0)
+assert_equal(current_unit_cost(make_fuel_shortage_state()), UNIT_COST * 3.0)
+
+
 def effective_stocking_rate(state: State) -> int:
     """Calculate the most goods that can be stocked each tick right now.
 
@@ -7304,16 +7594,20 @@ def effective_stocking_rate(state: State) -> int:
         state: The current game state.
 
     Returns:
-        The stocking rate after policies, research, and strikes.
+        The stocking rate after policies, research, strikes, air raids,
+        and supply events.
     """
     return apply_rate_modifiers(calculate_stocking_rate(state.buy_items),
                                 total_stocking_bonus(state),
-                                rate_penalty(state))
+                                rate_penalty(state)
+                                * event_stocking_multiplier(state))
 
 
 assert_equal(effective_stocking_rate(make_new_state()), BASE_STOCKING_RATE)
 assert_equal(effective_stocking_rate(make_striking_state(1)),
              BASE_STOCKING_RATE // 2)
+# A port strike stops stocking altogether.
+assert_equal(effective_stocking_rate(make_event_state(0, 30000)), 0)
 
 
 def effective_delivery_capacity(state: State) -> int:
@@ -7337,7 +7631,8 @@ assert_equal(effective_delivery_capacity(make_striking_state(1)),
 
 
 def calculate_units_stocked(stocking_rate: int, goods_in_stock: int,
-                            warehouse_capacity: int, money: float) -> int:
+                            warehouse_capacity: int, money: float,
+                            unit_cost: float) -> int:
     """Calculate units bought, limited by rate, free space, and money.
 
     Args:
@@ -7345,19 +7640,55 @@ def calculate_units_stocked(stocking_rate: int, goods_in_stock: int,
         goods_in_stock: Units already in the warehouse.
         warehouse_capacity: The most units the warehouse can hold.
         money: The money available to spend.
+        unit_cost: The price of one unit right now.
 
     Returns:
-        The number of units bought this tick.
+        The number of units bought this tick (never negative).
     """
     free_space = warehouse_capacity - goods_in_stock
-    affordable_units = int(money // UNIT_COST)
-    return min(stocking_rate, free_space, affordable_units)
+    affordable_units = int(money // unit_cost)
+    return max(0, min(stocking_rate, free_space, affordable_units))
 
 
-assert_equal(calculate_units_stocked(5, 0, 100, 500.0), 5)
-assert_equal(calculate_units_stocked(5, 98, 100, 500.0), 2)
-assert_equal(calculate_units_stocked(5, 0, 100, 44.0), 2)
-assert_equal(calculate_units_stocked(5, 100, 100, 500.0), 0)
+assert_equal(calculate_units_stocked(5, 0, 100, 500.0, 15.0), 5)
+assert_equal(calculate_units_stocked(5, 98, 100, 500.0, 15.0), 2)
+assert_equal(calculate_units_stocked(5, 0, 100, 44.0, 15.0), 2)
+assert_equal(calculate_units_stocked(5, 100, 100, 500.0, 15.0), 0)
+# During a fuel shortage each unit costs 45, so 100 money buys 2.
+assert_equal(calculate_units_stocked(5, 0, 100, 100.0, 45.0), 2)
+# A raid can leave more stock than the capacity: buy nothing.
+assert_equal(calculate_units_stocked(5, 120, 100, 500.0, 15.0), 0)
+
+
+def restock_rate(stocking_rate: int, goods_in_stock: int, sell_limit: int,
+                 stockpile_mode: bool) -> int:
+    """Choose how many goods stocking tries to buy this tick.
+
+    "Restock normally" only tops the warehouse up to what can be sold
+    this tick, so no money sits in unsold boxes. "Stockpile" buys at the
+    full rate, filling the warehouse for when supply is cut off.
+
+    Args:
+        stocking_rate: The most goods that can be bought per tick.
+        goods_in_stock: Units already in the warehouse.
+        sell_limit: The most units that can be sold this tick (the
+            smaller of delivery capacity and demand).
+        stockpile_mode: Whether the player chose to stockpile.
+
+    Returns:
+        The number of units to try to buy (space and money still limit
+        it in calculate_units_stocked).
+    """
+    if stockpile_mode:
+        return stocking_rate
+    return max(0, min(stocking_rate, sell_limit - goods_in_stock))
+
+
+assert_equal(restock_rate(10, 0, 4, False), 4)
+assert_equal(restock_rate(10, 3, 4, False), 1)
+assert_equal(restock_rate(10, 9, 4, False), 0)
+assert_equal(restock_rate(2, 0, 4, False), 2)
+assert_equal(restock_rate(10, 9, 4, True), 10)
 
 
 def current_market_size(state: State) -> int:
@@ -7367,14 +7698,18 @@ def current_market_size(state: State) -> int:
         state: The current game state.
 
     Returns:
-        MARKET_SIZE plus the customers added by completed research and by
-        owned logistics companies.
+        MARKET_SIZE plus the customers added by Marketing items, completed
+        research, owned logistics companies, and the starting location.
     """
-    return (MARKET_SIZE + total_research_market_bonus(state.research)
-            + int(total_company_effect(state.companies, SECTOR_LOGISTICS)))
+    return (MARKET_SIZE + total_item_effect(state.buy_items, EFFECT_MARKET)
+            + total_research_market_bonus(state.research)
+            + int(total_company_effect(state.companies, SECTOR_LOGISTICS))
+            + START_LOCATION_MARKET_BONUS)
 
 
 assert_equal(current_market_size(make_new_state()), MARKET_SIZE)
+# Three Flyers on Lampposts (item 3) bring 3 customers each.
+assert_equal(current_market_size(make_flyer_state()), MARKET_SIZE + 9)
 # Boxly Logistics (company 7) brings 50 customers.
 assert_equal(current_market_size(make_owner_state(7)), MARKET_SIZE + 50)
 # ParcelPro (company 12) brings 40 more.
@@ -7511,10 +7846,10 @@ def example_income_ratio(state: State) -> float:
 
 
 # The worked example in the constants block: the war crashes income to
-# about 42% of pre-war, and the workarounds plus the war goods suppliers
+# about 52% of pre-war, and the workarounds plus the war goods suppliers
 # lift it to about 1.15x.
 assert_equal(round(example_income_ratio(make_crashed_tycoon_state()), 2),
-             0.42)
+             0.52)
 assert_equal(round(example_income_ratio(make_war_tycoon_state()), 2), 1.15)
 
 
@@ -7558,37 +7893,36 @@ assert_equal(clamp_loyalty(105.0), MAX_LOYALTY)
 assert_equal(clamp_loyalty(42.0), 42.0)
 
 
-def calculate_loyalty_target(markup: float, items: list[BuyItem],
-                             policies: list[Policy],
+def calculate_loyalty_target(markup: float, policies: list[Policy],
                              companies: list[Company]) -> float:
-    """Calculate the loyalty that markup, marketing, and policies lead to.
+    """Calculate the customer satisfaction that customers drift toward.
+
+    Satisfaction (loyalty) is a 0-100% share of the market that buys.
+    Marketing adds customers instead (current_market_size), so only
+    markup, policies, and media companies move satisfaction.
 
     Args:
         markup: The current markup.
-        items: The player's buy items.
         policies: The player's corporate policies.
         companies: Every company; owned media companies raise the target.
 
     Returns:
         The loyalty value that customers drift toward.
     """
-    marketing = total_item_effect(items, EFFECT_LOYALTY)
     penalty = (markup - MIN_MARKUP) * MARKUP_LOYALTY_PENALTY
     policy_change = total_policy_loyalty_change(policies)
     media = total_company_effect(companies, SECTOR_MEDIA)
-    return clamp_loyalty(BASE_LOYALTY_TARGET + marketing - penalty
-                         + policy_change + media)
+    return clamp_loyalty(BASE_LOYALTY_TARGET - penalty + policy_change
+                         + media)
 
 
-assert_equal(calculate_loyalty_target(1.0, [], [], []), BASE_LOYALTY_TARGET)
-assert_equal(calculate_loyalty_target(1.5, [], [], []), 50.0)
-assert_equal(calculate_loyalty_target(5.0, [], [], []), 0.0)
-assert_equal(calculate_loyalty_target(
-    1.0, [make_test_item(EFFECT_LOYALTY, 2, 3)], [], []), 66.0)
-assert_equal(calculate_loyalty_target(1.0, [], [make_test_policy(True)], []),
+assert_equal(calculate_loyalty_target(1.0, [], []), BASE_LOYALTY_TARGET)
+assert_equal(calculate_loyalty_target(1.5, [], []), 50.0)
+assert_equal(calculate_loyalty_target(5.0, [], []), 0.0)
+assert_equal(calculate_loyalty_target(1.0, [make_test_policy(True)], []),
              BASE_LOYALTY_TARGET - 5.0)
 assert_equal(calculate_loyalty_target(
-    1.0, [], [], [make_test_company(SECTOR_MEDIA, 5.0, True)]),
+    1.0, [], [make_test_company(SECTOR_MEDIA, 5.0, True)]),
     BASE_LOYALTY_TARGET + 5.0)
 
 
@@ -7652,20 +7986,52 @@ assert_equal(clean_company_name("  Boxes  "), "Boxes")
 assert_equal(clean_company_name("   "), DEFAULT_COMPANY_NAME)
 
 
+def current_sell_limit(state: State) -> int:
+    """Find how many units the warehouse could hand out this tick.
+
+    Args:
+        state: The current game state.
+
+    Returns:
+        The smaller of delivery capacity and demand, plus the units the
+        Government takes when the company supplies it during the war.
+    """
+    limit = min(effective_delivery_capacity(state),
+                calculate_demand(state.loyalty, current_market_size(state)))
+    if state.supplies_government and state.game_phase == PHASE_WAR:
+        limit = limit + GOVERNMENT_SUPPLY_UNITS_PER_TICK
+    return limit
+
+
+# A new game delivers 1 unit and 2 customers want one: 1.
+assert_equal(current_sell_limit(make_new_state()), 1)
+assert_equal(current_sell_limit(make_supplier_state(10)),
+             min(effective_delivery_capacity(make_supplier_state(10)),
+                 calculate_demand(STARTING_LOYALTY, MARKET_SIZE))
+             + GOVERNMENT_SUPPLY_UNITS_PER_TICK)
+
+
 def run_stocking(state: State) -> None:
     """Buy goods into the warehouse and pay for them.
+
+    In "Restock normally" mode only what can be sold this tick is bought;
+    in "Stockpile" mode the full stocking rate is (see restock_rate).
 
     Args:
         state: The game state to update.
     """
+    rate = restock_rate(effective_stocking_rate(state), state.goods_in_stock,
+                        current_sell_limit(state), state.stockpile_mode)
+    unit_cost = current_unit_cost(state)
     units = calculate_units_stocked(
-        effective_stocking_rate(state),
+        rate,
         state.goods_in_stock,
         calculate_warehouse_capacity(state.buy_items),
         state.money,
+        unit_cost,
     )
     state.goods_in_stock = state.goods_in_stock + units
-    state.money = state.money - units * UNIT_COST
+    state.money = state.money - units * unit_cost
     state.goods_stocked_last_tick = units
 
 
@@ -7696,8 +8062,8 @@ def run_loyalty_drift(state: State) -> None:
     Args:
         state: The game state to update.
     """
-    target = calculate_loyalty_target(state.markup, state.buy_items,
-                                      state.policies, state.companies)
+    target = calculate_loyalty_target(state.markup, state.policies,
+                                      state.companies)
     state.loyalty = drift_loyalty(state.loyalty, target)
 
 
@@ -7876,13 +8242,12 @@ def is_item_visible(item: BuyItem, research: list[Research]) -> bool:
 
 
 assert_equal(is_item_visible(make_test_item(EFFECT_STOCKING, 1, 0), []), True)
-# The marketing campaign and pickup truck stay hidden until researched.
-assert_equal(is_item_visible(make_new_state().buy_items[2],
+# Tier 2 items (like the Procurement Agent, item 4) stay hidden until
+# Supply Chain Tier 2 (research 26) is done.
+assert_equal(is_item_visible(make_new_state().buy_items[4],
                              make_new_state().research), False)
-assert_equal(is_item_visible(make_new_state().buy_items[5],
-                             make_new_state().research), False)
-assert_equal(is_item_visible(make_new_state().buy_items[5],
-                             make_finished_research_state(2).research), True)
+assert_equal(is_item_visible(make_new_state().buy_items[4],
+                             make_finished_research_state(26).research), True)
 assert_equal(is_item_visible(make_new_state().buy_items[0],
                              make_new_state().research), True)
 
@@ -8299,8 +8664,8 @@ def describe_effect(item: BuyItem) -> str:
         return amount_text + " goods stocked/tick"
     if item.effect_kind == EFFECT_DELIVERY:
         return amount_text + " delivery capacity"
-    if item.effect_kind == EFFECT_LOYALTY:
-        return amount_text + " loyalty target"
+    if item.effect_kind == EFFECT_MARKET:
+        return amount_text + " customers"
     if item.effect_kind == EFFECT_CAPACITY:
         return amount_text + " warehouse capacity"
     if item.effect_kind == EFFECT_DELIVERY_BOOST:
@@ -8355,7 +8720,7 @@ assert_equal(describe_research_effect(make_test_research("A", "", False)),
              + "+50% Test income")
 assert_equal(describe_research_effect(make_new_state().research[4]), "")
 assert_equal(describe_research_effect(make_new_state().research[14]),
-             "+15% profit under sanctions, sanctioned goods can be sold")
+             "+10% profit under sanctions, sanctioned goods can be sold")
 
 
 def research_unlock_text(project: Research, state: State) -> str:
@@ -8386,9 +8751,10 @@ def research_unlock_text(project: Research, state: State) -> str:
     return "Unlocks: " + names[:-2]
 
 
-assert_equal(research_unlock_text(make_new_state().research[2],
+assert_equal(research_unlock_text(make_new_state().research[26],
                                   make_new_state()),
-             "Unlocks: Upgraded Pickup Truck")
+             "Unlocks: Procurement Agent, Fordov Delivery Van, Warehouse "
+             + "Expansion, Short Form Marketing Campaign")
 assert_equal(research_unlock_text(make_new_state().research[0],
                                   make_new_state()), "")
 assert_equal(research_unlock_text(make_new_state().research[19],
@@ -8420,7 +8786,7 @@ assert_equal(research_summary(make_new_state().research[4], make_new_state()),
              "Unlock · Unlocks: Imported Luxuries (goods)")
 assert_equal(research_summary(make_new_state().research[15],
                               make_new_state()),
-             "Workaround · +15% profit under sanctions")
+             "Workaround · +10% profit under sanctions")
 
 
 def has_research_alert(state: State) -> bool:
@@ -8542,9 +8908,11 @@ def build_stat_chips(state: State) -> list[Div]:
                                  effective_delivery_capacity(state)), "chip"),
         build_chip("Income / tick", income_text, "chip"),
         build_chip("Warehouse", warehouse_text, "chip"),
-        build_chip("Loyalty", str(round(state.loyalty, 1)), "chip"),
+        build_chip("Customer satisfaction",
+                   str(round(state.loyalty, 1)) + "%", "chip"),
         build_chip("Demand", str(calculate_demand(
-            state.loyalty, current_market_size(state))), "chip"),
+            state.loyalty, current_market_size(state))) + " of "
+            + str(current_market_size(state)) + " customers", "chip"),
         build_chip("Income bonus",
                    percent_text(calculate_total_bonus(state)), "chip"),
     ]
@@ -8571,133 +8939,349 @@ assert_equal(strike_status_text(2),
              "⚠️ STRIKE: stocking and delivery x0.5 for 2 more ticks")
 
 
-def build_policy_chips(state: State) -> list[Div]:
-    """Build chips for policy effects and strikes, skipping any that are 0.
+def build_strike_chips(state: State) -> list[Div]:
+    """Build the warning chip shown while staff are on strike.
 
     Args:
         state: The current game state.
 
     Returns:
-        A chip for each nonzero policy total, and a warning during a strike.
+        One "Labor unrest" chip during a strike, otherwise none.
     """
-    policies = state.policies
-    chips = []
+    if state.strike_ticks_left > 0:
+        return [build_chip("Labor unrest",
+                           strike_status_text(state.strike_ticks_left),
+                           "chip warn")]
+    return []
+
+
+assert_equal(build_strike_chips(make_new_state()), [])
+assert_equal(len(build_strike_chips(make_striking_state(2))), 1)
+
+
+def join_effects(effects: list[str]) -> str:
+    """Join effect texts with commas.
+
+    Args:
+        effects: The effect texts, such as "+10% stocking".
+
+    Returns:
+        One line like "+10% stocking, +5% delivery" ("" for none).
+    """
+    text = ""
+    for effect in effects:
+        if text != "":
+            text = text + ", "
+        text = text + effect
+    return text
+
+
+assert_equal(join_effects(["+10% stocking", "+5% delivery"]),
+             "+10% stocking, +5% delivery")
+assert_equal(join_effects([]), "")
+
+
+def research_summary_effects(research: list[Research]) -> list[str]:
+    """List the combined stat bonuses of every completed research.
+
+    Goods bonuses appear in the Goods line and sanction workarounds in
+    the Sanctions line, so they are left out here.
+
+    Args:
+        research: Every research project.
+
+    Returns:
+        The nonzero stocking, delivery, and customer totals.
+    """
+    effects = []
+    stocking = total_research_stocking_bonus(research)
+    if stocking != 0:
+        effects.append(percent_text(stocking) + " stocking")
+    delivery = total_research_delivery_bonus(research)
+    if delivery != 0:
+        effects.append(percent_text(delivery) + " delivery")
+    market = total_research_market_bonus(research)
+    if market != 0:
+        effects.append("+" + str(market) + " customers")
+    return effects
+
+
+assert_equal(research_summary_effects(make_new_state().research), [])
+assert_equal(research_summary_effects(
+    make_finished_research_state(0).research), ["+10% stocking"])
+
+
+def policy_summary_effects(policies: list[Policy]) -> list[str]:
+    """List the combined effects of every active policy.
+
+    Args:
+        policies: The player's corporate policies.
+
+    Returns:
+        The nonzero stocking, delivery, income, satisfaction, strike risk,
+        and opinion drain totals.
+    """
+    effects = []
     stocking = total_policy_stocking_bonus(policies)
     if stocking != 0:
-        chips.append(build_chip("Stocking bonus", percent_text(stocking),
-                                "chip"))
+        effects.append(percent_text(stocking) + " stocking")
     delivery = total_policy_delivery_bonus(policies)
     if delivery != 0:
-        chips.append(build_chip("Delivery bonus", percent_text(delivery),
-                                "chip"))
-    loyalty_change = total_policy_loyalty_change(policies)
-    if loyalty_change != 0:
-        chips.append(build_chip("Loyalty target", str(round(loyalty_change)),
-                                "chip"))
+        effects.append(percent_text(delivery) + " delivery")
+    income = total_policy_income_bonus(policies)
+    if income != 0:
+        effects.append(percent_text(income) + " income")
+    satisfaction = total_policy_loyalty_change(policies)
+    if satisfaction != 0:
+        effects.append(str(round(satisfaction)) + " satisfaction")
     strike_risk = total_strike_risk(policies)
     if strike_risk != 0:
-        chips.append(build_chip("Strike risk / tick",
-                                percent_text(strike_risk), "chip"))
-    if state.strike_ticks_left > 0:
-        chips.append(build_chip("Labor unrest",
-                                strike_status_text(state.strike_ticks_left),
-                                "chip warn"))
-    return chips
+        effects.append(percent_text(strike_risk) + " strike risk/tick")
+    drain = total_policy_opinion_drain(policies)
+    if drain != 0:
+        effects.append("-" + str(drain) + " opinion/s")
+    return effects
 
 
-assert_equal(build_policy_chips(make_new_state()), [])
-assert_equal(len(build_policy_chips(make_striking_state(2))), 1)
+assert_equal(policy_summary_effects([]), [])
+assert_equal(policy_summary_effects(make_new_state().policies[1:2]), [])
+assert_equal(policy_summary_effects([make_test_policy(True)]),
+             ["+50% stocking", "+25% delivery", "+10% income",
+              "-5 satisfaction", "+3% strike risk/tick"])
 
 
-def active_effect_lines(state: State) -> list[str]:
-    """List each goods type sold, policy, artifact, research, and company.
+def company_summary_effects(companies: list[Company]) -> list[str]:
+    """List the combined effects of every owned company.
 
-    Suppliers are counted in their goods type's line, so only logistics
-    and media companies get a line of their own.
+    Args:
+        companies: Every company.
+
+    Returns:
+        How many suppliers are owned (their bonuses are in the Goods
+        line), and the nonzero customer, satisfaction, and bank totals.
+    """
+    effects = []
+    suppliers = 0
+    for company in companies:
+        if company.is_owned and company.sector == SECTOR_SUPPLIER:
+            suppliers = suppliers + 1
+    if suppliers > 0:
+        effects.append(str(suppliers) + " goods suppliers")
+    customers = total_company_effect(companies, SECTOR_LOGISTICS)
+    if customers != 0:
+        effects.append("+" + str(int(customers)) + " customers")
+    satisfaction = total_company_effect(companies, SECTOR_MEDIA)
+    if satisfaction != 0:
+        effects.append("+" + str(int(satisfaction)) + " satisfaction")
+    shield = bank_protection(companies)
+    if shield != 0:
+        effects.append(percent_text(-shield) + " confiscations")
+    return effects
+
+
+assert_equal(company_summary_effects(make_new_state().companies), [])
+assert_equal(company_summary_effects(make_owner_state(7).companies),
+             ["+50 customers"])
+assert_equal(company_summary_effects(make_owner_state(0).companies),
+             ["1 goods suppliers"])
+
+
+def count_owned_companies(companies: list[Company]) -> int:
+    """Count the companies the player has acquired.
+
+    Args:
+        companies: Every company.
+
+    Returns:
+        How many are owned.
+    """
+    count = 0
+    for company in companies:
+        if company.is_owned:
+            count = count + 1
+    return count
+
+
+assert_equal(count_owned_companies(make_new_state().companies), 0)
+assert_equal(count_owned_companies(make_owner_state(7).companies), 1)
+
+
+def count_placed_artifacts(owned_artifacts: list[Artifact]) -> int:
+    """Count the artifacts placed in the grid.
+
+    Args:
+        owned_artifacts: Every artifact found so far.
+
+    Returns:
+        How many sit in a grid slot.
+    """
+    count = 0
+    for artifact in owned_artifacts:
+        if artifact.slot != NOT_PLACED:
+            count = count + 1
+    return count
+
+
+assert_equal(count_placed_artifacts([]), 0)
+assert_equal(count_placed_artifacts(make_artifact_state().owned_artifacts),
+             1)
+
+
+def count_selling_goods(goods_types: list[GoodsType]) -> int:
+    """Count the goods types being sold.
+
+    Args:
+        goods_types: Every goods type.
+
+    Returns:
+        How many are being sold.
+    """
+    count = 0
+    for goods in goods_types:
+        if goods.is_selling:
+            count = count + 1
+    return count
+
+
+assert_equal(count_selling_goods(make_new_state().goods_types), 0)
+assert_equal(count_selling_goods(make_war_state().goods_types), 2)
+
+
+def event_summary_effects(state: State) -> list[str]:
+    """List what the running supply event does.
 
     Args:
         state: The current game state.
 
     Returns:
-        One line of text per active bonus source.
+        Its stocking cut and cost increase (none if no event is running).
+    """
+    effects = []
+    stocking = event_stocking_multiplier(state)
+    if stocking != 1.0:
+        effects.append(percent_text(stocking - 1) + " stocking")
+    cost = event_effect(state, 9)
+    if cost != 1.0:
+        effects.append("goods cost x" + str(round(cost)))
+    return effects
+
+
+assert_equal(event_summary_effects(make_new_state()), [])
+assert_equal(event_summary_effects(make_event_state(0, 30000)),
+             ["-100% stocking"])
+assert_equal(event_summary_effects(make_fuel_shortage_state()),
+             ["goods cost x3"])
+
+
+def add_summary_line(lines: list[list[str]], label: str,
+                     effects: list[str]) -> None:
+    """Add one line to the bonus summary, unless it has no effects.
+
+    Args:
+        lines: The summary lines so far; each is [label, effects text].
+        label: What the line is about, such as "Research".
+        effects: The effect texts of that group.
+    """
+    if len(effects) > 0:
+        lines.append([label, join_effects(effects)])
+
+
+def bonus_summary_lines(state: State) -> list[list[str]]:
+    """Group every active bonus and penalty by where it comes from.
+
+    Args:
+        state: The current game state.
+
+    Returns:
+        One [label, effects] pair per group that has an effect: goods,
+        research, artifacts, acquisitions, policies, the running event,
+        and in wartime the sanctions, waiting penalty, and Government
+        supply, plus bailout upkeep.
     """
     lines = []
-    for goods in state.goods_types:
-        if goods.is_selling:
-            lines.append(goods.emoji + " " + goods.name + ": "
-                         + percent_text(goods_income_bonus(
-                             goods, state.research, state.companies,
-                             state.game_phase))
-                         + " income")
-    for policy in state.policies:
-        if policy.is_active:
-            lines.append(policy.emoji + " " + policy.name + ": "
-                         + describe_policy(policy))
-    for artifact in state.owned_artifacts:
-        if artifact.slot != NOT_PLACED:
-            lines.append(artifact_label(artifact) + ": "
-                         + artifact_percent_text(artifact_bonus(artifact))
-                         + " income")
-    for project in state.research:
-        effect = describe_research_effect(project)
-        if project.is_done and effect != "":
-            lines.append(project.emoji + " " + project.name + ": " + effect)
-    for company in state.companies:
-        if company.is_owned and company.sector != SECTOR_SUPPLIER:
-            lines.append(company.emoji + " " + company.name + ": "
-                         + describe_company_effect(company))
+    if count_selling_goods(state.goods_types) > 0:
+        add_summary_line(lines, "🧺 Goods ("
+                         + str(count_selling_goods(state.goods_types))
+                         + " sold)",
+                         [percent_text(total_goods_income_bonus(state))
+                          + " income"])
+    add_summary_line(lines, "🔬 Research",
+                     research_summary_effects(state.research))
+    placed = count_placed_artifacts(state.owned_artifacts)
+    if placed > 0:
+        add_summary_line(lines, "🏺 Artifacts (" + str(placed) + " placed)",
+                         [artifact_percent_text(total_artifact_bonus(
+                             state.owned_artifacts)) + " income"])
+    add_summary_line(lines, "🏢 Acquisitions ("
+                     + str(count_owned_companies(state.companies))
+                     + " owned)", company_summary_effects(state.companies))
+    add_summary_line(lines, "📋 Policies",
+                     policy_summary_effects(state.policies))
+    if state.event.key != "":
+        row = find_event_row(state.event.key)
+        add_summary_line(lines, row[1] + " " + row[2],
+                         event_summary_effects(state))
     if state.game_phase == PHASE_WAR:
         multiplier = sanctions_multiplier(state.research, state.game_phase)
-        lines.append("🚫 Sanctions: " + percent_text(multiplier - 1)
-                     + " profit")
+        add_summary_line(lines, "🚫 Sanctions",
+                         [percent_text(multiplier - 1) + " profit"])
         penalty = current_waiting_penalty(state)
         if penalty > 0:
-            lines.append("📉 Waiting for the next wave: "
-                         + percent_text(-penalty) + " profit")
+            add_summary_line(lines, "📉 Waiting for the next wave",
+                             [percent_text(-penalty) + " profit"])
         if state.supplies_government:
-            lines.append("🏛️ Supplying the Government: "
-                         + str(GOVERNMENT_SUPPLY_UNITS_PER_TICK)
-                         + " units/tick")
+            add_summary_line(lines, "🏛️ Supplying the Government",
+                             [str(GOVERNMENT_SUPPLY_UNITS_PER_TICK)
+                              + " units/tick"])
     upkeep = total_company_upkeep(state.companies)
     if upkeep > 0:
-        lines.append("💸 Bailout upkeep: -" + format_money(upkeep) + "/s")
+        add_summary_line(lines, "💸 Bailout upkeep",
+                         ["-" + format_money(upkeep) + "/s"])
     return lines
 
 
-assert_equal(active_effect_lines(make_new_state()), [])
-assert_equal(active_effect_lines(make_finished_research_state(0)),
-             ["📉 Lean Procurement: +10% stocking"])
-assert_equal(active_effect_lines(make_artifact_state()),
-             ["A Alpha: +10.0% income"])
-assert_equal(active_effect_lines(make_state_with_income_bonuses()),
-             ["📺 Electronics: +15% income",
-              "💬 Aggressive Upselling: +15% income, -8 loyalty target"])
-assert_equal(active_effect_lines(make_owner_state(7)),
-             ["📦 Boxly Logistics: +50 market size"])
-assert_equal(active_effect_lines(make_war_state())[-1],
-             "🚫 Sanctions: -80% profit")
-assert_equal(active_effect_lines(make_workaround_state())[-1],
-             "🚫 Sanctions: -35% profit")
-assert_equal(active_effect_lines(expected_after_buying_bronik())[-1],
-             "💸 Bailout upkeep: -Ŧ8.00/s")
-assert_equal(active_effect_lines(make_supplier_state(10))[-1],
-             "🏛️ Supplying the Government: "
-             + str(GOVERNMENT_SUPPLY_UNITS_PER_TICK) + " units/tick")
+assert_equal(bonus_summary_lines(make_new_state()), [])
+assert_equal(bonus_summary_lines(make_finished_research_state(0)),
+             [["🔬 Research", "+10% stocking"]])
+assert_equal(bonus_summary_lines(make_artifact_state()),
+             [["🏺 Artifacts (1 placed)", "+10.0% income"]])
+assert_equal(bonus_summary_lines(make_state_with_income_bonuses()),
+             [["🧺 Goods (1 sold)", "+15% income"],
+              ["🏢 Acquisitions (1 owned)", "1 goods suppliers"],
+              ["📋 Policies", "+15% income, -8 satisfaction"]])
+assert_equal(bonus_summary_lines(make_owner_state(7)),
+             [["🏢 Acquisitions (1 owned)", "+50 customers"]])
+assert_equal(bonus_summary_lines(make_war_state())[-1],
+             ["🚫 Sanctions", "-65% profit"])
+assert_equal(bonus_summary_lines(make_workaround_state())[-1],
+             ["🚫 Sanctions", "-35% profit"])
+assert_equal(bonus_summary_lines(expected_after_buying_bronik())[-1],
+             ["💸 Bailout upkeep", "-Ŧ8.00/s"])
+assert_equal(bonus_summary_lines(make_supplier_state(10))[-1],
+             ["🏛️ Supplying the Government",
+              str(GOVERNMENT_SUPPLY_UNITS_PER_TICK) + " units/tick"])
+assert_equal(bonus_summary_lines(make_event_state(0, 30000)),
+             [["⚓ Port strike", "-100% stocking"]])
 
 
-def build_effect_tags(state: State) -> Div:
-    """Build one small tag for each active goods type, policy, and artifact.
+def build_bonus_summary(state: State) -> Div:
+    """Build the bonus summary: one tag per source, with bold effects.
 
     Args:
         state: The current game state.
 
     Returns:
-        A Div holding the tags (empty if nothing is active).
+        A Div holding one tag per line of bonus_summary_lines (empty if
+        nothing is active).
     """
     tags = []
-    for line in active_effect_lines(state):
-        tags.append(Span(line, classes="tag"))
+    for line in bonus_summary_lines(state):
+        tags.append(Span(Span(line[0] + ": "), Span(line[1], classes="fx"),
+                         classes="tag"))
     return Div(tags, classes="tags")
+
+
+assert_equal(build_bonus_summary(make_new_state()), Div([], classes="tags"))
 
 
 def threat_text(state: State) -> str:
@@ -8789,6 +9373,27 @@ assert_equal(build_event_chips(make_event_state(5000, 60000)),
              [build_chip("⚓ Port strike in", "5 s", "chip warn")])
 assert_equal(build_event_chips(make_event_state(0, 30000)),
              [build_chip("⚓ Port strike", "30 s left", "chip warn")])
+
+
+def build_war_warning_chips(state: State) -> list[Div]:
+    """Build the countdown chip to the start of the announced war.
+
+    Args:
+        state: The current game state.
+
+    Returns:
+        One "⚔️ War in" warning chip while the war is announced, else none.
+    """
+    if state.war_warning_ms_left > 0:
+        return [build_chip("⚔️ War in",
+                           seconds_left_text(state.war_warning_ms_left),
+                           "chip warn")]
+    return []
+
+
+assert_equal(build_war_warning_chips(make_new_state()), [])
+assert_equal(build_war_warning_chips(make_war_imminent_state()),
+             [build_chip("⚔️ War in", "1 s", "chip warn")])
 
 
 def build_speed_chips(state: State) -> list[Div]:
@@ -9371,7 +9976,8 @@ def build_live_numbers(state: State) -> list:
         A list of the components inside the #live_numbers element.
     """
     chips = ([build_chip("Money", format_money(state.money), "chip money")]
-             + build_event_chips(state) + build_research_chips(state)
+             + build_war_warning_chips(state) + build_event_chips(state)
+             + build_research_chips(state)
              + build_speed_chips(state) + build_opinion_chips(state)
              + build_war_chips(state))
     if state.current_page == PAGE_WAR:
@@ -9379,8 +9985,8 @@ def build_live_numbers(state: State) -> list:
                 build_war_board(state)]
     if state.current_page != PAGE_COMPANY:
         return [Div(chips, classes="chips")]
-    chips = chips + build_stat_chips(state) + build_policy_chips(state)
-    return [Div(chips, classes="chips"), build_effect_tags(state)]
+    chips = chips + build_stat_chips(state) + build_strike_chips(state)
+    return [Div(chips, classes="chips"), build_bonus_summary(state)]
 
 
 def nav_section(current_page: str) -> str:
@@ -9592,6 +10198,39 @@ def build_markup_controls(state: State) -> Div:
     )
 
 
+def build_stocking_controls(state: State) -> Div:
+    """Build the card that switches between the two stocking modes.
+
+    Args:
+        state: The current game state.
+
+    Returns:
+        A card with "Restock normally" and "Stockpile" buttons (the chosen
+        one marked) and a short explanation.
+    """
+    normal = Button("Restock normally", "set_stocking_mode",
+                    [Argument("mode", STOCKING_NORMAL)])
+    stockpile = Button("Stockpile", "set_stocking_mode",
+                       [Argument("mode", STOCKING_STOCKPILE)])
+    if state.stockpile_mode:
+        stockpile = Button("Stockpile", "set_stocking_mode",
+                           [Argument("mode", STOCKING_STOCKPILE)],
+                           classes="current")
+    else:
+        normal = Button("Restock normally", "set_stocking_mode",
+                        [Argument("mode", STOCKING_NORMAL)],
+                        classes="current")
+    return Div(
+        build_card_head("Stocking", [Div(normal, stockpile,
+                                          classes="segmented")]),
+        Div("Restock normally buys only what sells each tick. Stockpile "
+            + "fills the warehouse at the full rate, so you keep selling "
+            + "when the news warns that supply is about to be cut.",
+            classes="muted"),
+        classes="card",
+    )
+
+
 def build_buy_amount_controls(state: State) -> Div:
     """Build the x1, x5, and x10 buttons, marking the chosen amount.
 
@@ -9796,7 +10435,7 @@ def build_live_content(state: State) -> list:
 
 
 def build_company_controls(state: State) -> Div:
-    """Build the Company page's Buy list and Pricing cards.
+    """Build the Company page's Buy list, Pricing, and Stocking cards.
 
     They sit outside #live_area, so no tick ever redraws these buttons.
     They change only when a click route draws the whole page.
@@ -9807,13 +10446,16 @@ def build_company_controls(state: State) -> Div:
     Returns:
         The two-column grid holding the Buy list and markup controls.
     """
-    return Div(Div(build_buy_list(state)), Div(build_markup_controls(state)),
+    return Div(Div(build_buy_list(state)),
+               Div(build_markup_controls(state),
+                   build_stocking_controls(state)),
                classes="page dashboard")
 
 
 assert_equal(build_company_controls(make_new_state()),
              Div(Div(build_buy_list(make_new_state())),
-                 Div(build_markup_controls(make_new_state())),
+                 Div(build_markup_controls(make_new_state()),
+                     build_stocking_controls(make_new_state())),
                  classes="page dashboard"))
 
 
@@ -11321,6 +11963,28 @@ assert_equal(submit_typing_round(make_casino_view_state(""), "hello"),
 
 
 @route
+def set_stocking_mode(state: State, mode: str) -> Page:
+    """Choose whether stocking only restocks or fills the warehouse.
+
+    Args:
+        state: The current game state.
+        mode: STOCKING_STOCKPILE to stockpile, anything else to restock
+            normally.
+
+    Returns:
+        The refreshed company page.
+    """
+    state.stockpile_mode = mode == STOCKING_STOCKPILE
+    return company_page(state)
+
+
+assert_equal(set_stocking_mode(make_new_state(), STOCKING_STOCKPILE),
+             make_expected_company_page(make_stockpile_state()))
+assert_equal(set_stocking_mode(make_stockpile_state(), STOCKING_NORMAL),
+             make_expected_company_page(make_new_state()))
+
+
+@route
 def set_buy_amount(state: State, amount: int) -> Page:
     """Choose how many units one Buy click purchases.
 
@@ -11366,7 +12030,7 @@ def buy_item(state: State, item_index: int) -> Page:
 
 
 assert_equal(buy_item(make_new_state(), 1),
-             make_expected_company_page(expected_after_buying_van()))
+             make_expected_company_page(expected_after_buying_courier()))
 assert_equal(buy_item(make_broke_state(), 1),
              make_expected_company_page(make_broke_state()))
 # No item at that position: nothing changes.
@@ -11422,7 +12086,6 @@ def debug_ensure_war(state: State) -> None:
     Args:
         state: The game state to update.
     """
-    state.total_earned = max(state.total_earned, WAR_START_EARNED)
     if state.game_phase == PHASE_PEACE:
         start_war(state)
     skip_briefing(state)
@@ -11500,7 +12163,6 @@ def apply_debug_jump(state: State, target: str) -> State:
     if target == DEBUG_JUMP_RESEARCH:
         state.total_earned = max(state.total_earned, DEBUG_RESEARCH_EARNED)
     elif target == DEBUG_JUMP_WAR:
-        state.total_earned = max(state.total_earned, WAR_START_EARNED)
         if state.game_phase == PHASE_PEACE:
             start_war(state)
     elif target == DEBUG_JUMP_THREAT and state.game_phase == PHASE_WAR:
