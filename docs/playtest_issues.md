@@ -28,10 +28,12 @@ pass.
 | 20 | 2026-11-13, E3 | UI | The Government Relations card and the Acquisitions note are drawn on click, so they don't show live opinion; the chip does. | open |
 | 21 | 2026-11-13, opinion rework | Balance | Government supply takes its units before selling, so it competes with sales for stock, and it is per tick, so a faster tick speed (Admin upgrade) will also speed it up. | open |
 | 22 | 2026-11-13, arms bailouts | Balance | Bailout upkeep (Bronik Ŧ8/s, Zhuzh Ŧ12/s, Kovalev Ŧ10/s) and the cheaper bailout prices are guesses, and wartime income is low after the 80% sanctions cut. Upkeep that can't be paid is skipped (no debt, no penalty), so it can never ruin the player. | deferred |
-
 | 23 | 2026-11-13, war rework | Balance | Era numbers are guesses. Wave 30 (boss, era 3) holds about 45,000 HP across 23 attackers plus up to 7 MIRV warheads, so it needs about 1,500 DPS per altitude, which is roughly Ŧ200k-Ŧ300k of flat-cost defenses. `BOSS_WAR_GOODS` (2000 / 10000 / 25000), `ERA_PENALTY_PER_THREAT`, the penalty cap (50%), and the reduction values are untested guesses too. | deferred |
 | 24 | 2026-11-13, war rework | Pacing | The waiting penalty keeps growing while a boss wave is locked behind its war goods requirement, so a player who is short of war goods earns less while trying to catch up. This is intended pressure, but it could feel unfair if war goods come slowly. | open |
 | 25 | 2026-11-13, war rework | Balance | Losing a wave takes items from the repeatable item owned the most (usually Procurement Agents), and each lost unit makes the next one cheaper to rebuy, so the loss is mild. | open |
+| 26 | 2026-12-03, overhaul 1 | Pacing | The tick is now 2.0 s (was 0.67 s), so the old economy runs about 3x slower until overhaul phase 2 rebalances it. Reveal research costs, `REVEAL_RESEARCH_EARNED`, and the placeholder tier research are guesses. | deferred |
+| 27 | 2026-12-03, overhaul 1 | Design | `economy_and_content.md` lists tick speeds 1.5 → 1.3 → 1.1 s (peace) and 0.9 / 0.7 / 0.5 s (war), but the spec (section 4, D5) and the phase 1 prompt say 2.0 → 1.8 → 1.6 → 1.4 → 1.2 → 1.0 s. The spec's values are built (`TICK_SPEED_LEVELS_MS`); the checkpoint table's tick column is out of date. | open |
+| 28 | 2026-12-03, overhaul 1 | Events | Events are announced, counted down, and posted in the news, but have no effect yet (phase 2 adds the supply effects). | open |
 
 ## Resolved
 

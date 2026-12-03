@@ -31,8 +31,12 @@ DEFAULT_COMPANY_NAME = "Untitled Warehouse Inc."
 
 # The id shared by the one persistent Clock and its RemovePersistent.
 GAME_CLOCK_ID = "game_clock"
-# A Clock needs whole milliseconds; 667 ms is about 1.5 ticks per second.
-TICK_INTERVAL_MS = 667
+# The tick lasts BASE_TICK_MS at the start, the slowest it ever runs. Each
+# Operations Planning research (CATEGORY_SPEED) moves State.speed_level one
+# step along TICK_SPEED_LEVELS_MS (level 0 is BASE_TICK_MS). A Clock needs
+# whole milliseconds.
+BASE_TICK_MS = 2000
+TICK_SPEED_LEVELS_MS = [BASE_TICK_MS, 1800, 1600, 1400, 1200, 1000]
 
 STARTING_MONEY = 500.0
 UNIT_COST = 15
@@ -88,6 +92,30 @@ SHELL_COMPANY = "Offshore Shell Company"
 REBRANDING = "Patriotic Rebranding"
 SHELTER_RESEARCH = "Basement Bomb Shelter Program"
 SIREN_RESEARCH = "Siren Desensitization Training"
+# Research that reveals a new mechanic (see FEATURE_ROWS).
+PRODUCT_CATALOG = "Product Catalog"
+GOVERNANCE_HANDBOOK = "Corporate Governance Handbook"
+MERGERS_DESK = "Mergers & Acquisitions Desk"
+MUSEUM_SPONSORSHIP = "Museum Sponsorship"
+CORPORATE_RETREAT = "Corporate Retreat"
+# Operations Planning I-V each make the tick faster (CATEGORY_SPEED).
+OPERATIONS_PLANNING_1 = "Operations Planning I"
+OPERATIONS_PLANNING_2 = "Operations Planning II"
+OPERATIONS_PLANNING_3 = "Operations Planning III"
+OPERATIONS_PLANNING_4 = "Operations Planning IV"
+OPERATIONS_PLANNING_5 = "Operations Planning V"
+# Each unlocks the next tier of every item track (CATEGORY_TIER).
+SUPPLY_CHAIN_2 = "Supply Chain Tier 2"
+SUPPLY_CHAIN_3 = "Supply Chain Tier 3"
+SUPPLY_CHAIN_4 = "Supply Chain Tier 4"
+SUPPLY_CHAIN_5 = "Supply Chain Tier 5"
+WARTIME_LOGISTICS_1 = "Wartime Logistics I"
+WARTIME_LOGISTICS_2 = "Wartime Logistics II"
+WARTIME_LOGISTICS_3 = "Wartime Logistics III"
+WARTIME_LOGISTICS_4 = "Wartime Logistics IV"
+WARTIME_LOGISTICS_5 = "Wartime Logistics V"
+# Needed before the final wave can start.
+PRIVATE_SECURITY = "Private Security Charter"
 NO_REQUIREMENT = ""
 
 # Each row: name, emoji, base cost, effect kind, effect amount, whether
@@ -184,6 +212,12 @@ CATEGORY_WORKAROUND = "workaround"
 # Civil defense research shrinks the war's waiting penalty
 # (THREAT_PENALTY_REDUCTIONS).
 CATEGORY_CIVIL_DEFENSE = "civil defense"
+# Reveal research shows a new part of the game (FEATURE_ROWS).
+CATEGORY_REVEAL = "reveal"
+# Speed research makes the tick faster (TICK_SPEED_LEVELS_MS).
+CATEGORY_SPEED = "speed"
+# Tier research unlocks the next tier of every item track.
+CATEGORY_TIER = "supply chain"
 
 # Sanctions: from the moment the war starts until it ends, the profit on
 # each sale (what it earns above UNIT_COST) is multiplied by
@@ -309,6 +343,106 @@ RESEARCH_ROWS = [
      "Workers learn to hear an air raid siren as 'ambient music'.",
      CATEGORY_CIVIL_DEFENSE, 20000.0, 0.0, 0.0, 0, "", 0.0, SHELTER_RESEARCH,
      0.0, "Productivity unaffected by sirens; experts call it 'worrying'.",
+     True, 0.0],
+    # Placeholder costs below: the balance pass tunes them later.
+    [PRODUCT_CATALOG, "📒",
+     "A binder listing everything we sell, and two things we don't.",
+     CATEGORY_REVEAL, 300.0, 0.0, 0.0, 0, "", 0.0, NO_REQUIREMENT, 0.0,
+     "Warehouse publishes catalog; customers learn what a 'SKU' is.",
+     False, 0.0],
+    [GOVERNANCE_HANDBOOK, "📘",
+     "Rules for making rules, with a chapter on ignoring them.",
+     CATEGORY_REVEAL, 800.0, 0.0, 0.0, 0, "", 0.0, PRODUCT_CATALOG, 1500.0,
+     "Company adopts governance handbook; uses it to prop up a desk.",
+     False, 0.0],
+    [MERGERS_DESK, "🤝",
+     "A desk, a phone, and a list of companies that don't know yet.",
+     CATEGORY_REVEAL, 2000.0, 0.0, 0.0, 0, "", 0.0, GOVERNANCE_HANDBOOK,
+     3000.0, "New M&A desk calls every company in the phone book.",
+     False, 0.0],
+    [OPERATIONS_PLANNING_1, "⏱️",
+     "Consultants time every task with a stopwatch, then the stopwatch.",
+     CATEGORY_SPEED, 2500.0, 0.0, 0.0, 0, "", 0.0, PRODUCT_CATALOG, 4000.0,
+     "Workday shortened by 10%; work stays the same size.", False, 0.0],
+    [MUSEUM_SPONSORSHIP, "🏛️",
+     "Our logo on a museum wing, and the museum's basement on loan.",
+     CATEGORY_REVEAL, 4000.0, 0.0, 0.0, 0, "", 0.0, MERGERS_DESK, 6000.0,
+     "Museum renames its Bronze Age wing after a warehouse.",
+     False, 0.0],
+    [CORPORATE_RETREAT, "🎰",
+     "A team-building weekend at a hotel that is mostly casino.",
+     CATEGORY_REVEAL, 6000.0, 0.0, 0.0, 0, "", 0.0, MUSEUM_SPONSORSHIP,
+     10000.0, "Executives return from retreat 'stronger, and in debt'.",
+     False, 0.0],
+    [OPERATIONS_PLANNING_2, "⏱️",
+     "Meetings now have agendas. The agendas have meetings.",
+     CATEGORY_SPEED, 10000.0, 0.0, 0.0, 0, "", 0.0, OPERATIONS_PLANNING_1,
+     15000.0, "Company abolishes lunch; calls it 'a faster afternoon'.",
+     False, 0.0],
+    [SUPPLY_CHAIN_2, "🔗",
+     "We now know which supplier lies to us, and how much.",
+     CATEGORY_TIER, 500.0, 0.0, 0.0, 0, "", 0.0, NO_REQUIREMENT, 800.0,
+     "Supply chain gains a second link; first link 'feels replaced'.",
+     False, 0.0],
+    [SUPPLY_CHAIN_3, "🔗",
+     "A spreadsheet so big it needs its own warehouse.",
+     CATEGORY_TIER, 2000.0, 0.0, 0.0, 0, "", 0.0, SUPPLY_CHAIN_2, 3000.0,
+     "Logistics team discovers the 'sort' button; morale soars.",
+     False, 0.0],
+    [SUPPLY_CHAIN_4, "🔗",
+     "Our suppliers now have suppliers, and so on, forever.",
+     CATEGORY_TIER, 6000.0, 0.0, 0.0, 0, "", 0.0, SUPPLY_CHAIN_3, 8000.0,
+     "Supply chain now longer than the coastline, analysts confirm.",
+     False, 0.0],
+    [SUPPLY_CHAIN_5, "🔗",
+     "Fully automated, except for the part that is Dave.",
+     CATEGORY_TIER, 15000.0, 0.0, 0.0, 0, "", 0.0, SUPPLY_CHAIN_4, 20000.0,
+     "Automated supply portal goes live; Dave asks for a raise.",
+     False, 0.0],
+    [OPERATIONS_PLANNING_3, "⏱️",
+     "Wartime efficiency: every second now counts, and is counted.",
+     CATEGORY_SPEED, 20000.0, 0.0, 0.0, 0, "", 0.0, OPERATIONS_PLANNING_2,
+     0.0, "Shifts now measured in 'sirens'; productivity 'up, somehow'.",
+     True, 0.0],
+    [OPERATIONS_PLANNING_4, "⏱️",
+     "Breaks replaced with a motivational poster of a break.",
+     CATEGORY_SPEED, 40000.0, 0.0, 0.0, 0, "", 0.0, OPERATIONS_PLANNING_3,
+     0.0, "Poster of a coffee break wins employee of the month.",
+     True, 0.0],
+    [OPERATIONS_PLANNING_5, "⏱️",
+     "The clock on the wall now runs slightly faster. Nobody asks.",
+     CATEGORY_SPEED, 80000.0, 0.0, 0.0, 0, "", 0.0, OPERATIONS_PLANNING_4,
+     0.0, "Warehouse clocks found to be '12% ahead'; HR calls it policy.",
+     True, 0.0],
+    [WARTIME_LOGISTICS_1, "🚛",
+     "Trucks painted grey so nobody asks what is in them.",
+     CATEGORY_TIER, 15000.0, 0.0, 0.0, 0, "", 0.0, NO_REQUIREMENT, 0.0,
+     "Grey trucks spotted everywhere; officials 'see nothing grey'.",
+     True, 0.0],
+    [WARTIME_LOGISTICS_2, "🚛",
+     "Routes through three neutral countries and one confused one.",
+     CATEGORY_TIER, 30000.0, 0.0, 0.0, 0, "", 0.0, WARTIME_LOGISTICS_1, 0.0,
+     "Shipments now arrive via a country nobody can find on a map.",
+     True, 0.0],
+    [WARTIME_LOGISTICS_3, "🚛",
+     "A fleet of ships that are legally somewhere else.",
+     CATEGORY_TIER, 60000.0, 0.0, 0.0, 0, "", 0.0, WARTIME_LOGISTICS_2, 0.0,
+     "Tankers 'switch off their GPS for privacy reasons'.",
+     True, 0.0],
+    [WARTIME_LOGISTICS_4, "🚛",
+     "Goods so laundered they come out smelling of lavender.",
+     CATEGORY_TIER, 120000.0, 0.0, 0.0, 0, "", 0.0, WARTIME_LOGISTICS_3,
+     0.0, "Customs officers praise imports for 'their clean paperwork'.",
+     True, 0.0],
+    [WARTIME_LOGISTICS_5, "🚛",
+     "A supply quota signed by someone at a Ministry, probably.",
+     CATEGORY_TIER, 250000.0, 0.0, 0.0, 0, "", 0.0, WARTIME_LOGISTICS_4,
+     0.0, "Ministry denies signing quota; quota continues anyway.",
+     True, 0.0],
+    [PRIVATE_SECURITY, "🛡️",
+     "A charter for our own security force. For the boxes, of course.",
+     CATEGORY_UNLOCK, 200000.0, 0.0, 0.0, 0, "", 0.0, WARTIME_LOGISTICS_3,
+     0.0, "Warehouse guards now wear berets; ministry 'takes note'.",
      True, 0.0],
 ]
 
@@ -631,6 +765,8 @@ SENDER_ADVISOR = "John Johnson, Senior Advisor"
 SENDER_HQ = "Corporate HQ"
 SENDER_GOVERNMENT = "Government of the " + HOME_COUNTRY
 SENDER_BRONIK = "Viktor Bronik, CEO, " + BRONIK_ARMOR
+SENDER_CURATOR = "Dr. Ilse Varga, Curator, National Museum of Commerce"
+SENDER_HR = "Human Resources"
 
 # Trigger keys: send_email(state, key) sends the template with that key.
 EMAIL_WELCOME = "welcome"
@@ -644,6 +780,14 @@ EMAIL_FOOD_EMPIRE = "food empire"
 EMAIL_LOW_OPINION = "low opinion"
 EMAIL_BAILOUT_OFFER = "bailout offer"
 EMAIL_BAILOUT_WARNING = "bailout warning"
+# One email per revealed feature (FEATURE_ROWS).
+EMAIL_REVEAL_GOODS = "reveal goods"
+EMAIL_REVEAL_POLICIES = "reveal policies"
+EMAIL_REVEAL_ACQUISITIONS = "reveal acquisitions"
+EMAIL_REVEAL_SPEED = "reveal speed"
+EMAIL_REVEAL_ARTIFACTS = "reveal artifacts"
+EMAIL_REVEAL_CASINO = "reveal casino"
+EMAIL_REVEAL_GOVERNMENT = "reveal government"
 
 # Each row: trigger key, sender, subject, body, and whether it can be sent
 # more than once. "\n" in a body starts a new line on the page.
@@ -667,18 +811,82 @@ EMAIL_ROWS = [
      + "Regards,\nJohn Johnson\n"
      + "Sent from my desk, which I am told is temporary",
      False],
-    [EMAIL_RESEARCH, SENDER_HQ,
-     "Memo: innovation is now permitted",
-     "Following a successful quarter, the Board has approved the concept "
-     + "of 'ideas'.\n\n"
-     + "A Research Lab is open on the Business page. Each project is paid "
-     + "for once and works immediately. Some raise stocking or delivery, "
-     + "some unlock new equipment, goods, or policies, and some rearrange "
-     + "the market in our favor.\n\n"
-     + "The 🔬 Research chip at the top of every page counts the projects "
-     + "you can start. More appear as lifetime earnings grow.\n\n"
-     + "Innovation outside approved projects remains a disciplinary "
-     + "matter.\n\nCorporate HQ",
+    [EMAIL_RESEARCH, SENDER_ADVISOR,
+     "We have a Research Lab now (it is a cupboard)",
+     "Good news: we earned enough that the Board approved the concept of "
+     + "'ideas'.\n\n"
+     + "The Research button in the top bar opens the Lab. Each project "
+     + "is paid for once and works immediately. Some raise stocking or "
+     + "delivery, some unlock new equipment, and some reveal whole new "
+     + "parts of the business. Start with the Product Catalog.\n\n"
+     + "When the Research button glows, there is something new to "
+     + "research. More projects appear as lifetime earnings grow.\n\n"
+     + "John Johnson",
+     False],
+    [EMAIL_REVEAL_GOODS, SENDER_HQ,
+     "Memo: we now sell more than one kind of box",
+     "With the Product Catalog approved, the Business page is open.\n\n"
+     + "Tick the goods you want to sell and press Save Goods. Goods earn "
+     + "the basic price on their own. Owning a company that supplies them "
+     + "(later) adds an income bonus.\n\n"
+     + "Please do not sell anything that is not in the catalog. Please do "
+     + "not ask what 'War Supplies' are.\n\nCorporate HQ",
+     False],
+    [EMAIL_REVEAL_POLICIES, SENDER_ADVISOR,
+     "Policies (the fine print, now in larger print)",
+     "The Governance Handbook says we may now set corporate policies. "
+     + "They are on the Business page.\n\n"
+     + "Each policy has an upside and a downside. Unpaid overtime stocks "
+     + "more goods, and makes staff more likely to strike. Strikes halve "
+     + "stocking and delivery for a while. Choose with care, or at least "
+     + "choose quickly.\n\nJohn Johnson",
+     False],
+    [EMAIL_REVEAL_ACQUISITIONS, SENDER_ADVISOR,
+     "Re: buying companies (yes, whole ones)",
+     "Our new M&A desk has found a few companies willing to be bought. "
+     + "Open Acquisitions from the Business page.\n\n"
+     + "Suppliers give their goods an income bonus. Logistics companies "
+     + "bring customers, media companies make them like us, and banks "
+     + "are useful in ways I hope we never need.\n\nJohn Johnson",
+     False],
+    [EMAIL_REVEAL_SPEED, SENDER_HQ,
+     "Memo: the working day has been optimized",
+     "Operations Planning is complete. The whole company now runs a "
+     + "little faster: every tick of business (stocking, selling, "
+     + "everything) comes sooner. The ⏱️ Tick chip shows how long one "
+     + "tick takes.\n\n"
+     + "Further Operations Planning will follow. Staff are reminded that "
+     + "time is a resource, and that it belongs to the company.\n\n"
+     + "Corporate HQ",
+     False],
+    [EMAIL_REVEAL_ARTIFACTS, SENDER_CURATOR,
+     "Thank you for your generous sponsorship",
+     "Dear sponsor,\n\n"
+     + "Thanks to your gift, the museum's basement is open to your "
+     + "expeditions. It holds the relics of a thousand failed companies. "
+     + "Some of them still work.\n\n"
+     + "The Artifacts page sends teams to dig. Place what they find in "
+     + "your display grid; only displayed artifacts bring good fortune. "
+     + "Please return anything that hums.\n\n"
+     + "With gratitude,\nDr. Ilse Varga",
+     False],
+    [EMAIL_REVEAL_CASINO, SENDER_HR,
+     "Team-building is now mandatory (and has a casino)",
+     "Following the Corporate Retreat, the hotel casino has agreed to "
+     + "keep our tab open. The Casino page is now in the top bar.\n\n"
+     + "Games are voluntary. Losses are not reimbursed. Wins are taxed "
+     + "by HR, emotionally.\n\nHuman Resources",
+     False],
+    [EMAIL_REVEAL_GOVERNMENT, SENDER_GOVERNMENT,
+     "Your registration as a strategic enterprise",
+     "Citizen-Enterprise,\n\n"
+     + "Your company has been registered as a strategic enterprise of the "
+     + HOME_COUNTRY + ". This is an honor. It is not optional.\n\n"
+     + "The State's opinion of you is now shown at the top of every page. "
+     + "It is a number. Numbers can change. You may raise it with a "
+     + "patriotic contribution on the Business page.\n\n"
+     + "You may have read things in the news about the " + ENEMY_COUNTRY
+     + ". You have not. Thank you for your continued existence.",
      False],
     [EMAIL_WAR, SENDER_GOVERNMENT,
      "NOTICE: a special intervention has begun",
@@ -835,6 +1043,119 @@ EMAIL_ROWS = [
 ]
 
 # ---------------------------------------------------------------------------
+# Reveals: the pre-war tutorial shows one new mechanic at a time
+# ---------------------------------------------------------------------------
+
+FEATURE_RESEARCH = "research"
+FEATURE_GOODS = "goods"
+FEATURE_POLICIES = "policies"
+FEATURE_ACQUISITIONS = "acquisitions"
+FEATURE_SPEED = "speed"
+FEATURE_ARTIFACTS = "artifacts"
+FEATURE_CASINO = "casino"
+FEATURE_GOVERNMENT = "government"
+FEATURE_WAR = "war"
+# Each row: feature key, its display name, the research that reveals it
+# (NO_REQUIREMENT if something else does), and the email that explains it.
+# A hidden feature's nav button, cards, and chips are not shown.
+# State.unlocked_features holds the keys revealed so far, so it can never
+# hold more than these rows.
+FEATURE_ROWS = [
+    # Revealed once lifetime earnings reach REVEAL_RESEARCH_EARNED.
+    [FEATURE_RESEARCH, "the Research Lab", NO_REQUIREMENT, EMAIL_RESEARCH],
+    [FEATURE_GOODS, "the Business page", PRODUCT_CATALOG,
+     EMAIL_REVEAL_GOODS],
+    [FEATURE_POLICIES, "corporate policies", GOVERNANCE_HANDBOOK,
+     EMAIL_REVEAL_POLICIES],
+    [FEATURE_ACQUISITIONS, "acquisitions", MERGERS_DESK,
+     EMAIL_REVEAL_ACQUISITIONS],
+    [FEATURE_SPEED, "tick speed", OPERATIONS_PLANNING_1, EMAIL_REVEAL_SPEED],
+    [FEATURE_ARTIFACTS, "artifacts", MUSEUM_SPONSORSHIP,
+     EMAIL_REVEAL_ARTIFACTS],
+    [FEATURE_CASINO, "the casino", CORPORATE_RETREAT, EMAIL_REVEAL_CASINO],
+    # Revealed after FORESHADOW_MS of play: the war is coming.
+    [FEATURE_GOVERNMENT, "Government relations", NO_REQUIREMENT,
+     EMAIL_REVEAL_GOVERNMENT],
+    # Revealed by start_war.
+    [FEATURE_WAR, "the war", NO_REQUIREMENT, EMAIL_WAR],
+]
+REVEAL_RESEARCH_EARNED = 1000.0
+FORESHADOW_MS = 20 * 60 * 1000
+
+# ---------------------------------------------------------------------------
+# Events and news: warned-about events and random flavor headlines
+# ---------------------------------------------------------------------------
+
+# An event is announced in the news EVENT_WARNING_MS before it starts.
+EVENT_WARNING_MS = 60000
+# The first event is announced after EVENT_FIRST_MS of play; after an
+# event ends, the next is announced EVENT_MIN_GAP_MS later.
+EVENT_FIRST_MS = 5 * 60 * 1000
+EVENT_MIN_GAP_MS = 3 * 60 * 1000
+# A flavor headline is posted every FLAVOR_NEWS_INTERVAL_MS.
+FLAVOR_NEWS_INTERVAL_MS = 45000
+
+EVENT_PORT_STRIKE = "port strike"
+EVENT_FUEL_SHORTAGE = "fuel shortage"
+EVENT_CUSTOMS_RAID = "customs raid"
+EVENT_BORDER_CLOSURE = "border closure"
+EVENT_RAIL_STRUCK = "rail struck"
+# Each row: key, emoji, name, length in ms, whether it only happens in
+# wartime (otherwise only in peacetime), the warning headline, the
+# headline when it starts, and the headline when it ends.
+EVENT_ROWS = [
+    [EVENT_PORT_STRIKE, "⚓", "Port strike", 60000, False,
+     "Dockworkers threaten to strike within the minute; stock up now.",
+     "PORT STRIKE: no goods are coming in. Sell from stock.",
+     "Port strike ends after dockworkers are promised 'a feeling'."],
+    [EVENT_FUEL_SHORTAGE, "⛽", "Fuel shortage", 60000, False,
+     "Analysts expect a fuel shortage within the minute.",
+     "FUEL SHORTAGE: buying goods now costs three times as much.",
+     "Fuel shortage over; drivers stop siphoning the CEO's car."],
+    [EVENT_CUSTOMS_RAID, "🛃", "Customs raid", 45000, False,
+     "Customs officers seen buying clipboards; a raid is expected soon.",
+     "CUSTOMS RAID: inspectors hold every incoming delivery.",
+     "Customs raid ends; inspectors leave with 'samples'."],
+    [EVENT_BORDER_CLOSURE, "🚧", "Border closure", 90000, True,
+     "The Ministry hints that the borders will close 'shortly'.",
+     "BORDERS CLOSED: imports stop. Sell from stock.",
+     "Borders reopen 'for humanitarian goods', meaning ours."],
+    [EVENT_RAIL_STRUCK, "🛤️", "Rail line struck", 60000, True,
+     "Air defense warns of drones heading for the rail line.",
+     "RAIL LINE STRUCK: deliveries in are delayed and cost double.",
+     "Rail line repaired with tape and patriotism."],
+]
+
+FLAVOR_NEWS_PEACE = [
+    "Survey: 9 in 10 boxes prefer being full.",
+    "City council debates whether forklifts count as pets.",
+    "Local man buys one item online; receives it in four boxes.",
+    "Economists predict 'more economy' next quarter.",
+    "Influencer reviews a cardboard box; calls it 'very boxy'.",
+    "Study finds bubble wrap reduces stress by 40%, then increases it.",
+    "Warehouse workers form a choir; it only sings inventory numbers.",
+    "Delivery van wins local parking ticket record, again.",
+]
+# Mixed in after FORESHADOW_MS, when the war is coming.
+FLAVOR_NEWS_FORESHADOW = [
+    "Ministry denies troop movements; calls them 'long walks'.",
+    "State TV airs a documentary on how 'historically ours' things are.",
+    "Army orders 40,000 sleeping bags 'for a camping trip'.",
+    "Officials: tension with the " + ENEMY_COUNTRY + " is 'a vibe'.",
+    "Fuel prices rise for reasons 'nobody needs to know'.",
+]
+FLAVOR_NEWS_WAR = [
+    "State TV: the special intervention is 'going extremely well'.",
+    "Ministry renames 'retreat' to 'advancing in another direction'.",
+    "Bread prices rise; officials blame 'enemy bread'.",
+    "Citizens urged to report anyone saying the word 'war'.",
+    "Air raid siren drill interrupted by an actual air raid.",
+    "Government confirms the front line is 'roughly over there'.",
+    "Black market now accepts canned food as currency.",
+    "Draft office opens a loyalty card program.",
+]
+
+# ---------------------------------------------------------------------------
 # Debug: shortcuts for demos and play-testing
 # ---------------------------------------------------------------------------
 
@@ -853,6 +1174,8 @@ DEBUG_JUMP_WIN = "win"
 DEBUG_JUMP_LOSE = "lose"
 DEBUG_JUMP_CONFISCATION = "confiscation"
 DEBUG_JUMP_OPINION = "opinion"
+DEBUG_JUMP_UNLOCK = "unlock"
+DEBUG_JUMP_EVENT = "event"
 # Opinion added by the debug button.
 DEBUG_OPINION_AMOUNT = 50.0
 # Lifetime earnings that make every peacetime research appear.
@@ -963,14 +1286,16 @@ HARD_PROMPTS = [
 # Theme: colors and layout for every page
 # ---------------------------------------------------------------------------
 
-# Each row: button text, route, and the page it shows.
+# Each row: button text, route, the page it shows, and the feature that
+# must be revealed before the button appears ("" = always shown).
 NAV_ROWS = [
-    ["Company", "company_page", PAGE_COMPANY],
-    ["Business", "business_page", PAGE_BUSINESS],
-    ["Artifacts", "artifacts_page", PAGE_ARTIFACTS],
-    ["Casino", "casino_page", PAGE_CASINO],
-    ["War", "war_page", PAGE_WAR],
-    ["Inbox", "inbox_page", PAGE_INBOX],
+    ["Company", "company_page", PAGE_COMPANY, ""],
+    ["Research", "research_page", PAGE_RESEARCH, FEATURE_RESEARCH],
+    ["Business", "business_page", PAGE_BUSINESS, FEATURE_GOODS],
+    ["Artifacts", "artifacts_page", PAGE_ARTIFACTS, FEATURE_ARTIFACTS],
+    ["Casino", "casino_page", PAGE_CASINO, FEATURE_CASINO],
+    ["War", "war_page", PAGE_WAR, FEATURE_WAR],
+    ["Inbox", "inbox_page", PAGE_INBOX, ""],
 ]
 
 # ADVANCED: This is CSS, the language browsers use to style a page. Each
@@ -978,6 +1303,7 @@ NAV_ROWS = [
 # Components get those class names through classes="..." in the page
 # helpers. "display: grid" and "display: flex" line things up in rows and
 # columns; the @media rule stacks the columns on narrow (phone) screens.
+# @keyframes describes an animation: the Inbox button's gentle pulse.
 THEME_CSS = """
 :root {
   --ink: #1f2933;
@@ -1090,6 +1416,20 @@ body .drafter-body-- .nav button.current {
   border-color: var(--amber);
   color: var(--slate);
   font-weight: 600;
+}
+body .drafter-body-- .nav button.nav-alert {
+  color: var(--amber);
+  border-color: var(--amber);
+}
+body .drafter-body-- .nav button.nav-alert.current {
+  color: var(--slate);
+}
+body .drafter-body-- .nav button.nav-pulse {
+  animation: nav-pulse 2s ease-in-out infinite;
+}
+@keyframes nav-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 179, 1, 0); }
+  50% { box-shadow: 0 0 0 4px rgba(245, 179, 1, 0.45); }
 }
 #live_numbers {
   max-width: 1100px;
@@ -1653,6 +1993,20 @@ class Email:
 
 
 @dataclass
+class GameEvent:
+    """An event announced in the news before it starts (or none).
+
+    Attributes:
+        key: The EVENT_ key of its row in EVENT_ROWS ("" = no event).
+        warning_ms_left: Milliseconds until it starts (0 once started).
+        active_ms_left: Milliseconds it lasts once started.
+    """
+    key: str
+    warning_ms_left: int
+    active_ms_left: int
+
+
+@dataclass
 class State:
     """Holds everything the website remembers between pages.
 
@@ -1705,6 +2059,14 @@ class State:
             the price of the next one.
         supplies_government: Whether the company hands some stock to the
             Government each wartime tick.
+        unlocked_features: The FEATURE_ key of every revealed feature
+            (at most one entry per row of FEATURE_ROWS).
+        speed_level: How many speed research upgrades are done; picks the
+            tick length from TICK_SPEED_LEVELS_MS.
+        play_ms: Real milliseconds played (the sum of every tick's length).
+        event: The upcoming or running event (key "" = none).
+        ms_until_event: Milliseconds until the next event is announced.
+        ms_until_flavor_news: Milliseconds until the next flavor headline.
     """
     company_name: str
     money: float
@@ -1749,6 +2111,12 @@ class State:
     government_opinion: float
     contributions_made: int
     supplies_government: bool
+    unlocked_features: list[str]
+    speed_level: int
+    play_ms: int
+    event: GameEvent
+    ms_until_event: int
+    ms_until_flavor_news: int
 
 
 def make_no_typing_round() -> TypingRound:
@@ -1758,6 +2126,15 @@ def make_no_typing_round() -> TypingRound:
         A TypingRound with an empty prompt.
     """
     return TypingRound("", DIFFICULTY_EASY, 0, 0.0)
+
+
+def make_no_event() -> GameEvent:
+    """Build the placeholder that means no event is announced or running.
+
+    Returns:
+        A GameEvent with an empty key.
+    """
+    return GameEvent("", 0, 0)
 
 
 def make_starting_items() -> list[BuyItem]:
@@ -1892,12 +2269,46 @@ def make_new_state() -> State:
         government_opinion=STARTING_OPINION,
         contributions_made=0,
         supplies_government=False,
+        unlocked_features=[],
+        speed_level=0,
+        play_ms=0,
+        event=make_no_event(),
+        ms_until_event=EVENT_FIRST_MS,
+        ms_until_flavor_news=FLAVOR_NEWS_INTERVAL_MS,
     )
 
 
 # ---------------------------------------------------------------------------
 # Test helpers: sample data shared by the tests below
 # ---------------------------------------------------------------------------
+
+def make_speedy_state(speed_level: int) -> State:
+    """Build a new game at a given speed level.
+
+    Args:
+        speed_level: A position in TICK_SPEED_LEVELS_MS.
+
+    Returns:
+        A new-game State with that speed level.
+    """
+    state = make_new_state()
+    state.speed_level = speed_level
+    return state
+
+
+def make_revealed_state(features: list[str]) -> State:
+    """Build a new game with some features already revealed (no emails).
+
+    Args:
+        features: The FEATURE_ keys to reveal.
+
+    Returns:
+        A new-game State whose unlocked_features is a copy of features.
+    """
+    state = make_new_state()
+    state.unlocked_features = features[:]
+    return state
+
 
 def make_test_item(effect_kind: str, effect_amount: int,
                    owned: int) -> BuyItem:
@@ -2495,6 +2906,9 @@ def expected_after_first_tick() -> State:
     state.goods_sold_last_tick = 5
     state.income_last_tick = 112.5
     state.tick_count = 1
+    state.play_ms = BASE_TICK_MS
+    state.ms_until_event = EVENT_FIRST_MS - BASE_TICK_MS
+    state.ms_until_flavor_news = FLAVOR_NEWS_INTERVAL_MS - BASE_TICK_MS
     state.controls_signature = controls_signature(state)
     return state
 
@@ -2560,6 +2974,63 @@ def make_research_state() -> State:
     state.total_earned = 1000.0
     state.goods_in_stock = 10
     state.current_page = PAGE_RESEARCH
+    return state
+
+
+def make_lab_state() -> State:
+    """Build the research State with the Research Lab revealed.
+
+    Returns:
+        The research State, with FEATURE_RESEARCH unlocked.
+    """
+    state = make_research_state()
+    state.unlocked_features = [FEATURE_RESEARCH]
+    return state
+
+
+def make_event_state(warning_ms_left: int, active_ms_left: int) -> State:
+    """Build a new game with a port strike announced or running.
+
+    Args:
+        warning_ms_left: Milliseconds until it starts (0 = running).
+        active_ms_left: Milliseconds it lasts once started.
+
+    Returns:
+        A new-game State holding that event.
+    """
+    state = make_new_state()
+    state.event = GameEvent(EVENT_PORT_STRIKE, warning_ms_left,
+                            active_ms_left)
+    return state
+
+
+def make_planning_state() -> State:
+    """Build a rich Research page State where Operations Planning I is open.
+
+    Returns:
+        The research State with the Product Catalog done, 10000 earned,
+        and 5000 money.
+    """
+    state = make_research_state()
+    state.money = 5000.0
+    state.total_earned = 10000.0
+    state.research[19].is_done = True
+    return state
+
+
+def expected_after_planning() -> State:
+    """Build the State expected after researching Operations Planning I.
+
+    Returns:
+        The planning State with Operations Planning I done: one speed
+        level faster, tick speed revealed, and its email sent.
+    """
+    state = make_planning_state()
+    state.money = 5000.0 - RESEARCH_ROWS[22][4]
+    state.research[22].is_done = True
+    state.news_feed = add_news(state.news_feed, RESEARCH_ROWS[22][12])
+    state.speed_level = 1
+    unlock_feature(state, FEATURE_SPEED)
     return state
 
 
@@ -3819,6 +4290,426 @@ assert_equal(state_after_confiscation(make_armed_state()).war_goods_sold,
 
 
 # ---------------------------------------------------------------------------
+# Reveals: showing one new mechanic at a time
+# ---------------------------------------------------------------------------
+
+def is_unlocked(state: State, feature: str) -> bool:
+    """Check whether a feature has been revealed to the player.
+
+    Args:
+        state: The current game state.
+        feature: One of the FEATURE_ keys.
+
+    Returns:
+        True if the feature is in state.unlocked_features.
+    """
+    return feature in state.unlocked_features
+
+
+assert_equal(is_unlocked(make_new_state(), FEATURE_RESEARCH), False)
+assert_equal(is_unlocked(make_revealed_state([FEATURE_RESEARCH]),
+                         FEATURE_RESEARCH), True)
+
+
+def find_feature_row(feature: str) -> list:
+    """Find a feature's row in FEATURE_ROWS (a linear search).
+
+    Args:
+        feature: One of the FEATURE_ keys.
+
+    Returns:
+        Its row, or an empty list if there is no such feature.
+    """
+    for row in FEATURE_ROWS:
+        if row[0] == feature:
+            return row
+    return []
+
+
+assert_equal(find_feature_row(FEATURE_CASINO)[2], CORPORATE_RETREAT)
+assert_equal(find_feature_row("nothing"), [])
+
+
+def unlock_feature(state: State, feature: str) -> None:
+    """Reveal a feature and send the email that explains it (only once).
+
+    Args:
+        state: The game state to update.
+        feature: One of the FEATURE_ keys.
+    """
+    row = find_feature_row(feature)
+    if row and not is_unlocked(state, feature):
+        state.unlocked_features.append(feature)
+        send_email(state, row[3])
+
+
+def state_after_unlocking(features: list[str]) -> State:
+    """Unlock some features in a new game and return the State.
+
+    Args:
+        features: The FEATURE_ keys to unlock, in order.
+
+    Returns:
+        A new-game State after unlock_feature was called for each.
+    """
+    state = make_new_state()
+    for feature in features:
+        unlock_feature(state, feature)
+    return state
+
+
+assert_equal(state_after_unlocking([FEATURE_GOODS]).unlocked_features,
+             [FEATURE_GOODS])
+assert_equal(state_after_unlocking([FEATURE_GOODS]).inbox[0].key,
+             EMAIL_REVEAL_GOODS)
+# Unlocking twice changes nothing the second time.
+assert_equal(len(state_after_unlocking([FEATURE_GOODS,
+                                        FEATURE_GOODS]).inbox), 1)
+# An unknown key is ignored, so the list stays bounded by FEATURE_ROWS.
+assert_equal(state_after_unlocking(["nothing"]).unlocked_features, [])
+
+
+def reveal_for_research(state: State, research_name: str) -> None:
+    """Reveal every feature that a just-completed research reveals.
+
+    Args:
+        state: The game state to update.
+        research_name: The name of the completed research.
+    """
+    for row in FEATURE_ROWS:
+        if row[2] != NO_REQUIREMENT and row[2] == research_name:
+            unlock_feature(state, row[0])
+
+
+def state_after_research_reveal(research_name: str) -> State:
+    """Run reveal_for_research on a new game and return the State.
+
+    Args:
+        research_name: The name of the completed research.
+
+    Returns:
+        The updated new-game State.
+    """
+    state = make_new_state()
+    reveal_for_research(state, research_name)
+    return state
+
+
+assert_equal(state_after_research_reveal(MERGERS_DESK).unlocked_features,
+             [FEATURE_ACQUISITIONS])
+assert_equal(state_after_research_reveal(LEAN_PROCUREMENT).unlocked_features,
+             [])
+
+
+def run_reveals(state: State) -> None:
+    """Reveal the features that depend on earnings or play time.
+
+    Called every tick. The Research Lab appears once lifetime earnings
+    reach REVEAL_RESEARCH_EARNED, and Government relations (the war's
+    foreshadowing) after FORESHADOW_MS of play. Research reveals the rest.
+
+    Args:
+        state: The game state to update.
+    """
+    if state.total_earned >= REVEAL_RESEARCH_EARNED:
+        unlock_feature(state, FEATURE_RESEARCH)
+    if state.play_ms >= FORESHADOW_MS:
+        unlock_feature(state, FEATURE_GOVERNMENT)
+
+
+def state_after_reveals(total_earned: float, play_ms: int) -> State:
+    """Run the reveals on a new game with some earnings and play time.
+
+    Args:
+        total_earned: The lifetime earnings to give the State.
+        play_ms: The play time to give the State.
+
+    Returns:
+        The State after run_reveals.
+    """
+    state = make_new_state()
+    state.total_earned = total_earned
+    state.play_ms = play_ms
+    run_reveals(state)
+    return state
+
+
+assert_equal(state_after_reveals(0.0, 0).unlocked_features, [])
+assert_equal(state_after_reveals(REVEAL_RESEARCH_EARNED,
+                                 0).unlocked_features, [FEATURE_RESEARCH])
+assert_equal(state_after_reveals(REVEAL_RESEARCH_EARNED, 0).inbox[0].key,
+             EMAIL_RESEARCH)
+assert_equal(state_after_reveals(0.0, FORESHADOW_MS).unlocked_features,
+             [FEATURE_GOVERNMENT])
+
+
+def next_speed_level(speed_level: int) -> int:
+    """Find the speed level after one more speed research.
+
+    Args:
+        speed_level: The current speed level.
+
+    Returns:
+        One level higher, but never past the last TICK_SPEED_LEVELS_MS.
+    """
+    return min(speed_level + 1, len(TICK_SPEED_LEVELS_MS) - 1)
+
+
+assert_equal(next_speed_level(0), 1)
+assert_equal(next_speed_level(len(TICK_SPEED_LEVELS_MS) - 1),
+             len(TICK_SPEED_LEVELS_MS) - 1)
+
+
+# ---------------------------------------------------------------------------
+# Events and news: warned-about events and flavor headlines
+# ---------------------------------------------------------------------------
+
+def find_event_row(key: str) -> list:
+    """Find an event's row in EVENT_ROWS (a linear search).
+
+    Args:
+        key: One of the EVENT_ keys.
+
+    Returns:
+        Its row, or an empty list if there is no such event.
+    """
+    for row in EVENT_ROWS:
+        if row[0] == key:
+            return row
+    return []
+
+
+assert_equal(find_event_row(EVENT_FUEL_SHORTAGE)[2], "Fuel shortage")
+assert_equal(find_event_row(""), [])
+
+
+def event_pool(game_phase: str) -> list[str]:
+    """List the events that can happen in a game phase.
+
+    Args:
+        game_phase: One of the PHASE_ constants.
+
+    Returns:
+        The keys of the wartime events during the war, otherwise the
+        keys of the peacetime events.
+    """
+    keys = []
+    for row in EVENT_ROWS:
+        if row[4] == (game_phase == PHASE_WAR):
+            keys.append(row[0])
+    return keys
+
+
+assert_equal(event_pool(PHASE_PEACE),
+             [EVENT_PORT_STRIKE, EVENT_FUEL_SHORTAGE, EVENT_CUSTOMS_RAID])
+assert_equal(event_pool(PHASE_WAR), [EVENT_BORDER_CLOSURE, EVENT_RAIL_STRUCK])
+
+
+def roll_list_item(options: list[str]) -> str:
+    """Pick one item of a list at random.
+
+    Args:
+        options: The list to pick from; must not be empty.
+
+    Returns:
+        One of its items, each equally likely.
+    """
+    return options[random.randint(0, len(options) - 1)]
+
+
+# With one option, the roll always gives it.
+assert_equal(roll_list_item(["only"]), "only")
+
+
+def schedule_event(state: State, key: str) -> None:
+    """Announce an event, which starts EVENT_WARNING_MS from now.
+
+    Args:
+        state: The game state to update.
+        key: One of the EVENT_ keys.
+    """
+    row = find_event_row(key)
+    if row:
+        state.event = GameEvent(key, EVENT_WARNING_MS, row[3])
+        state.news_feed = add_news(state.news_feed, row[5])
+
+
+def begin_event(state: State) -> None:
+    """Start the announced event now and post its headline.
+
+    Args:
+        state: The game state to update.
+    """
+    state.event.warning_ms_left = 0
+    state.news_feed = add_news(state.news_feed,
+                               find_event_row(state.event.key)[6])
+
+
+def finish_event(state: State) -> None:
+    """End the running event, post its headline, and wait for the next.
+
+    Args:
+        state: The game state to update.
+    """
+    state.news_feed = add_news(state.news_feed,
+                               find_event_row(state.event.key)[7])
+    state.event = make_no_event()
+    state.ms_until_event = EVENT_MIN_GAP_MS
+
+
+def run_events(state: State, interval_ms: int) -> None:
+    """Announce, start, and end events; called every tick.
+
+    Uses randomness (roll_list_item) only when a new event is announced.
+
+    Args:
+        state: The game state to update.
+        interval_ms: The length of one tick in milliseconds.
+    """
+    if state.event.key == "":
+        state.ms_until_event = state.ms_until_event - interval_ms
+        if state.ms_until_event <= 0:
+            schedule_event(state, roll_list_item(event_pool(
+                state.game_phase)))
+    elif state.event.warning_ms_left > 0:
+        state.event.warning_ms_left = max(
+            0, state.event.warning_ms_left - interval_ms)
+        if state.event.warning_ms_left == 0:
+            begin_event(state)
+    else:
+        state.event.active_ms_left = max(
+            0, state.event.active_ms_left - interval_ms)
+        if state.event.active_ms_left == 0:
+            finish_event(state)
+
+
+def state_after_events(event: GameEvent, ms_until_event: int,
+                       interval_ms: int) -> State:
+    """Run the events once on a new game with a given event and timer.
+
+    Args:
+        event: The event to give the State.
+        ms_until_event: Milliseconds until the next event is announced.
+        interval_ms: The tick length to run with.
+
+    Returns:
+        The State after run_events.
+    """
+    state = make_new_state()
+    state.event = event
+    state.ms_until_event = ms_until_event
+    run_events(state, interval_ms)
+    return state
+
+
+# No event yet: the timer counts down.
+assert_equal(state_after_events(make_no_event(), 5000, 2000).ms_until_event,
+             3000)
+# The timer runs out: a peacetime event is announced with its warning.
+assert_equal(state_after_events(make_no_event(), 1000,
+                                2000).event.key in event_pool(PHASE_PEACE),
+             True)
+assert_equal(state_after_events(make_no_event(), 1000,
+                                2000).event.warning_ms_left, EVENT_WARNING_MS)
+# The warning counts down, then the event starts with a headline.
+assert_equal(state_after_events(GameEvent(EVENT_PORT_STRIKE, 5000, 60000), 0,
+                                2000).event,
+             GameEvent(EVENT_PORT_STRIKE, 3000, 60000))
+assert_equal(state_after_events(GameEvent(EVENT_PORT_STRIKE, 1000, 60000), 0,
+                                2000).news_feed[0], EVENT_ROWS[0][6])
+# A running event counts down, then ends and restarts the timer.
+assert_equal(state_after_events(GameEvent(EVENT_PORT_STRIKE, 0, 60000), 0,
+                                2000).event,
+             GameEvent(EVENT_PORT_STRIKE, 0, 58000))
+assert_equal(state_after_events(GameEvent(EVENT_PORT_STRIKE, 0, 1000), 0,
+                                2000).event, make_no_event())
+assert_equal(state_after_events(GameEvent(EVENT_PORT_STRIKE, 0, 1000), 0,
+                                2000).ms_until_event, EVENT_MIN_GAP_MS)
+
+
+def is_event_running(state: State, key: str) -> bool:
+    """Check whether a given event has started and not yet ended.
+
+    Args:
+        state: The current game state.
+        key: One of the EVENT_ keys.
+
+    Returns:
+        True if that event is the current one and its warning is over.
+    """
+    return state.event.key == key and state.event.warning_ms_left == 0
+
+
+assert_equal(is_event_running(make_new_state(), EVENT_PORT_STRIKE), False)
+assert_equal(is_event_running(state_after_events(
+    GameEvent(EVENT_PORT_STRIKE, 1000, 60000), 0, 2000), EVENT_PORT_STRIKE),
+    True)
+
+
+def flavor_pool(state: State) -> list[str]:
+    """Choose the flavor headlines that fit the moment.
+
+    Args:
+        state: The current game state.
+
+    Returns:
+        The wartime headlines during the war; otherwise the peacetime
+        headlines, plus the war's foreshadowing once Government relations
+        are revealed.
+    """
+    if state.game_phase == PHASE_WAR:
+        return FLAVOR_NEWS_WAR
+    if is_unlocked(state, FEATURE_GOVERNMENT):
+        return FLAVOR_NEWS_PEACE + FLAVOR_NEWS_FORESHADOW
+    return FLAVOR_NEWS_PEACE
+
+
+assert_equal(flavor_pool(make_new_state()), FLAVOR_NEWS_PEACE)
+assert_equal(flavor_pool(make_revealed_state([FEATURE_GOVERNMENT])),
+             FLAVOR_NEWS_PEACE + FLAVOR_NEWS_FORESHADOW)
+assert_equal(flavor_pool(make_war_state()), FLAVOR_NEWS_WAR)
+
+
+def run_flavor_news(state: State, interval_ms: int) -> None:
+    """Post a random flavor headline every FLAVOR_NEWS_INTERVAL_MS.
+
+    Uses randomness (roll_list_item) to pick the headline.
+
+    Args:
+        state: The game state to update.
+        interval_ms: The length of one tick in milliseconds.
+    """
+    state.ms_until_flavor_news = state.ms_until_flavor_news - interval_ms
+    if state.ms_until_flavor_news <= 0:
+        state.news_feed = add_news(state.news_feed,
+                                   roll_list_item(flavor_pool(state)))
+        state.ms_until_flavor_news = FLAVOR_NEWS_INTERVAL_MS
+
+
+def state_after_flavor_news(ms_until_flavor_news: int) -> State:
+    """Run the flavor news once (2000 ms tick) on a new game.
+
+    Args:
+        ms_until_flavor_news: The timer to give the State.
+
+    Returns:
+        The State after run_flavor_news.
+    """
+    state = make_new_state()
+    state.ms_until_flavor_news = ms_until_flavor_news
+    run_flavor_news(state, 2000)
+    return state
+
+
+assert_equal(state_after_flavor_news(5000).ms_until_flavor_news, 3000)
+assert_equal(state_after_flavor_news(5000).news_feed, STARTING_NEWS)
+assert_equal(state_after_flavor_news(1000).news_feed[0] in FLAVOR_NEWS_PEACE,
+             True)
+assert_equal(state_after_flavor_news(1000).ms_until_flavor_news,
+             FLAVOR_NEWS_INTERVAL_MS)
+
+
+# ---------------------------------------------------------------------------
 # War: the war economy (sanctions, war goods, and the threat meter)
 # ---------------------------------------------------------------------------
 
@@ -4921,7 +5812,7 @@ def start_war(state: State) -> None:
             goods.is_selling = False
     state.news_feed = add_news(state.news_feed, SANCTIONS_NEWS)
     state.news_feed = add_news(state.news_feed, WAR_START_NEWS)
-    send_email(state, EMAIL_WAR)
+    unlock_feature(state, FEATURE_WAR)
     send_email(state, EMAIL_CRASH)
     generate_next_wave(state)
 
@@ -5099,8 +5990,9 @@ def count_available_research(research: list[Research], total_earned: float,
                              game_phase: str) -> int:
     """Count the projects that can be researched now, ignoring money.
 
-    The Business nav badge shows this number. It ignores money so the
-    badge (and the buttons around it) never redraw when money changes.
+    The 🔬 Research chip shows this number, and the Research nav button
+    glows when it is above 0. It ignores money so the nav buttons never
+    redraw when money changes.
 
     Args:
         research: Every research project.
@@ -5118,10 +6010,14 @@ def count_available_research(research: list[Research], total_earned: float,
     return count
 
 
+# Only the Product Catalog needs no earnings (the Lab itself is hidden
+# until REVEAL_RESEARCH_EARNED).
 assert_equal(count_available_research(make_new_state().research, 0.0,
-                                      PHASE_PEACE), 0)
+                                      PHASE_PEACE), 1)
+# Lean Procurement, Route Optimization, Marketing Playbook, Zoning
+# Permit, Product Catalog, and Supply Chain Tier 2.
 assert_equal(count_available_research(make_new_state().research, 1000.0,
-                                      PHASE_PEACE), 4)
+                                      PHASE_PEACE), 6)
 
 
 def is_food_empire_complete(state: State) -> bool:
@@ -5150,19 +6046,15 @@ assert_equal(is_food_empire_complete(make_food_empire_state()), True)
 def run_email_triggers(state: State) -> None:
     """Send the emails that depend on game progress; called every tick.
 
-    Checked here: research available, the food empire, low Government
-    opinion, and the arms bailout offer (once the Defense Procurement
-    License is done). The war emails are sent by start_war and
-    run_intermission, and the welcome email by start_game.
+    Checked here: the food empire, low Government opinion, and the arms
+    bailout offer (once the Defense Procurement License is done). The war
+    emails are sent by start_war and run_intermission, the welcome email
+    by start_game, and one email per revealed feature by unlock_feature.
 
     Args:
         state: The game state to update.
     """
     sent = state.sent_email_keys
-    if EMAIL_RESEARCH not in sent:
-        if count_available_research(state.research, state.total_earned,
-                                    state.game_phase) > 0:
-            send_email(state, EMAIL_RESEARCH)
     if EMAIL_FOOD_EMPIRE not in sent and is_food_empire_complete(state):
         send_email(state, EMAIL_FOOD_EMPIRE)
     if (EMAIL_LOW_OPINION not in sent
@@ -5186,13 +6078,8 @@ def state_after_email_triggers(state: State) -> State:
     return state
 
 
-# No research is available in a new game, so no email is sent.
+# Nothing has happened in a new game, so no email is sent.
 assert_equal(state_after_email_triggers(make_new_state()).inbox, [])
-# Once research is available, the research email arrives (only once).
-assert_equal(state_after_email_triggers(
-    make_research_state()).inbox[0].key, EMAIL_RESEARCH)
-assert_equal(len(state_after_email_triggers(state_after_email_triggers(
-    make_research_state())).inbox), 1)
 assert_equal(state_after_email_triggers(
     make_food_empire_state()).inbox[0].key, EMAIL_FOOD_EMPIRE)
 assert_equal(state_after_email_triggers(
@@ -5296,7 +6183,10 @@ assert_equal(can_buy_defense(make_rich_war_state(), -1), False)
 
 
 def complete_research(state: State, research_index: int) -> None:
-    """Pay for a research project, mark it done, and post its headline.
+    """Pay for a research project, mark it done, and apply its effects.
+
+    Posts its headline, speeds up the tick (speed research), and reveals
+    any feature it reveals.
 
     Args:
         state: The game state to update.
@@ -5306,6 +6196,9 @@ def complete_research(state: State, research_index: int) -> None:
     state.money = state.money - project.cost
     project.is_done = True
     state.news_feed = add_news(state.news_feed, project.headline)
+    if project.category == CATEGORY_SPEED:
+        state.speed_level = next_speed_level(state.speed_level)
+    reveal_for_research(state, project.name)
 
 
 def total_research_stocking_bonus(research: list[Research]) -> float:
@@ -6224,7 +7117,11 @@ assert_equal(artifacts_after_placing([EMPTY_SLOT, "A Beta", "A Beta"]),
 # ---------------------------------------------------------------------------
 
 def tick_interval(state: State) -> int:
-    """Find the time between ticks (upgrades will change this later).
+    """Find the time between ticks, which speed research shortens.
+
+    Everything measured in real time (waves, spawn timers, upkeep and
+    opinion drain per second, the threat meter, events, flavor news) is
+    scaled by this, so a faster tick never changes how long they last.
 
     Args:
         state: The current game state.
@@ -6232,10 +7129,11 @@ def tick_interval(state: State) -> int:
     Returns:
         The number of milliseconds between ticks.
     """
-    return TICK_INTERVAL_MS
+    return TICK_SPEED_LEVELS_MS[state.speed_level]
 
 
-assert_equal(tick_interval(make_new_state()), TICK_INTERVAL_MS)
+assert_equal(tick_interval(make_new_state()), BASE_TICK_MS)
+assert_equal(tick_interval(make_speedy_state(2)), TICK_SPEED_LEVELS_MS[2])
 
 
 def total_item_effect(items: list[BuyItem], effect_kind: str) -> int:
@@ -7445,6 +8343,10 @@ def describe_research_effect(project: Research) -> str:
     if project.name in THREAT_PENALTY_REDUCTIONS:
         text = (text + percent_text(-THREAT_PENALTY_REDUCTIONS[project.name])
                 + " waiting penalty, ")
+    if project.category == CATEGORY_SPEED:
+        text = text + "faster ticks, "
+    if project.name == PRIVATE_SECURITY:
+        text = text + "needed for the final wave, "
     return text[:-2]
 
 
@@ -7476,6 +8378,9 @@ def research_unlock_text(project: Research, state: State) -> str:
     for policy in state.policies:
         if policy.required_research == project.name:
             names = names + policy.name + " (policy), "
+    for row in FEATURE_ROWS:
+        if row[2] != NO_REQUIREMENT and row[2] == project.name:
+            names = names + row[1] + ", "
     if names == "":
         return ""
     return "Unlocks: " + names[:-2]
@@ -7486,6 +8391,9 @@ assert_equal(research_unlock_text(make_new_state().research[2],
              "Unlocks: Upgraded Pickup Truck")
 assert_equal(research_unlock_text(make_new_state().research[0],
                                   make_new_state()), "")
+assert_equal(research_unlock_text(make_new_state().research[19],
+                                  make_new_state()),
+             "Unlocks: the Business page")
 
 
 def research_summary(project: Research, state: State) -> str:
@@ -7515,6 +8423,25 @@ assert_equal(research_summary(make_new_state().research[15],
              "Workaround · +15% profit under sanctions")
 
 
+def has_research_alert(state: State) -> bool:
+    """Check whether the Research nav button should glow.
+
+    Args:
+        state: The current game state.
+
+    Returns:
+        True if the Research Lab is revealed and some research is
+        available (money is ignored, so it never flickers).
+    """
+    return (is_unlocked(state, FEATURE_RESEARCH)
+            and count_available_research(state.research, state.total_earned,
+                                         state.game_phase) > 0)
+
+
+assert_equal(has_research_alert(make_research_state()), False)
+assert_equal(has_research_alert(make_lab_state()), True)
+
+
 def controls_signature(state: State) -> str:
     """Summarize what decides whether a tick must redraw #live_area.
 
@@ -7529,12 +8456,13 @@ def controls_signature(state: State) -> str:
         state: The current game state.
 
     Returns:
-        Text recording the news, the game phase, the War badge, and the
-        Inbox badge, plus the available research count when the Research
-        page is open.
+        Text recording the news, the game phase, the War badge, the Inbox
+        badge, the revealed features, and the Research alert, plus the
+        available research count when the Research page is open.
     """
     signature = (str(state.news_feed) + state.game_phase + war_badge(state)
-                 + inbox_badge(state.inbox))
+                 + inbox_badge(state.inbox) + str(state.unlocked_features)
+                 + str(has_research_alert(state)))
     # The Research page lists available projects inside #live_area.
     if state.current_page == PAGE_RESEARCH:
         signature = signature + str(count_available_research(
@@ -7553,6 +8481,10 @@ assert_equal(controls_signature(make_new_state())
 # On the Research page, newly available research does too.
 assert_equal(controls_signature(make_new_state())
              == controls_signature(make_research_state()), False)
+# So does a newly revealed feature (it adds a nav button).
+assert_equal(controls_signature(make_new_state())
+             == controls_signature(make_revealed_state([FEATURE_CASINO])),
+             False)
 
 
 def build_chip(label: str, value: str, chip_classes: str) -> Div:
@@ -7796,6 +8728,8 @@ def build_research_chips(state: State) -> list[Div]:
     Returns:
         One "🔬 Research" chip, or none when nothing is available.
     """
+    if not is_unlocked(state, FEATURE_RESEARCH):
+        return []
     available = count_available_research(state.research, state.total_earned,
                                          state.game_phase)
     if available == 0:
@@ -7805,8 +8739,93 @@ def build_research_chips(state: State) -> list[Div]:
 
 
 assert_equal(build_research_chips(make_new_state()), [])
-assert_equal(build_research_chips(make_research_state()),
-             [build_chip("🔬 Research", "4 available", "chip")])
+# Hidden until the Research Lab is revealed.
+assert_equal(build_research_chips(make_research_state()), [])
+assert_equal(build_research_chips(make_lab_state()),
+             [build_chip("🔬 Research", "6 available", "chip")])
+
+
+def seconds_left_text(ms: int) -> str:
+    """Turn milliseconds into whole seconds for a countdown, rounding up.
+
+    Args:
+        ms: The milliseconds left.
+
+    Returns:
+        Text like "42 s".
+    """
+    return str((ms + 999) // 1000) + " s"
+
+
+assert_equal(seconds_left_text(42000), "42 s")
+assert_equal(seconds_left_text(41001), "42 s")
+assert_equal(seconds_left_text(0), "0 s")
+
+
+def build_event_chips(state: State) -> list[Div]:
+    """Build the countdown chip for the upcoming or running event.
+
+    Args:
+        state: The current game state.
+
+    Returns:
+        One warning chip counting down to the event (or to its end), or
+        none when no event is announced.
+    """
+    if state.event.key == "":
+        return []
+    row = find_event_row(state.event.key)
+    if state.event.warning_ms_left > 0:
+        return [build_chip(row[1] + " " + row[2] + " in",
+                           seconds_left_text(state.event.warning_ms_left),
+                           "chip warn")]
+    return [build_chip(row[1] + " " + row[2],
+                       seconds_left_text(state.event.active_ms_left)
+                       + " left", "chip warn")]
+
+
+assert_equal(build_event_chips(make_new_state()), [])
+assert_equal(build_event_chips(make_event_state(5000, 60000)),
+             [build_chip("⚓ Port strike in", "5 s", "chip warn")])
+assert_equal(build_event_chips(make_event_state(0, 30000)),
+             [build_chip("⚓ Port strike", "30 s left", "chip warn")])
+
+
+def build_speed_chips(state: State) -> list[Div]:
+    """Build the chip showing how long one tick takes.
+
+    Args:
+        state: The current game state.
+
+    Returns:
+        One "⏱️ Tick" chip once tick speed is revealed, otherwise none.
+    """
+    if not is_unlocked(state, FEATURE_SPEED):
+        return []
+    return [build_chip("⏱️ Tick", str(tick_interval(state) / 1000) + " s",
+                       "chip")]
+
+
+assert_equal(build_speed_chips(make_new_state()), [])
+assert_equal(build_speed_chips(make_revealed_state([FEATURE_SPEED])),
+             [build_chip("⏱️ Tick", "2.0 s", "chip")])
+
+
+def is_government_shown(state: State) -> bool:
+    """Check whether the Government's opinion is shown to the player yet.
+
+    Args:
+        state: The current game state.
+
+    Returns:
+        True once Government relations are revealed or the war starts.
+    """
+    return (is_unlocked(state, FEATURE_GOVERNMENT)
+            or is_wartime(state.game_phase))
+
+
+assert_equal(is_government_shown(make_new_state()), False)
+assert_equal(is_government_shown(make_war_state()), True)
 
 
 def build_opinion_chip(state: State) -> Div:
@@ -7829,6 +8848,25 @@ assert_equal(build_opinion_chip(make_new_state()),
              build_chip("🏛️ Gov. opinion", "60/100", "chip"))
 assert_equal(build_opinion_chip(make_distrusted_state()),
              build_chip("🏛️ Gov. opinion", "1/100", "chip warn"))
+
+
+def build_opinion_chips(state: State) -> list[Div]:
+    """Build the opinion chip once the Government is part of the game.
+
+    Args:
+        state: The current game state.
+
+    Returns:
+        The opinion chip, or none before Government relations are shown.
+    """
+    if is_government_shown(state):
+        return [build_opinion_chip(state)]
+    return []
+
+
+assert_equal(build_opinion_chips(make_new_state()), [])
+assert_equal(build_opinion_chips(make_war_state()),
+             [build_opinion_chip(make_war_state())])
 
 
 def build_penalty_chip(state: State) -> Div:
@@ -8333,7 +9371,8 @@ def build_live_numbers(state: State) -> list:
         A list of the components inside the #live_numbers element.
     """
     chips = ([build_chip("Money", format_money(state.money), "chip money")]
-             + build_research_chips(state) + [build_opinion_chip(state)]
+             + build_event_chips(state) + build_research_chips(state)
+             + build_speed_chips(state) + build_opinion_chips(state)
              + build_war_chips(state))
     if state.current_page == PAGE_WAR:
         return [Div(chips + build_wave_chips(state), classes="chips"),
@@ -8351,11 +9390,14 @@ def nav_section(current_page: str) -> str:
         current_page: One of the PAGE_ constants.
 
     Returns:
-        PAGE_BUSINESS for Research and Acquisitions, PAGE_WAR for the war
-        report, PAGE_INBOX for an opened email, otherwise the page itself.
+        PAGE_BUSINESS for Acquisitions, PAGE_ARTIFACTS for Organize,
+        PAGE_WAR for the war report, PAGE_INBOX for an opened email,
+        otherwise the page itself.
     """
-    if current_page == PAGE_RESEARCH or current_page == PAGE_ACQUISITIONS:
+    if current_page == PAGE_ACQUISITIONS:
         return PAGE_BUSINESS
+    if current_page == PAGE_ORGANIZE:
+        return PAGE_ARTIFACTS
     if current_page == PAGE_WAR_REPORT:
         return PAGE_WAR
     if current_page == PAGE_EMAIL:
@@ -8363,8 +9405,9 @@ def nav_section(current_page: str) -> str:
     return current_page
 
 
-assert_equal(nav_section(PAGE_RESEARCH), PAGE_BUSINESS)
+assert_equal(nav_section(PAGE_RESEARCH), PAGE_RESEARCH)
 assert_equal(nav_section(PAGE_ACQUISITIONS), PAGE_BUSINESS)
+assert_equal(nav_section(PAGE_ORGANIZE), PAGE_ARTIFACTS)
 assert_equal(nav_section(PAGE_CASINO), PAGE_CASINO)
 assert_equal(nav_section(PAGE_EMAIL), PAGE_INBOX)
 
@@ -8391,10 +9434,61 @@ def nav_label(row: list, war_alert: str, inbox_alert: str) -> str:
     return row[0]
 
 
-assert_equal(nav_label(NAV_ROWS[1], "", ""), "Business")
+assert_equal(nav_label(NAV_ROWS[2], "", ""), "Business")
 assert_equal(nav_label(NAV_ROWS[0], " ⚠️", " (2)"), "Company")
-assert_equal(nav_label(NAV_ROWS[4], " ⚠️", " (2)"), "War ⚠️")
-assert_equal(nav_label(NAV_ROWS[5], " ⚠️", " (2)"), "Inbox (2)")
+assert_equal(nav_label(NAV_ROWS[5], " ⚠️", " (2)"), "War ⚠️")
+assert_equal(nav_label(NAV_ROWS[6], " ⚠️", " (2)"), "Inbox (2)")
+
+
+def is_nav_visible(row: list, state: State) -> bool:
+    """Check whether a nav button is shown yet.
+
+    Args:
+        row: One row of NAV_ROWS.
+        state: The current game state.
+
+    Returns:
+        True if the button needs no feature or its feature is revealed.
+        The War button appears once the war has started.
+    """
+    if row[2] == PAGE_WAR:
+        return is_wartime(state.game_phase)
+    return row[3] == "" or is_unlocked(state, row[3])
+
+
+assert_equal(is_nav_visible(NAV_ROWS[0], make_new_state()), True)
+assert_equal(is_nav_visible(NAV_ROWS[1], make_new_state()), False)
+assert_equal(is_nav_visible(NAV_ROWS[1], make_lab_state()), True)
+assert_equal(is_nav_visible(NAV_ROWS[5], make_war_state()), True)
+
+
+def nav_classes(row: list, state: State) -> str:
+    """Choose a nav button's CSS classes.
+
+    Args:
+        row: One row of NAV_ROWS.
+        state: The current game state.
+
+    Returns:
+        "current" for the page being shown, plus "nav-alert" when there is
+        research to start (Research) or unread email (Inbox, which also
+        pulses with "nav-pulse"); "" for a plain button.
+    """
+    classes = ""
+    if row[2] == nav_section(state.current_page):
+        classes = "current "
+    if row[2] == PAGE_RESEARCH and has_research_alert(state):
+        classes = classes + "nav-alert"
+    if row[2] == PAGE_INBOX and count_unread(state.inbox) > 0:
+        classes = classes + "nav-alert nav-pulse"
+    return classes.strip()
+
+
+assert_equal(nav_classes(NAV_ROWS[0], make_new_state()), "current")
+assert_equal(nav_classes(NAV_ROWS[1], make_lab_state()), "current nav-alert")
+assert_equal(nav_classes(NAV_ROWS[6], make_inbox_state()),
+             "current nav-alert nav-pulse")
+assert_equal(nav_classes(NAV_ROWS[6], make_new_state()), "")
 
 
 def build_nav(state: State) -> Div:
@@ -8409,12 +9503,12 @@ def build_nav(state: State) -> Div:
     buttons = []
     for row in NAV_ROWS:
         label = nav_label(row, war_badge(state), inbox_badge(state.inbox))
-        # The War button only appears once the war has started.
-        if row[2] != PAGE_WAR or is_wartime(state.game_phase):
-            if row[2] == nav_section(state.current_page):
-                buttons.append(Button(label, row[1], classes="current"))
-            else:
+        if is_nav_visible(row, state):
+            classes = nav_classes(row, state)
+            if classes == "":
                 buttons.append(Button(label, row[1]))
+            else:
+                buttons.append(Button(label, row[1], classes=classes))
     if DEBUG_TOOLS:
         if state.current_page == PAGE_DEBUG:
             buttons.append(Button("🐞", "debug_page", classes="current"))
@@ -8858,7 +9952,9 @@ def build_business_content(state: State) -> list:
     """Build the Business page's content.
 
     The forms sit outside the live area so ticks can't reset the
-    CheckBoxes while the player is choosing.
+    CheckBoxes while the player is choosing. Cards for features that are
+    not revealed yet (acquisitions, Government relations, policies) are
+    left out.
 
     Args:
         state: The current game state.
@@ -8866,29 +9962,16 @@ def build_business_content(state: State) -> list:
     Returns:
         A list of the page's components.
     """
-    return [
-        Div(build_live_content(state), id="live_area"),
-        Div(build_research_link(), build_acquisitions_link(),
-            classes="page two-col"),
-        Div(build_government_card(state), classes="page"),
-        Div(build_goods_form(state), build_policy_form(state),
-            classes="page two-col"),
-    ]
-
-
-def build_research_link() -> Div:
-    """Build the Business page card that opens the Research page.
-
-    Returns:
-        A card holding a short note and the Research Lab button.
-    """
-    return Div(
-        build_card_head("Research", [Button("🔬 Open Research Lab",
-                                            "research_page")]),
-        Div("One-time projects that boost the company or unlock new "
-            + "goods, policies, and equipment.", classes="muted"),
-        classes="card",
-    )
+    content = [Div(build_live_content(state), id="live_area")]
+    if is_unlocked(state, FEATURE_ACQUISITIONS):
+        content.append(Div(build_acquisitions_link(), classes="page"))
+    if is_government_shown(state):
+        content.append(Div(build_government_card(state), classes="page"))
+    forms = [build_goods_form(state)]
+    if is_unlocked(state, FEATURE_POLICIES):
+        forms.append(build_policy_form(state))
+    content.append(Div(forms, classes="page two-col"))
+    return content
 
 
 def build_government_card(state: State) -> Div:
@@ -9112,8 +10195,7 @@ def build_research_list(state: State) -> Div:
     Returns:
         A card with one row per available project, or a short note.
     """
-    rows = [build_card_head("Research Lab", [Button("← Business",
-                                                    "business_page")])]
+    rows = [build_card_head("Research Lab", [])]
     for research_index, project in enumerate(state.research):
         if is_research_available(project, state.research, state.total_earned,
                                  state.game_phase):
@@ -9504,6 +10586,27 @@ def build_game_clock(state: State) -> Clock:
                  id=GAME_CLOCK_ID)
 
 
+def build_clock_swap(state: State) -> list:
+    """Replace the running Clock with one that uses the current tick length.
+
+    Used when the tick length changes (speed research, debug tools). The
+    old Clock is removed before the new one starts, so exactly one Clock
+    is ever ticking.
+
+    Args:
+        state: The current game state.
+
+    Returns:
+        The RemovePersistent marker followed by a new Clock.
+    """
+    return [RemovePersistent(GAME_CLOCK_ID), build_game_clock(state)]
+
+
+assert_equal(build_clock_swap(make_new_state()),
+             [RemovePersistent(GAME_CLOCK_ID),
+              build_game_clock(make_new_state())])
+
+
 # ---------------------------------------------------------------------------
 # Routes
 # ---------------------------------------------------------------------------
@@ -9882,11 +10985,17 @@ def buy_research(state: State, research_index: int) -> Page:
         research_index: The project's position in state.research.
 
     Returns:
-        The refreshed Research page.
+        The refreshed Research page. If the research made the tick faster,
+        the page also replaces the Clock (build_clock_swap).
     """
+    speed_before = state.speed_level
     if can_buy_research(state, research_index):
         complete_research(state, research_index)
-    return research_page(state)
+    state.current_page = PAGE_RESEARCH
+    if state.speed_level != speed_before:
+        return Page(state, build_clock_swap(state)
+                    + build_research_content(state))
+    return Page(state, build_research_content(state))
 
 
 assert_equal(buy_research(make_research_state(), 0),
@@ -9897,6 +11006,11 @@ assert_equal(buy_research(make_poor_research_state(), 0),
 # Not unlocked yet (the Unboxing Program needs 15000 earned): no change.
 assert_equal(buy_research(make_research_state(), 7),
              make_expected_research_page(make_research_state()))
+# Speed research also swaps the Clock for a faster one.
+assert_equal(buy_research(make_planning_state(), 22),
+             Page(expected_after_planning(),
+                  build_clock_swap(expected_after_planning())
+                  + build_research_content(expected_after_planning())))
 
 
 def can_make_contribution(state: State) -> bool:
@@ -10346,6 +11460,29 @@ def debug_end_war(state: State, is_victory: bool) -> None:
         finish_war(state)
 
 
+def debug_unlock_everything(state: State) -> None:
+    """Reveal every peacetime feature at once, without their emails.
+
+    Args:
+        state: The game state to update.
+    """
+    for row in FEATURE_ROWS:
+        if row[0] != FEATURE_WAR and not is_unlocked(state, row[0]):
+            state.unlocked_features.append(row[0])
+
+
+def debug_start_event(state: State) -> None:
+    """Start a random event right now, skipping its warning.
+
+    Uses randomness (roll_list_item) to choose the event.
+
+    Args:
+        state: The game state to update.
+    """
+    schedule_event(state, roll_list_item(event_pool(state.game_phase)))
+    begin_event(state)
+
+
 def apply_debug_jump(state: State, target: str) -> State:
     """Move the game forward to a point that is useful for a demo.
 
@@ -10380,6 +11517,10 @@ def apply_debug_jump(state: State, target: str) -> State:
         confiscate(state)
     elif target == DEBUG_JUMP_OPINION:
         change_opinion(state, DEBUG_OPINION_AMOUNT)
+    elif target == DEBUG_JUMP_UNLOCK:
+        debug_unlock_everything(state)
+    elif target == DEBUG_JUMP_EVENT:
+        debug_start_event(state)
     return state
 
 
@@ -10408,6 +11549,13 @@ assert_equal(apply_debug_jump(make_new_state(),
 assert_equal(apply_debug_jump(make_new_state(),
                               DEBUG_JUMP_CONFISCATION).inbox[0].key,
              EMAIL_CONFISCATION)
+assert_equal(len(apply_debug_jump(make_new_state(),
+                                  DEBUG_JUMP_UNLOCK).unlocked_features),
+             len(FEATURE_ROWS) - 1)
+assert_equal(apply_debug_jump(make_new_state(),
+                              DEBUG_JUMP_EVENT).event.warning_ms_left, 0)
+assert_equal(apply_debug_jump(make_new_state(), DEBUG_JUMP_EVENT).event.key
+             in event_pool(PHASE_PEACE), True)
 
 
 def build_debug_card() -> Div:
@@ -10421,6 +11569,11 @@ def build_debug_card() -> Div:
         money_buttons.append(Button("+" + format_money(amount),
                                     "debug_add_money",
                                     [Argument("amount", amount)]))
+    speed_buttons = []
+    for level, interval_ms in enumerate(TICK_SPEED_LEVELS_MS):
+        speed_buttons.append(Button(str(interval_ms / 1000) + " s",
+                                    "debug_set_speed",
+                                    [Argument("level", level)]))
     return Div(
         build_card_head("🐞 Debug Tools", []),
         Div("Shortcuts for demos. Set DEBUG_TOOLS = False to hide this page.",
@@ -10450,7 +11603,13 @@ def build_debug_card() -> Div:
                    [Argument("target", DEBUG_JUMP_CONFISCATION)]),
             Button("+" + str(round(DEBUG_OPINION_AMOUNT)) + " Gov. opinion",
                    "debug_jump", [Argument("target", DEBUG_JUMP_OPINION)]),
+            Button("Unlock everything", "debug_jump",
+                   [Argument("target", DEBUG_JUMP_UNLOCK)]),
+            Button("Trigger an event now", "debug_jump",
+                   [Argument("target", DEBUG_JUMP_EVENT)]),
             classes="button-row"),
+        Header("Tick speed", 3),
+        Div(speed_buttons, classes="button-row"),
         classes="card narrow",
     )
 
@@ -10516,23 +11675,52 @@ def debug_jump(state: State, target: str) -> Page:
         target: One of the DEBUG_JUMP_ constants.
 
     Returns:
-        The Debug page for the updated game.
+        The Debug page for the updated game. It replaces the Clock, since
+        a restart can change the tick length.
     """
-    return debug_page(apply_debug_jump(state, target))
+    state = apply_debug_jump(state, target)
+    state.current_page = PAGE_DEBUG
+    return Page(state, build_clock_swap(state) + build_debug_content(state))
 
 
 assert_equal(debug_jump(make_war_state(), DEBUG_JUMP_PEACE),
-             make_expected_debug_page(make_debug_state()))
+             Page(make_debug_state(), build_clock_swap(make_debug_state())
+                  + build_debug_content(make_debug_state())))
 assert_equal(debug_jump(make_new_state(), DEBUG_JUMP_WAR).state.game_phase,
              PHASE_WAR)
+
+
+@route
+def debug_set_speed(state: State, level: int) -> Page:
+    """Set the tick speed level for testing, and swap the Clock to match.
+
+    Args:
+        state: The current game state.
+        level: A position in TICK_SPEED_LEVELS_MS.
+
+    Returns:
+        The Debug page, with a Clock that uses the new tick length.
+    """
+    if is_valid_index(level, len(TICK_SPEED_LEVELS_MS)):
+        state.speed_level = level
+    state.current_page = PAGE_DEBUG
+    return Page(state, build_clock_swap(state) + build_debug_content(state))
+
+
+assert_equal(debug_set_speed(make_new_state(), 3).state.speed_level, 3)
+assert_equal(debug_set_speed(make_new_state(), 3).content[0],
+             RemovePersistent(GAME_CLOCK_ID))
+# A level that doesn't exist is ignored.
+assert_equal(debug_set_speed(make_new_state(), 99).state.speed_level, 0)
 
 
 @route
 def tick(state: State) -> Fragment:
     """Run one game tick and refresh only the live part of the page.
 
-    Uses randomness through run_strikes, but with no strike risk (as in a
-    new game) the result is predictable, so the tests use zero-risk States.
+    Uses randomness through run_strikes, run_events, and run_flavor_news,
+    but with no strike risk and their timers far from running out (as in
+    a new game) the result is predictable, so the tests use such States.
 
     Args:
         state: The current game state.
@@ -10541,14 +11729,19 @@ def tick(state: State) -> Fragment:
         A Fragment that replaces #live_numbers or, if the buttons or news
         changed, all of #live_area.
     """
+    interval_ms = tick_interval(state)
+    state.play_ms = state.play_ms + interval_ms
     run_strikes(state)
     run_stocking(state)
     run_government_supply(state)
     run_selling(state)
-    run_war_economy(state, tick_interval(state))
-    run_policy_opinion_drain(state, tick_interval(state))
-    run_company_upkeep(state, tick_interval(state))
+    run_war_economy(state, interval_ms)
+    run_policy_opinion_drain(state, interval_ms)
+    run_company_upkeep(state, interval_ms)
     run_loyalty_drift(state)
+    run_reveals(state)
+    run_events(state, interval_ms)
+    run_flavor_news(state, interval_ms)
     run_email_triggers(state)
     state.tick_count = state.tick_count + 1
     new_signature = controls_signature(state)

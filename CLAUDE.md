@@ -103,9 +103,16 @@ other than `@dataclass` and `@route`, try/except, generators, JavaScript.
   plus a re-rendered copy can run at the same time. Make sure exactly ONE
   clock is ever ticking, including when the player switches pages. Verify
   this works before building more on top of it.
-- Base tick interval: 1 tick every 667 ms (`TICK_INTERVAL_MS`, about 1.5
-  ticks per second; the Admin upgrade will speed this
-  up later, so read the interval from State/a helper, not a hard-coded value).
+- Tick interval: `BASE_TICK_MS` = 2000 at the start. Each Operations
+  Planning research (`CATEGORY_SPEED`, I-II peacetime, III-V wartime)
+  raises `State.speed_level` (`next_speed_level`), and `tick_interval`
+  reads `TICK_SPEED_LEVELS_MS[speed_level]` (2.0 -> 1.0 s). Always use
+  `tick_interval(state)`, never a hard-coded value: every real-time system
+  (waves, spawns, upkeep, opinion drain, threat, events, flavor news) is
+  scaled by it. When the interval changes, the route's Page includes
+  `build_clock_swap(state)` (`RemovePersistent(GAME_CLOCK_ID)` plus a new
+  Clock): Drafter's bridge evicts first, then adopts, so exactly one clock
+  ever runs (`buy_research`, `debug_jump`, `debug_set_speed`).
 - Keep all code in `main.py` unless you confirm that Drafter's GitHub Pages
   deployment supports importing other local `.py` files.
 - No libraries other than Drafter and the Python standard library (`random`,
@@ -202,12 +209,45 @@ gives a huge bonus and will later attract the war), and checkboxes for policies 
 unpaid overtime: +stocking, -loyalty, raises strike risk). Strikes (labor
 unrest from policies) cause temporary penalties.
 
-**Research page (sub-page of Business):** reached from the "Open
-Research Lab" button on the Business page. A "🔬 Research" chip in
+**Progressive reveal (overhaul phase 1):** a mechanic's nav button, card,
+or chip is hidden until revealed. `State.unlocked_features` holds
+`FEATURE_` keys (bounded by `FEATURE_ROWS`: key, name, revealing
+research, email); `is_unlocked(state, key)` checks one, and
+`unlock_feature` adds it and sends its email once. Order: Research Lab
+(`run_reveals`, at `REVEAL_RESEARCH_EARNED`), then research reveals the
+Business page (Product Catalog), policies (Corporate Governance Handbook),
+acquisitions (Mergers & Acquisitions Desk), the ⏱️ Tick chip (Operations
+Planning I), artifacts (Museum Sponsorship), the casino (Corporate
+Retreat) (`reveal_for_research`, from `complete_research`). Government
+relations (opinion chip, Business card, foreshadowing news) appear after
+`FORESHADOW_MS` of play (`State.play_ms`) or at war (`is_government_shown`);
+the War button appears with the war (`unlock_feature(state, FEATURE_WAR)`
+in `start_war`). `NAV_ROWS` has a feature column (`is_nav_visible`).
+Supply Chain Tier 2-5, Wartime Logistics I-V (`CATEGORY_TIER`), and the
+Private Security Charter exist as placeholder research rows. Nav alerts:
+`nav_classes` adds `nav-alert` to Research (`has_research_alert`) and
+`nav-alert nav-pulse` to Inbox (unread mail); both flags are in
+`controls_signature`, never money.
+
+**Events and news (overhaul phase 1):** `State.event` is a `GameEvent`
+(key, warning_ms_left, active_ms_left; key "" = none; `make_no_event`).
+`run_events` (tick) counts `State.ms_until_event` down (first after
+`EVENT_FIRST_MS`, then `EVENT_MIN_GAP_MS` after each event ends), then
+`schedule_event` posts the warning headline `EVENT_WARNING_MS` ahead;
+`begin_event` and `finish_event` post the start/end headlines.
+`EVENT_ROWS` (key, emoji, name, length, wartime-only, three headlines);
+`event_pool(phase)` picks peace or war events; the only randomness is
+`roll_list_item`. `build_event_chips` shows the countdown chip.
+`is_event_running(state, key)` is the hook for event effects.
+`run_flavor_news` posts a random `flavor_pool` headline every
+`FLAVOR_NEWS_INTERVAL_MS` (peace, plus foreshadowing once Government
+relations are revealed, or war).
+
+**Research page (its own nav button since overhaul phase 1):** a
+"🔬 Research" chip in
 `#live_numbers` (`build_research_chips`) counts research that is available
 (prerequisite done and unlocked by total_earned; money is ignored, per
-rule 8). It is a chip rather than a nav badge so it can update without
-redrawing the nav buttons. Each
+rule 8). Each
 `Research` (catalog: `RESEARCH_ROWS`) is bought once with money and takes
 effect instantly, posting a World News headline. Categories: stat (%
 stocking/delivery), equipment (unlocks a buy item), unlock (unlocks a goods
@@ -400,8 +440,8 @@ into `State.inbox` (newest first, trimmed to `MAX_INBOX_EMAILS`) as an
 sent once unless repeatable; `State.sent_email_keys` remembers what was
 sent, even after trimming. Senders: John Johnson (the advisor), Corporate
 HQ, the Government. Tone: dry corporate satire. Triggers: welcome
-(`start_game`), research (`run_email_triggers` in the tick, when research
-is first available), war (`start_war`), first wave (`run_intermission`,
+(`start_game`), one per revealed feature (`unlock_feature`), war
+(`start_war`, through `unlock_feature`), first wave (`run_intermission`,
 when threat reaches `BRIEFING_THREAT`; no wave can be started until it
 has arrived and been read: `wave_blocker`), crash (`start_war`), food empire and low opinion
 (`run_email_triggers`), first acquisition (`acquire_company`),
@@ -415,8 +455,9 @@ row to `EMAIL_ROWS` and one `send_email` call at the trigger.
 that add money and jump ahead (restart in peace, unlock peacetime research,
 start the war, fill the threat meter, start the next wave now, skip to
 boss wave 10, skip to the last wave, end the war with a win or a loss,
-run a confiscation now, add 50 Government opinion), for
-demos and play-testing.
+run a confiscation now, add 50 Government opinion, unlock everything,
+trigger an event now), plus one button per tick speed
+(`debug_set_speed`), for demos and play-testing.
 
 **Artifacts page (gacha):** pay for expeditions (buttons for X1, X5, X10,
 X100; price grows only slightly) to get random artifacts with rarity tiers

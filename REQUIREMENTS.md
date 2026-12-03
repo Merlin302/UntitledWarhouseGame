@@ -5,7 +5,7 @@ off what is done and name the exact function or field that satisfies it.
 
 ## Site
 
-- [x] At least 7 routes — _where:_ 34 routes: `index`, `start_game`,
+- [x] At least 7 routes — _where:_ 35 routes: `index`, `start_game`,
       `company_page`, `business_page`, `research_page`, `buy_research`,
       `artifacts_page`, `organize_page`,
       `casino_page`, `start_typing_round`, `submit_typing_round`,
@@ -15,7 +15,7 @@ off what is done and name the exact function or field that satisfies it.
       `buy_defense`, `start_next_wave`, `war_victory_page`,
       `war_defeat_page`,
       `inbox_page`, `open_email`, `acquisitions_page`, `buy_company`,
-      `make_contribution`, `toggle_government_supply`
+      `make_contribution`, `toggle_government_supply`, `debug_set_speed`
 - [x] At least 5 pages — _where:_ start page (`index`), company page
       (`company_page`), Business page (`business_page`), Research page
       (`research_page`), Artifacts page
@@ -25,7 +25,7 @@ off what is done and name the exact function or field that satisfies it.
       (`inbox_page`), opened email page (`open_email`), Acquisitions
       page (`acquisitions_page`), Debug page
       (`debug_page`, demo tool)
-- [x] `State` dataclass with at least 4 fields — _where:_ `State` (43 fields)
+- [x] `State` dataclass with at least 4 fields — _where:_ `State` (49 fields)
 - [x] At least one State field is a list/dict of a second dataclass —
       _where:_ `State.owned_artifacts: list[Artifact]`,
       `State.buy_items: list[BuyItem]`,
@@ -61,7 +61,12 @@ off what is done and name the exact function or field that satisfies it.
       (`make_contribution`, `buy_item`, `buy_research`, and `tick`),
       `contributions_made` (`make_contribution`), `supplies_government`
       (`toggle_government_supply`), `money` (`tick`,
-      through `end_wave` / `confiscate`)
+      through `end_wave` / `confiscate`), `unlocked_features` (`tick`
+      through `run_reveals`; `buy_research` through
+      `reveal_for_research`), `speed_level` (`buy_research`,
+      `debug_set_speed`), `play_ms`, `event`, `ms_until_event`, and
+      `ms_until_flavor_news` (`tick`, through `run_events` and
+      `run_flavor_news`)
 - [x] At least 3 input fields (TextBox, CheckBox, SelectBox, TextArea)
       — _where:_ `TextBox("company_name")` in `build_start_content`, one
       `CheckBox` per goods type in `build_goods_form`, one `CheckBox` per
@@ -120,7 +125,13 @@ off what is done and name the exact function or field that satisfies it.
       (confiscation wave), `make_contribution` (can contribute),
       `build_opinion_chip` (low opinion), `is_food_empire_complete`
       (missing supplier or research), `run_email_triggers` (food
-      empire, low opinion)
+      empire, low opinion), `run_reveals` (enough earned, enough play
+      time), `unlock_feature` (already revealed), `run_events` (no
+      event / warning / running, timer up), `flavor_pool` (war,
+      foreshadowing), `is_nav_visible` (feature revealed),
+      `nav_classes` (current page, research alert, unread mail),
+      `buy_research` (speed changed: swap the Clock),
+      `build_event_chips` (warning or running)
 - [x] At least 1 loop over the list/dict of dataclass instances, used in a
       meaningful way — _where (main answer):_ `total_artifact_bonus` loops
       over `state.owned_artifacts`, skips unplaced artifacts, and totals the
@@ -150,7 +161,9 @@ off what is done and name the exact function or field that satisfies it.
       `state.research` to check every canned food source is owned;
       `total_policy_opinion_drain` loops over `state.policies`;
       `total_company_upkeep` and `is_company_owned` loop over
-      `state.companies`
+      `state.companies`; `count_available_research` (through
+      `has_research_alert`) decides whether the Research nav button
+      glows
 - [x] Legitimate purpose (entertainment: it's a game) — _where:_ the whole site
 - [x] No global variables; only ALL_CAPS constants, never mutated — _where:_
       constants block; `make_starting_items`, `make_starting_goods`,
@@ -169,7 +182,9 @@ off what is done and name the exact function or field that satisfies it.
       (`random.random`), `roll_wave_choices` (`random.randint`),
       `parse_bet` (`.isascii`), `research_summary` (`.capitalize`),
       `save_goods` (default parameter values), and the test below
-      `add_news` (list repetition), the `import time` line (the clock)
+      `add_news` (list repetition), the `import time` line (the clock).
+      `@keyframes` (the Inbox pulse) is covered by the `THEME_CSS`
+      comment
 
 ## Code quality
 
@@ -190,7 +205,11 @@ off what is done and name the exact function or field that satisfies it.
       rolls, and `start_next_wave` is tested with a stored wave;
       `submit_typing_round` reads the real clock (its docstring says so),
       so only its no-round path is tested there, and the scoring is
-      tested below `settle_typing_round` with fixed clock readings
+      tested below `settle_typing_round` with fixed clock readings;
+      `run_events`, `run_flavor_news`, and `debug_start_event` use
+      randomness (`roll_list_item`; docstrings say so) and are tested
+      on their non-random paths, or by checking the result is one of the
+      allowed values
 - [x] Lines under 80 characters (hard limit 120)
 - [x] Type hints on every function header
 - [x] A Google-format docstring as the first line of every function body
