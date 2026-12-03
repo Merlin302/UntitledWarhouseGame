@@ -691,6 +691,9 @@ UPKEEP_RESERVE = 100.0
 PHASE_PEACE = "peace"
 PHASE_WAR = "war"
 PHASE_WAR_OVER = "war_over"
+# Wave 31 (Nationalization) is being fought, then the game has ended.
+PHASE_FINALE = "finale"
+PHASE_ENDED = "ended"
 
 # The player's warehouse is in HOME_COUNTRY, which starts the war by
 # invading ENEMY_COUNTRY (both fictional).
@@ -815,6 +818,16 @@ ATTACKER_ROWS = [
      ALTITUDE_HIGH, 500.0, 3, 2, "", 0, 0],
     ['LGM-31 "Minuteguy" ICBM', "🌠", ALTITUDE_HIGH, ALTITUDE_HIGH,
      1200.0, 3, 1, MIRV_NAME, 4, 8000],
+    # The final wave (FINAL_ERA): the Government's own forces, using the
+    # domestic equipment it pressured you to buy.
+    ['State 9K92 "Zhalo" MANPADS squad', "🧍", ALTITUDE_LOW, ALTITUDE_LOW,
+     120.0, 4, 5, "", 0, 0],
+    ['State MyG-29 "Fulcrumb" fighter', "🛫", ALTITUDE_HIGH,
+     ALTITUDE_MEDIUM, 300.0, 4, 3, "", 0, 0],
+    ['State Z-300 "Grumbler" SAM battery', "🗼", ALTITUDE_MEDIUM,
+     ALTITUDE_HIGH, 400.0, 4, 2, "", 0, 0],
+    ["State Warehouse Directorate auditor", "📋", ALTITUDE_LOW,
+     ALTITUDE_MEDIUM, 200.0, 4, 2, "", 0, 0],
     [MIRV_NAME, "💣", ALTITUDE_MEDIUM, ALTITUDE_LOW, 250.0, 3, 0, "", 0, 0],
 ]
 
@@ -854,6 +867,34 @@ WAR_WON_NEWS = ("CEASEFIRE: The " + ENEMY_COUNTRY + " agrees to "
                 + "hero'.")
 WAR_LOST_NEWS = ("CEASEFIRE: The " + HOME_COUNTRY + " withdraws 'as a "
                  + "goodwill gesture'. The warehouse is blamed 'for vibes'.")
+# --- Wave 31: Nationalization ---
+# After wave 30 the Government moves to seize the company. The lead-up
+# emails arrive this many ms after the ceasefire (State.finale_ms); the
+# final wave can be started once the last one has arrived and the
+# requirements are met (final_wave_checklist).
+FINAL_WAVE = WAVE_COUNT + 1
+FINAL_WAVE_DURATION_MS = 120000
+# The final wave's size before Government opinion is counted, its HP
+# multiplier, and its era in ATTACKER_ROWS (the Government's own forces).
+FINAL_WAVE_ATTACKERS = 20
+FINAL_WAVE_HP_MULTIPLIER = 3.0
+FINAL_ERA = 4
+# Government opinion at or above FINALE_HIGH_OPINION shrinks the wave (they
+# hesitate); below FINALE_LOW_OPINION it grows.
+FINALE_HIGH_OPINION = 80.0
+FINALE_LOW_OPINION = 20.0
+FINALE_HIGH_OPINION_FACTOR = 0.8
+FINALE_LOW_OPINION_FACTOR = 1.3
+ENDING_WON = "won"
+ENDING_LOST = "lost"
+COLLAPSE_NEWS = ("The ceasefire crashes the economy; the Government, "
+                 + "now broke, 'notices' who is not.")
+FINAL_WAVE_NEWS = ("☠️ NATIONALIZATION: The State Warehouse Directorate "
+                   + "sends its forces to 'assume management'!")
+ENDING_WON_NEWS = ("Untitled Warehouse Inc. repels the State and "
+                   + "announces it is, effectively, the State.")
+ENDING_LOST_NEWS = ("The State Warehouse Directorate takes over every "
+                    + "company you owned. Your desk is kept 'for now'.")
 SANCTIONS_LIFTED_NEWS = ("Sanctions lifted! Electronics return to shelves "
                          + "'as if nothing happened'.")
 
@@ -936,6 +977,10 @@ EMAIL_REVEAL_ARTIFACTS = "reveal artifacts"
 EMAIL_REVEAL_CASINO = "reveal casino"
 EMAIL_REVEAL_GOVERNMENT = "reveal government"
 EMAIL_HIGH_TECH_HINT = "high-tech hint"
+EMAIL_COLLAPSE = "collapse"
+EMAIL_NATIONALIZATION = "nationalization"
+EMAIL_PMC_ADVICE = "pmc advice"
+EMAIL_FINAL_NOTICE = "final notice"
 
 # Each row: trigger key, sender, subject, body, and whether it can be sent
 # more than once. "\n" in a body starts a new line on the page.
@@ -1136,6 +1181,45 @@ EMAIL_ROWS = [
      + " waves.\n\n"
      + "John Johnson",
      False],
+    [EMAIL_COLLAPSE, SENDER_ADVISOR,
+     "The economy has collapsed (we are fine, for now)",
+     "The ceasefire did what the war could not: it crashed the economy. "
+     + "Nobody needs body armor, the Government needs money, and we have "
+     + "money. You can see where this goes.\n\n"
+     + "I have started sleeping in the server room. It has a lock.\n\n"
+     + "John Johnson",
+     False],
+    [EMAIL_NATIONALIZATION, SENDER_GOVERNMENT,
+     "Notice of Intent to Nationalize",
+     "Citizen-Enterprise,\n\n"
+     + "In recognition of your outstanding service, the State Warehouse "
+     + "Directorate will assume management of your strategic assets, "
+     + "namely all of them. This is an honor. Refusal is also an honor, "
+     + "but a shorter one.\n\n"
+     + "Further notice will follow.",
+     False],
+    [EMAIL_PMC_ADVICE, SENDER_ADVISOR,
+     "Re: Notice of Intent (do not reply to it)",
+     "They are coming for the companies. We can say no, but only with "
+     + "help. Before the Government arrives we need:\n"
+     + "1. The Private Security Charter (research). Our own army, with "
+     + "a mission statement.\n"
+     + "2. A bank, so the money is somewhere they can't reach.\n"
+     + "3. A media company, so the story is ours.\n"
+     + "4. A war contribution of " + str(CONTRIBUTION_GATES[3]) + ", so "
+     + "the generals remember whose drones they used.\n\n"
+     + "One more thing: the more the Government likes us, the fewer "
+     + "troops it sends. Opinion is cheaper than tanks.\n\n"
+     + "The War page has the checklist.\n\nJohn Johnson",
+     False],
+    [EMAIL_FINAL_NOTICE, SENDER_GOVERNMENT,
+     "FINAL NOTICE",
+     "Citizen-Enterprise,\n\n"
+     + "Our forces stand ready. Out of respect for procedure, they will "
+     + "wait until you are ready too. Please start the meeting from your "
+     + "War page at your convenience.\n\n"
+     + "Bring the keys.",
+     False],
     [EMAIL_HIGH_TECH_HINT, SENDER_HQ,
      "Board minutes (abridged, nervous)",
      "Minutes of the quarterly Board meeting.\n\n"
@@ -1244,6 +1328,14 @@ FEATURE_ROWS = [
 ]
 REVEAL_RESEARCH_EARNED = 1000.0
 FORESHADOW_MS = 20 * 60 * 1000
+# The Wave 31 lead-up: each row is ms after the ceasefire and the email
+# sent then. The last one lets the final wave start.
+FINALE_EMAIL_TIMES = [
+    [0, EMAIL_COLLAPSE],
+    [60000, EMAIL_NATIONALIZATION],
+    [120000, EMAIL_PMC_ADVICE],
+    [180000, EMAIL_FINAL_NOTICE],
+]
 
 # ---------------------------------------------------------------------------
 # Events and news: warned-about events and random flavor headlines
@@ -1348,6 +1440,7 @@ DEBUG_JUMP_OPINION = "opinion"
 DEBUG_JUMP_UNLOCK = "unlock"
 DEBUG_JUMP_EVENT = "event"
 DEBUG_JUMP_CONTRIBUTION = "contribution"
+DEBUG_JUMP_FINALE = "finale"
 # Opinion added by the debug button.
 DEBUG_OPINION_AMOUNT = 50.0
 # Lifetime earnings that make every peacetime research appear.
@@ -2224,6 +2317,12 @@ class State:
         war_contribution: The war contribution that gates boss waves
             (war goods sold, worth more after each wave won, plus
             confiscated air defense).
+        finale_ms: Milliseconds since the ceasefire (times the Wave 31
+            lead-up emails).
+        ending: "" until Wave 31 is fought, then ENDING_WON or
+            ENDING_LOST.
+        peak_income: The highest income in one tick so far (for the
+            ending's stats).
         threat: How close the next enemy attack is, from 0 to MAX_THREAT.
         attackers: The attackers in the current wave (empty between waves).
         next_wave: The attackers of the next wave, generated when the
@@ -2286,6 +2385,9 @@ class State:
     game_phase: str
     war_goods_sold: int
     war_contribution: float
+    finale_ms: int
+    ending: str
+    peak_income: float
     threat: float
     attackers: list[Attacker]
     next_wave: list[Attacker]
@@ -2448,6 +2550,9 @@ def make_new_state() -> State:
         game_phase=PHASE_PEACE,
         war_goods_sold=0,
         war_contribution=0.0,
+        finale_ms=0,
+        ending="",
+        peak_income=0.0,
         threat=0.0,
         attackers=[],
         next_wave=[],
@@ -3127,6 +3232,7 @@ def expected_after_first_tick() -> State:
     state.goods_stocked_last_tick = 1
     state.goods_sold_last_tick = 1
     state.income_last_tick = 22.5
+    state.peak_income = 22.5
     state.tick_count = 1
     state.play_ms = BASE_TICK_MS
     state.ms_until_event = EVENT_FIRST_MS - BASE_TICK_MS
@@ -3698,6 +3804,36 @@ def make_finished_war_state(is_won: bool) -> State:
     state.waves_defended = 25
     state.war_goods_sold = 100
     state.war_won = is_won
+    return state
+
+
+def make_ended_state(ending: str) -> State:
+    """Build a game that has fought Wave 31.
+
+    Args:
+        ending: ENDING_WON or ENDING_LOST.
+
+    Returns:
+        A finished war State in the ended phase with that ending.
+    """
+    state = make_finished_war_state(ending == ENDING_WON)
+    state.game_phase = PHASE_ENDED
+    state.wave_number = FINAL_WAVE
+    state.ending = ending
+    return state
+
+
+def make_ended_view_state(ending: str) -> State:
+    """Build the ended game while it views the ending screen.
+
+    Args:
+        ending: ENDING_WON or ENDING_LOST.
+
+    Returns:
+        make_ended_state(ending) with the report page showing.
+    """
+    state = make_ended_state(ending)
+    state.current_page = PAGE_WAR_REPORT
     return state
 
 
@@ -5881,10 +6017,13 @@ def war_badge(state: State) -> str:
         state: The current game state.
 
     Returns:
-        " ⚠️" during a wave, " 📜" after the war, else "".
+        " ⚠️" during a wave, " 📜" after the war, " 🏁" after Wave 31,
+        else "".
     """
     if state.game_phase == PHASE_WAR_OVER:
         return " 📜"
+    if state.game_phase == PHASE_ENDED:
+        return " 🏁"
     if is_wave_active(state):
         return " ⚠️"
     return ""
@@ -6145,7 +6284,8 @@ def end_wave(state: State) -> None:
 
     Every CONFISCATION_EVERY_WAVES waves, the Government then confiscates
     money and air defense. After the last wave, this ends the war (won if
-    that wave was repelled); otherwise it generates the next wave.
+    that wave was repelled); otherwise it generates the next wave. After
+    Wave 31 it ends the game instead (finish_final_wave).
 
     Args:
         state: The game state to update.
@@ -6164,6 +6304,9 @@ def end_wave(state: State) -> None:
     state.news_feed = add_news(state.news_feed, state.last_wave_report)
     state.attackers = []
     state.wave_ms_left = 0
+    if state.wave_number == FINAL_WAVE:
+        finish_final_wave(state, survivors == 0)
+        return
     if is_confiscation_wave(state.wave_number):
         confiscate(state)
     if state.wave_number >= WAVE_COUNT:
@@ -6381,7 +6524,8 @@ def run_war_economy(state: State, interval_ms: int) -> None:
     During the war, this counts war goods sold, then either fights the
     current wave or fills the threat meter between waves (it uses
     goods_sold_last_tick, so call it after run_selling). After the war,
-    only the air raid penalty keeps counting down.
+    the air raid penalty keeps counting down, the Wave 31 lead-up runs,
+    and then Wave 31 is fought.
 
     Args:
         state: The game state to update.
@@ -6389,8 +6533,12 @@ def run_war_economy(state: State, interval_ms: int) -> None:
     """
     if state.game_phase == PHASE_PEACE:
         run_war_countdown(state, interval_ms)
-    elif state.game_phase == PHASE_WAR_OVER:
+    elif state.game_phase != PHASE_WAR:
         state.raid_ms_left = max(0, state.raid_ms_left - interval_ms)
+        if state.game_phase == PHASE_WAR_OVER:
+            run_finale_lead_up(state, interval_ms)
+        elif state.game_phase == PHASE_FINALE and is_wave_active(state):
+            run_wave(state, interval_ms)
     else:
         war_units = war_units_sold(state.goods_sold_last_tick,
                                    state.goods_types)
@@ -6930,6 +7078,293 @@ assert_equal(profit_multiplier(make_new_state()), 1.0)
 # In wartime, only sanctions cut the profit.
 assert_equal(profit_multiplier(make_war_state()),
              SANCTIONS_INCOME_MULTIPLIER)
+
+
+# ---------------------------------------------------------------------------
+# War: Wave 31 (Nationalization) and the ending
+# ---------------------------------------------------------------------------
+
+def run_finale_lead_up(state: State, interval_ms: int) -> None:
+    """Count the time since the ceasefire and send the lead-up emails.
+
+    Args:
+        state: The game state to update.
+        interval_ms: The length of one tick in milliseconds.
+    """
+    if state.finale_ms == 0:
+        state.news_feed = add_news(state.news_feed, COLLAPSE_NEWS)
+    for row in FINALE_EMAIL_TIMES:
+        if state.finale_ms >= row[0]:
+            send_email(state, row[1])
+    state.finale_ms = state.finale_ms + interval_ms
+
+
+def state_after_lead_up(finale_ms: int) -> State:
+    """Run the lead-up once on a finished war at some time after it.
+
+    Args:
+        finale_ms: Milliseconds since the ceasefire.
+
+    Returns:
+        A finished-war State after run_finale_lead_up.
+    """
+    state = make_finished_war_state(True)
+    state.finale_ms = finale_ms
+    run_finale_lead_up(state, 1000)
+    return state
+
+
+# Right after the ceasefire: the collapse email and headline.
+assert_equal(state_after_lead_up(0).inbox[0].key, EMAIL_COLLAPSE)
+assert_equal(state_after_lead_up(0).news_feed[0], COLLAPSE_NEWS)
+assert_equal(state_after_lead_up(0).finale_ms, 1000)
+# Three minutes later, every lead-up email has arrived.
+assert_equal(state_after_lead_up(180000).inbox[0].key, EMAIL_FINAL_NOTICE)
+assert_equal(EMAIL_PMC_ADVICE in state_after_lead_up(180000).sent_email_keys,
+             True)
+
+
+def final_wave_size(opinion: float) -> int:
+    """Find how many attackers the final wave brings.
+
+    Args:
+        opinion: The Government's opinion, from 0 to 100.
+
+    Returns:
+        FINAL_WAVE_ATTACKERS, shrunk at high opinion and grown at low
+        opinion, never more than MAX_ATTACKERS.
+    """
+    factor = 1.0
+    if opinion >= FINALE_HIGH_OPINION:
+        factor = FINALE_HIGH_OPINION_FACTOR
+    elif opinion < FINALE_LOW_OPINION:
+        factor = FINALE_LOW_OPINION_FACTOR
+    return min(round(FINAL_WAVE_ATTACKERS * factor), MAX_ATTACKERS)
+
+
+assert_equal(final_wave_size(60.0), FINAL_WAVE_ATTACKERS)
+assert_equal(final_wave_size(80.0), 16)
+assert_equal(final_wave_size(10.0), 26)
+
+
+def roll_final_choices(count: int) -> list[int]:
+    """Randomly roll one weighted pick for each final wave attacker.
+
+    Uses randomness, so it has no unit test (build_final_wave is tested
+    with hand-picked rolls).
+
+    Args:
+        count: How many attackers to roll.
+
+    Returns:
+        count rolls, each from 0 up to the final era's total pick weight.
+    """
+    total = total_pick_weight(attacker_rows_for_era(FINAL_ERA))
+    rolls = []
+    for index in range(count):
+        rolls.append(random.randint(0, total - 1))
+    return rolls
+
+
+def build_final_wave(rolls: list[int]) -> list[Attacker]:
+    """Build the final wave's attackers from one roll per attacker.
+
+    Args:
+        rolls: One weighted roll per attacker.
+
+    Returns:
+        The Government's forces, at FINAL_WAVE_HP_MULTIPLIER x HP.
+    """
+    rows = attacker_rows_for_era(FINAL_ERA)
+    attackers = []
+    for index, roll in enumerate(rolls):
+        row = rows[pick_row_index(rows, roll)]
+        attackers.append(make_attacker(row, index,
+                                       FINAL_WAVE_HP_MULTIPLIER))
+    return attackers
+
+
+assert_equal(len(build_final_wave([0, 5, 8])), 3)
+assert_equal(build_final_wave([0, 5, 8])[1].name,
+             'State MyG-29 "Fulcrumb" fighter')
+assert_equal(build_final_wave([0])[0].hp, 360.0)
+
+
+def owns_sector(companies: list[Company], sector: str) -> bool:
+    """Check whether the player owns any company of one sector.
+
+    Args:
+        companies: Every company.
+        sector: One of the SECTOR_ constants.
+
+    Returns:
+        True if an owned company is in that sector.
+    """
+    for company in companies:
+        if company.is_owned and company.sector == sector:
+            return True
+    return False
+
+
+assert_equal(owns_sector(make_new_state().companies, SECTOR_BANK), False)
+assert_equal(owns_sector(make_owner_state(9).companies, SECTOR_BANK), True)
+
+
+def final_wave_checklist(state: State) -> list[list]:
+    """List the requirements for starting the final wave.
+
+    Args:
+        state: The current game state.
+
+    Returns:
+        One [label, is_met] pair per requirement.
+    """
+    gate = contribution_gate(FINAL_WAVE)
+    return [
+        ["📨 The Government's final notice has arrived",
+         EMAIL_FINAL_NOTICE in state.sent_email_keys],
+        ["🎖️ War contribution of " + str(gate),
+         state.war_contribution >= gate],
+        ["🛡️ Research the " + PRIVATE_SECURITY,
+         is_research_done(state.research, PRIVATE_SECURITY)],
+        ["🏦 Own a bank", owns_sector(state.companies, SECTOR_BANK)],
+        ["📰 Own a media company",
+         owns_sector(state.companies, SECTOR_MEDIA)],
+    ]
+
+
+def is_final_wave_ready(state: State) -> bool:
+    """Check whether the final wave can be started now.
+
+    Args:
+        state: The current game state.
+
+    Returns:
+        True after the war, before Wave 31, with every requirement met.
+    """
+    if state.game_phase != PHASE_WAR_OVER:
+        return False
+    for requirement in final_wave_checklist(state):
+        if not requirement[1]:
+            return False
+    return True
+
+
+def make_finale_ready_state() -> State:
+    """Build a finished war with every Wave 31 requirement met.
+
+    Returns:
+        A won, finished war after the final notice, with the contribution
+        gate, the Private Security Charter, a bank, and a media company.
+    """
+    state = make_finished_war_state(True)
+    state.finale_ms = FINALE_EMAIL_TIMES[-1][0]
+    run_finale_lead_up(state, 1000)
+    state.war_contribution = contribution_gate(FINAL_WAVE)
+    for project in state.research:
+        if project.name == PRIVATE_SECURITY:
+            project.is_done = True
+    state.companies[8].is_owned = True
+    state.companies[9].is_owned = True
+    return state
+
+
+assert_equal(final_wave_checklist(make_finished_war_state(True))[0],
+             ["📨 The Government's final notice has arrived", False])
+assert_equal(is_final_wave_ready(make_finished_war_state(True)), False)
+assert_equal(is_final_wave_ready(make_finale_ready_state()), True)
+# Still at war: the final wave must wait.
+assert_equal(is_final_wave_ready(make_war_state()), False)
+
+
+def begin_final_wave(state: State) -> None:
+    """Start the final wave, sized by the Government's opinion.
+
+    Uses randomness through roll_final_choices.
+
+    Args:
+        state: The game state to update.
+    """
+    count = final_wave_size(state.government_opinion)
+    state.game_phase = PHASE_FINALE
+    state.wave_number = FINAL_WAVE
+    state.attackers = build_final_wave(roll_final_choices(count))
+    state.next_wave = []
+    state.wave_ms_left = FINAL_WAVE_DURATION_MS // DEBUG_WAR_SPEED
+    state.threat = 0.0
+    state.news_feed = add_news(state.news_feed, FINAL_WAVE_NEWS)
+
+
+def state_after_final_wave_start() -> State:
+    """Start the final wave from the ready State.
+
+    Returns:
+        The ready State after begin_final_wave.
+    """
+    state = make_finale_ready_state()
+    begin_final_wave(state)
+    return state
+
+
+# The attackers are random; their number, the phase, and the timer aren't.
+assert_equal(state_after_final_wave_start().game_phase, PHASE_FINALE)
+assert_equal(len(state_after_final_wave_start().attackers),
+             final_wave_size(STARTING_OPINION))
+assert_equal(state_after_final_wave_start().wave_ms_left,
+             FINAL_WAVE_DURATION_MS // DEBUG_WAR_SPEED)
+
+
+def finish_final_wave(state: State, is_won: bool) -> None:
+    """End the game after Wave 31.
+
+    Losing hands every owned company to the State.
+
+    Args:
+        state: The game state to update.
+        is_won: Whether every attacker was shot down.
+    """
+    state.game_phase = PHASE_ENDED
+    if is_won:
+        state.ending = ENDING_WON
+        state.news_feed = add_news(state.news_feed, ENDING_WON_NEWS)
+    else:
+        state.ending = ENDING_LOST
+        for company in state.companies:
+            company.is_owned = False
+        state.news_feed = add_news(state.news_feed, ENDING_LOST_NEWS)
+
+
+def make_final_wave_state(is_won: bool) -> State:
+    """Build the final wave 500 ms before its end.
+
+    Args:
+        is_won: Whether the last attacker can be shot down this tick.
+
+    Returns:
+        A final-wave State with one weak (or one very strong) attacker.
+    """
+    state = make_finale_ready_state()
+    state.game_phase = PHASE_FINALE
+    state.wave_number = FINAL_WAVE
+    state.wave_ms_left = 500
+    if is_won:
+        state.attackers = [make_test_attacker(ALTITUDE_LOW, 1.0)]
+    else:
+        state.attackers = [make_test_attacker(ALTITUDE_HIGH, 99999.0)]
+    return state
+
+
+assert_equal(state_after_wave_tick(make_final_wave_state(True)).ending,
+             ENDING_WON)
+assert_equal(state_after_wave_tick(make_final_wave_state(True)).game_phase,
+             PHASE_ENDED)
+assert_equal(state_after_wave_tick(make_final_wave_state(False)).ending,
+             ENDING_LOST)
+# Losing nationalizes every company.
+assert_equal(owns_sector(state_after_wave_tick(
+    make_final_wave_state(False)).companies, SECTOR_BANK), False)
+assert_equal(owns_sector(state_after_wave_tick(
+    make_final_wave_state(True)).companies, SECTOR_BANK), True)
 
 
 # ---------------------------------------------------------------------------
@@ -9292,6 +9727,10 @@ def controls_signature(state: State) -> str:
     if state.current_page == PAGE_RESEARCH:
         signature = signature + str(count_available_research(
             state.research, state.total_earned, state.game_phase))
+    # After the war, the report page shows the Wave 31 checklist.
+    if (state.current_page == PAGE_WAR_REPORT
+            and state.game_phase == PHASE_WAR_OVER):
+        signature = signature + str(final_wave_checklist(state))
     return signature
 
 
@@ -9970,9 +10409,12 @@ def wave_status_text(state: State) -> str:
     Returns:
         The wave and its time left, or the countdown to the next wave.
     """
+    seconds_left = str((state.wave_ms_left + 999) // 1000) + "s left"
+    if is_wave_active(state) and state.wave_number == FINAL_WAVE:
+        return "Nationalization · " + seconds_left
     if is_wave_active(state):
         return ("Wave " + str(state.wave_number) + "/" + str(WAVE_COUNT)
-                + " · " + str((state.wave_ms_left + 999) // 1000) + "s left")
+                + " · " + seconds_left)
     if state.wave_number >= WAVE_COUNT:
         return "Last wave fought"
     if EMAIL_FIRST_WAVE not in state.sent_email_keys:
@@ -9985,6 +10427,8 @@ def wave_status_text(state: State) -> str:
 
 
 assert_equal(wave_status_text(make_unbriefed_war_state()), "Read your Inbox")
+assert_equal(wave_status_text(make_final_wave_state(True)),
+             "Nationalization · 1s left")
 assert_equal(wave_status_text(make_boss_ready_state(0)),
              "Raise war contribution")
 assert_equal(wave_status_text(make_boss_ready_state(CONTRIBUTION_GATES[0])),
@@ -10334,6 +10778,124 @@ assert_equal(war_report_lines(make_finished_war_state(True))[1],
              "Waves that broke through: 5")
 
 
+def build_finale_card(state: State) -> Div:
+    """Build the card that starts Wave 31, shown after the war.
+
+    It sits outside the live area, so ticks never redraw its button. The
+    checklist (build_finale_checklist) is inside the live area.
+
+    Args:
+        state: The current game state.
+
+    Returns:
+        The Nationalization card.
+    """
+    return Div(
+        build_card_head("🏛️ Nationalization (Wave 31)", []),
+        Div("The Government wants your companies. Meet every requirement "
+            + "above, then defend them. At your current Government opinion, "
+            + str(final_wave_size(state.government_opinion))
+            + " of its forces will come (fewer if it likes you, more if "
+            + "it doesn't).", classes="muted"),
+        Div(Button("⚔️ Defend the company", "start_final_wave"),
+            Button("Back to the Company", "company_page"),
+            classes="button-row"),
+        classes="card",
+    )
+
+
+def build_finale_checklist(state: State) -> Div:
+    """Build the checklist of Wave 31 requirements.
+
+    Args:
+        state: The current game state.
+
+    Returns:
+        A card with one ✅ or ⬜ row per requirement.
+    """
+    rows = [build_card_head("Before the Government arrives", [])]
+    for requirement in final_wave_checklist(state):
+        mark = "⬜"
+        if requirement[1]:
+            mark = "✅"
+        rows.append(Div(Span(requirement[0]), Span(mark),
+                        classes="list-row"))
+    return Div(rows, classes="card")
+
+
+def play_time_text(play_ms: int) -> str:
+    """Write a play time in hours and minutes.
+
+    Args:
+        play_ms: The play time in milliseconds.
+
+    Returns:
+        Text like "1 h 5 min" or "42 min".
+    """
+    minutes = play_ms // 60000
+    if minutes >= 60:
+        return str(minutes // 60) + " h " + str(minutes % 60) + " min"
+    return str(minutes) + " min"
+
+
+assert_equal(play_time_text(42 * 60000), "42 min")
+assert_equal(play_time_text(65 * 60000 + 5000), "1 h 5 min")
+
+
+def ending_stat_lines(state: State) -> list[str]:
+    """Summarize the whole game for the ending screen.
+
+    Args:
+        state: The current game state.
+
+    Returns:
+        One line each for play time, waves won, peak income, and
+        artifacts found.
+    """
+    return [
+        "Play time: " + play_time_text(state.play_ms),
+        "Waves won: " + str(state.waves_defended) + " of "
+        + str(state.wave_number),
+        "Peak income: " + format_money(state.peak_income) + " per tick",
+        "Artifacts found: " + str(len(state.owned_artifacts)),
+    ]
+
+
+assert_equal(ending_stat_lines(make_finished_war_state(True))[1],
+             "Waves won: 25 of " + str(WAVE_COUNT))
+
+
+def build_ending_content(state: State) -> list:
+    """Build the ending screen after Wave 31.
+
+    Args:
+        state: The current game state.
+
+    Returns:
+        A list of the page's components.
+    """
+    if state.ending == ENDING_WON:
+        title = "🏛️ Untitled Warehouse Inc. is now the Government"
+        message = ("The State's forces turned back at the loading dock. "
+                   + "The Directorate has been acquired. Its letterhead "
+                   + "now carries your logo, slightly off-center.")
+    else:
+        title = ("📋 You are now a valued employee of the State Warehouse "
+                 + "Directorate")
+        message = ("Your companies belong to the people, who have asked "
+                   + "you to keep running them, for a salary. Please "
+                   + "clock in.")
+    return [
+        Div(build_live_content(state), id="live_area"),
+        Div(Div(build_card_head(title, []), Div(message),
+                BulletedList(ending_stat_lines(state)),
+                Div(Button("Back to the Company", "company_page"),
+                    classes="button-row"),
+                classes="card"),
+            classes="page"),
+    ]
+
+
 def build_war_report_content(state: State, is_victory: bool) -> list:
     """Build the victory or defeat page.
 
@@ -10357,12 +10919,7 @@ def build_war_report_content(state: State, is_victory: bool) -> list:
         Div(build_live_content(state), id="live_area"),
         Div(Div(build_card_head(title, []), Div(message),
                 BulletedList(war_report_lines(state)), classes="card"),
-            Div(build_card_head("Epilogue", []),
-                Div("The ending of Untitled Warehouse Inc. arrives in a "
-                    + "later update. The warehouse keeps running.",
-                    classes="muted"),
-                Button("Back to the Company", "company_page"),
-                classes="card"),
+            build_finale_card(state),
             classes="page two-col"),
     ]
 
@@ -10404,6 +10961,8 @@ def build_war_content(state: State) -> list:
                                    Div("All quiet... for now.",
                                        classes="muted"), classes="card"),
                                classes="page")]
+    if state.game_phase == PHASE_FINALE:
+        return [live_area, Div(build_defense_shop(state), classes="page")]
     return [live_area, Div(build_wave_controls(), build_defense_shop(state),
                            classes="page")]
 
@@ -10617,6 +11176,23 @@ def build_card_head(title: str, controls: list) -> Div:
         A Div holding the title and controls.
     """
     return Div([Header(title, 2)] + controls, classes="card-head")
+
+
+# Tested here because it needs build_card_head (defined above).
+assert_equal(build_finale_checklist(make_finale_ready_state()),
+             Div([build_card_head("Before the Government arrives", []),
+                  Div(Span("📨 The Government's final notice has arrived"),
+                      Span("✅"), classes="list-row"),
+                  Div(Span("🎖️ War contribution of "
+                           + str(contribution_gate(FINAL_WAVE))),
+                      Span("✅"), classes="list-row"),
+                  Div(Span("🛡️ Research the " + PRIVATE_SECURITY),
+                      Span("✅"), classes="list-row"),
+                  Div(Span("🏦 Own a bank"), Span("✅"),
+                      classes="list-row"),
+                  Div(Span("📰 Own a media company"), Span("✅"),
+                      classes="list-row")],
+                 classes="card"))
 
 
 def build_markup_controls(state: State) -> Div:
@@ -10856,6 +11432,9 @@ def build_live_content(state: State) -> list:
     if state.current_page == PAGE_WAR:
         return [build_top_bar(state)]
     if state.current_page == PAGE_WAR_REPORT:
+        if state.game_phase == PHASE_WAR_OVER:
+            return [build_top_bar(state),
+                    Div(build_finale_checklist(state), classes="page")]
         return [build_top_bar(state)]
     if state.current_page == PAGE_EMAIL:
         return [build_top_bar(state)]
@@ -11983,7 +12562,8 @@ assert_equal(war_defeat_page(make_finished_war_state(False)),
 def war_page(state: State) -> Page:
     """Show the War page: the battle board, briefing, and defense shop.
 
-    After the war, it shows the victory or defeat page instead.
+    After the war, it shows the victory or defeat page instead (with
+    the Wave 31 checklist), and after Wave 31 the ending screen.
 
     Args:
         state: The current game state.
@@ -11991,6 +12571,8 @@ def war_page(state: State) -> Page:
     Returns:
         The War page.
     """
+    if state.game_phase == PHASE_ENDED:
+        return ending_page(state)
     if state.game_phase == PHASE_WAR_OVER:
         if state.war_won:
             return war_victory_page(state)
@@ -12006,6 +12588,51 @@ assert_equal(war_page(make_finished_war_state(True)),
              war_victory_page(make_finished_war_state(True)))
 assert_equal(war_page(make_finished_war_state(False)),
              war_defeat_page(make_finished_war_state(False)))
+
+
+@route
+def ending_page(state: State) -> Page:
+    """Show the ending screen with the game's stats.
+
+    Args:
+        state: The current game state.
+
+    Returns:
+        The ending page.
+    """
+    state.current_page = PAGE_WAR_REPORT
+    return Page(state, build_ending_content(state))
+
+
+assert_equal(ending_page(make_ended_state(ENDING_LOST)),
+             Page(make_ended_view_state(ENDING_LOST),
+                  build_ending_content(make_ended_view_state(ENDING_LOST))))
+# After Wave 31, the War page shows the ending.
+assert_equal(war_page(make_ended_state(ENDING_WON)),
+             ending_page(make_ended_state(ENDING_WON)))
+
+
+@route
+def start_final_wave(state: State) -> Page:
+    """Start Wave 31 if every requirement is met.
+
+    Uses randomness (begin_final_wave rolls the attackers), so only the
+    refusal is tested.
+
+    Args:
+        state: The current game state.
+
+    Returns:
+        The refreshed War page.
+    """
+    if is_final_wave_ready(state):
+        begin_final_wave(state)
+    return war_page(state)
+
+
+# Requirements not met: the report page is shown again, unchanged.
+assert_equal(start_final_wave(make_finished_war_state(True)),
+             war_victory_page(make_finished_war_state(True)))
 
 
 @route
@@ -12641,6 +13268,31 @@ def debug_end_war(state: State, is_victory: bool) -> None:
         finish_war(state)
 
 
+def debug_ready_finale(state: State) -> None:
+    """End the war (won) if needed and meet every Wave 31 requirement.
+
+    Args:
+        state: The game state to update.
+    """
+    if state.game_phase == PHASE_PEACE or state.game_phase == PHASE_WAR:
+        debug_end_war(state, True)
+    if state.game_phase != PHASE_WAR_OVER:
+        return
+    state.finale_ms = max(state.finale_ms, FINALE_EMAIL_TIMES[-1][0])
+    run_finale_lead_up(state, 0)
+    state.war_contribution = max(state.war_contribution,
+                                 contribution_gate(FINAL_WAVE))
+    for project in state.research:
+        if project.name == PRIVATE_SECURITY:
+            project.is_done = True
+    for sector in [SECTOR_BANK, SECTOR_MEDIA]:
+        if not owns_sector(state.companies, sector):
+            for company in state.companies:
+                if company.sector == sector and not owns_sector(
+                        state.companies, sector):
+                    company.is_owned = True
+
+
 def debug_unlock_everything(state: State) -> None:
     """Reveal every peacetime feature at once, without their emails.
 
@@ -12701,6 +13353,8 @@ def apply_debug_jump(state: State, target: str) -> State:
         debug_unlock_everything(state)
     elif target == DEBUG_JUMP_EVENT:
         debug_start_event(state)
+    elif target == DEBUG_JUMP_FINALE:
+        debug_ready_finale(state)
     elif target == DEBUG_JUMP_CONTRIBUTION:
         state.war_contribution = max(state.war_contribution,
                                      next_contribution_gate(
@@ -12720,6 +13374,8 @@ assert_equal(apply_debug_jump(make_war_state(), DEBUG_JUMP_THREAT).threat,
 assert_equal(apply_debug_jump(make_war_state(),
                               DEBUG_JUMP_CONTRIBUTION).war_contribution,
              CONTRIBUTION_GATES[0])
+assert_equal(is_final_wave_ready(apply_debug_jump(make_war_state(),
+                                                  DEBUG_JUMP_FINALE)), True)
 assert_equal(apply_debug_jump(make_new_state(), DEBUG_JUMP_WAVE).wave_number,
              1)
 assert_equal(apply_debug_jump(make_war_state(), DEBUG_JUMP_BOSS).wave_number,
@@ -12796,6 +13452,8 @@ def build_debug_card() -> Div:
                    [Argument("target", DEBUG_JUMP_EVENT)]),
             Button("Reach the next contribution gate", "debug_jump",
                    [Argument("target", DEBUG_JUMP_CONTRIBUTION)]),
+            Button("Jump to Wave 31 (requirements met)", "debug_jump",
+                   [Argument("target", DEBUG_JUMP_FINALE)]),
             classes="button-row"),
         Header("Tick speed", 3),
         Div(speed_buttons, classes="button-row"),
@@ -12924,6 +13582,7 @@ def tick(state: State) -> Fragment:
     run_stocking(state)
     run_government_supply(state)
     run_selling(state)
+    state.peak_income = max(state.peak_income, state.income_last_tick)
     run_war_economy(state, interval_ms)
     run_policy_opinion_drain(state, interval_ms)
     run_company_upkeep(state, interval_ms)

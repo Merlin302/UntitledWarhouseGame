@@ -486,11 +486,35 @@ update one element); the Command Post and shop sit outside it.
 **End of the war (W3, reworked):** when wave `WAVE_COUNT` ends, `end_wave`
 sets `State.war_won` (true if that wave was repelled) and calls
 `finish_war`: `game_phase` becomes war_over and a ceasefire headline is
-posted. War goods matter through the boss-wave requirements. The War
-button becomes "War 📜", and `war_page` then shows `war_victory_page` or
-`war_defeat_page` (waves defended, waves that broke through, war goods
-sold, and an Epilogue placeholder for the ending that comes later). The
+posted. The War button becomes "War 📜", and `war_page` then shows
+`war_victory_page` or `war_defeat_page` (waves defended, waves that broke
+through, war goods sold), with the Wave 31 checklist in `#live_area` and
+the Nationalization card (`build_finale_card`) beside the report. The
 economy keeps running after the war.
+
+**Wave 31: Nationalization (overhaul phase 6):** phases go war_over ->
+finale -> ended (`PHASE_FINALE`, `PHASE_ENDED`). After the ceasefire,
+`run_finale_lead_up` (from `run_war_economy`) counts `State.finale_ms` and
+sends the lead-up emails at `FINALE_EMAIL_TIMES` (collapse, notice of
+intent, John Johnson's PMC advice, final notice), plus `COLLAPSE_NEWS`.
+`final_wave_checklist` (shown by `build_finale_checklist`; its flags are
+in `controls_signature` on the report page) needs the final notice, the
+wave 31 contribution gate, the Private Security Charter, a bank, and a
+media company (`owns_sector`); `is_final_wave_ready` checks all. The
+route `start_final_wave` (button in the Nationalization card) calls
+`begin_final_wave`: `final_wave_size(opinion)` attackers
+(`FINAL_WAVE_ATTACKERS` x0.8 at opinion >= `FINALE_HIGH_OPINION`, x1.3
+below `FINALE_LOW_OPINION`), rolled by `roll_final_choices` and built by
+`build_final_wave` from the `FINAL_ERA` rows of `ATTACKER_ROWS` (the
+Government's forces with the domestic gear's names) at
+`FINAL_WAVE_HP_MULTIPLIER`, lasting `FINAL_WAVE_DURATION_MS`. When it
+ends, `end_wave` calls `finish_final_wave`: `State.ending` is
+`ENDING_WON` (keep everything) or `ENDING_LOST` (every company is
+nationalized). `war_page` then shows `ending_page` (route): "Untitled
+Warehouse Inc. is now the Government" or "You are now a valued employee
+of the State Warehouse Directorate", with `ending_stat_lines` (play time,
+waves won, `State.peak_income` from the tick, artifacts found). The War
+badge becomes 🏁.
 
 **Emails (Inbox page):** `EMAIL_ROWS` is the catalog of templates (trigger
 key, sender, subject, body, repeatable). `send_email(state, key)` copies one
@@ -515,7 +539,8 @@ that add money and jump ahead (restart in peace, unlock peacetime research,
 start the war, fill the threat meter, start the next wave now, skip to
 boss wave 10, skip to the last wave, end the war with a win or a loss,
 run a confiscation now, add 50 Government opinion, unlock everything,
-trigger an event now, reach the next contribution gate), plus one button per tick speed
+trigger an event now, reach the next contribution gate, jump to Wave 31
+with its requirements met), plus one button per tick speed
 (`debug_set_speed`), for demos and play-testing.
 
 **Artifacts page (gacha):** pay for expeditions (buttons for X1, X5, X10,
@@ -540,5 +565,4 @@ decisions (pay a cost now, effect lands N ticks later), more casino games
 (pick-a-color pixel game on a code-generated colored grid, AI-image
 geoguessr parody), stock market, artifact adjacency bonuses, the war
 mechanic's later phases that eventually change
-how the game is played (like Universal Paperclips' phases), and a game
-ending.
+how the game is played (like Universal Paperclips' phases).

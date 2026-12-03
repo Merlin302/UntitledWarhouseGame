@@ -5,7 +5,7 @@ off what is done and name the exact function or field that satisfies it.
 
 ## Site
 
-- [x] At least 7 routes — _where:_ 36 routes: `index`, `start_game`,
+- [x] At least 7 routes — _where:_ 38 routes: `index`, `start_game`,
       `company_page`, `business_page`, `research_page`, `buy_research`,
       `artifacts_page`, `organize_page`,
       `casino_page`, `start_typing_round`, `submit_typing_round`,
@@ -16,7 +16,7 @@ off what is done and name the exact function or field that satisfies it.
       `war_defeat_page`,
       `inbox_page`, `open_email`, `acquisitions_page`, `buy_company`,
       `make_contribution`, `toggle_government_supply`, `debug_set_speed`,
-      `set_stocking_mode`
+      `set_stocking_mode`, `start_final_wave`, `ending_page`
 - [x] At least 5 pages — _where:_ start page (`index`), company page
       (`company_page`), Business page (`business_page`), Research page
       (`research_page`), Artifacts page
@@ -24,9 +24,10 @@ off what is done and name the exact function or field that satisfies it.
       (`casino_page`), War page (`war_page`), victory page
       (`war_victory_page`), defeat page (`war_defeat_page`), Inbox page
       (`inbox_page`), opened email page (`open_email`), Acquisitions
-      page (`acquisitions_page`), Debug page
+      page (`acquisitions_page`), ending screen (`ending_page`), Debug
+      page
       (`debug_page`, demo tool)
-- [x] `State` dataclass with at least 4 fields — _where:_ `State` (52 fields)
+- [x] `State` dataclass with at least 4 fields — _where:_ `State` (55 fields)
 - [x] At least one State field is a list/dict of a second dataclass —
       _where:_ `State.owned_artifacts: list[Artifact]`,
       `State.buy_items: list[BuyItem]`,
@@ -71,7 +72,11 @@ off what is done and name the exact function or field that satisfies it.
       `run_flavor_news`), `stockpile_mode` (`set_stocking_mode`),
       `war_warning_ms_left` (`tick`, through `run_war_countdown`),
       `companies` (`.is_exempt`, in `tick` through `start_war` /
-      `mark_exempt_companies`)
+      `mark_exempt_companies`), `finale_ms` (`tick` through
+      `run_finale_lead_up`), `game_phase`, `wave_number`, and `attackers`
+      (`start_final_wave` through `begin_final_wave`), `ending` and
+      `companies` (`.is_owned` lost, in `tick` through
+      `finish_final_wave`), `peak_income` (`tick`)
 - [x] At least 3 input fields (TextBox, CheckBox, SelectBox, TextArea)
       — _where:_ `TextBox("company_name")` in `build_start_content`, one
       `CheckBox` per goods type in `build_goods_form`, one `CheckBox` per
@@ -111,7 +116,10 @@ off what is done and name the exact function or field that satisfies it.
       wave running, briefing, contribution gate), `start_next_wave`
       (nothing blocks the wave), `is_boss_wave`, `contribution_gate`,
       `threat_extra_attackers` / `add_threat_attackers` (overflow raises
-      HP), `spill_damage` (leftover and targets left),
+      HP), `final_wave_size` (opinion high or low), `is_final_wave_ready`
+      (every requirement met), `finish_final_wave` (won or nationalized),
+      `build_ending_content` (which ending), `play_time_text` (an hour or
+      more), `end_wave` (final wave), `spill_damage` (leftover and targets left),
       `era_for_wave` (era limits), `pick_row_index` (weighted roll),
       `run_spawners` (spawner alive and timer up), `spawn_attackers`
       (attacker cap), `threat_growth_reduction` (research done /

@@ -90,6 +90,7 @@ def sim_tick(state: game.State) -> None:
     game.run_stocking(state)
     game.run_government_supply(state)
     game.run_selling(state)
+    state.peak_income = max(state.peak_income, state.income_last_tick)
     game.run_war_economy(state, interval_ms)
     game.run_policy_opinion_drain(state, interval_ms)
     game.run_company_upkeep(state, interval_ms)
