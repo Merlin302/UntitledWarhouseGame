@@ -276,7 +276,14 @@ def altitude_needs(state: game.State) -> list[float]:
         The needed damage per second against high, medium, and low
         attackers.
     """
-    seconds = game.wave_duration_ms() / 1000 * DEFENSE_SAFETY
+    number = state.wave_number + 1
+    seconds = game.wave_duration_ms(number) / 1000 * DEFENSE_SAFETY
+    # The threat adds attackers (or HP) when the wave starts: scale the
+    # stored wave up by the same share.
+    size = max(1, len(state.next_wave))
+    split = game.threat_extra_attackers(state.threat, size)
+    seconds = seconds / ((size + split[0]) / size
+                         * (1 + split[1] * game.THREAT_HP_PER_EXTRA))
     needs = [0.0, 0.0, 0.0]
     altitudes = [game.ALTITUDE_HIGH, game.ALTITUDE_MEDIUM,
                  game.ALTITUDE_LOW]
@@ -396,19 +403,18 @@ def play_turn(state: game.State, waiting_ms: int) -> int:
 
 
 def next_boss_text(state: game.State) -> str:
-    """Describe war goods sold against the next boss wave's requirement.
+    """Describe the war contribution against the next gate.
 
     Args:
         state: The current game state.
 
     Returns:
-        Text like "2000/2000", or "-" with no boss wave left.
+        Text like "1500/2000", or "-" with no gate left.
     """
-    for wave in range(state.wave_number + 1, game.WAVE_COUNT + 1):
-        if game.is_boss_wave(wave):
-            return (str(state.war_goods_sold) + "/"
-                    + str(game.boss_requirement(wave)))
-    return "-"
+    gate = game.next_contribution_gate(state.wave_number)
+    if gate == 0:
+        return "-"
+    return str(int(state.war_contribution)) + "/" + str(gate)
 
 
 def make_row(label: str, state: game.State, income: float, target: float,
@@ -424,7 +430,7 @@ def make_row(label: str, state: game.State, income: float, target: float,
 
     Returns:
         [label, income per tick, income per second, tick seconds, waves,
-        boss gate text, target per second, target waves, ratio].
+        contribution text, target per second, target waves, ratio].
     """
     seconds = game.tick_interval(state) / 1000
     per_second = income / seconds
@@ -507,7 +513,7 @@ def print_table(rows: list) -> None:
         rows: The rows from run_simulation.
     """
     header = ["checkpoint", "Ŧ/tick", "Ŧ/s", "target Ŧ/s", "tick s",
-              "waves", "target", "boss gate", "vs target"]
+              "waves", "target", "contribution", "vs target"]
     widths = [14, 9, 9, 11, 7, 6, 7, 18, 12]
     line = ""
     for index in range(len(header)):

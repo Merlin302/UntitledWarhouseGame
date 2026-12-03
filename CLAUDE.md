@@ -365,8 +365,8 @@ the Government sends `EMAIL_LOW_OPINION` once. Every
 `CONFISCATION_EVERY_WAVES` waves, `end_wave` calls `confiscate`: it takes
 `confiscation_fraction` of money (bigger as opinion falls, shielded by
 banks) and `DEFENSE_CONFISCATION_FRACTION` of each air defense
-(`confiscate_defenses`), credits war goods sold for the defenses' value
-(`confiscated_war_goods`), posts a headline, and sends
+(`confiscate_defenses`), credits war contribution for the defenses'
+value (`confiscated_contribution`), posts a headline, and sends
 `EMAIL_CONFISCATION` (repeatable).
 
 **Sanctions crash (economy rework E2 built):** from the war's start until
@@ -409,22 +409,30 @@ country, foreign owners flee, and the Government is hostile. In wartime, sanctio
 researched or the war ends, and all income is cut (see Sanctions crash).
 War research (`Research.requires_war`): Defense Procurement License
 (unlocks the war goods Body Armor and Drone Components), the workarounds,
-and the wartime food research (see Wartime food). `war_goods_sold` adds the war goods' share of each tick's
-sales (`war_units_sold`). `threat` fills per real second between waves
-(scaled by the tick length, x `DEBUG_WAR_SPEED`), faster with more war
-goods sold, capped at `MAX_THREAT_PER_SECOND`. Starting a wave empties it.
+and the wartime food research (see Wartime food). `war_goods_sold` adds
+the war goods' share of each tick's sales (`war_units_sold`).
 
-**Waiting penalty (war rework):** while the player waits between waves,
-`current_waiting_penalty` cuts the profit on each sale by threat x the
-next wave's era factor (`ERA_PENALTY_PER_THREAT`, 20/40/60% at a full
-meter), shrunk by `penalty_reduction` (civil defense research Basement
-Bomb Shelter Program / Siren Desensitization Training, and the placed
-artifacts Hard Hat of Plausible Deniability / Propaganda Radio; amounts in
-`THREAT_PENALTY_REDUCTIONS`, at most `MAX_PENALTY_REDUCTION`), capped at
-`MAX_WAITING_PENALTY`. Like sanctions it only cuts profit
-(`profit_multiplier` = sanctions x (1 - penalty), used by `run_selling`
-and `max_income_per_tick`). Shown by the "📉 Waiting penalty" chip (war
-chips, every page) and a Company page effect tag.
+**Threat and war contribution (overhaul phase 5; the waiting penalty is
+gone):** `threat` fills per real second between waves (scaled by the tick
+length, x `DEBUG_WAR_SPEED`), faster with more war goods sold, capped at
+`MAX_THREAT_PER_SECOND`, and slowed by `threat_growth_reduction` (the
+civil defense research Basement Bomb Shelter Program / Siren
+Desensitization Training and the placed artifacts Hard Hat of Plausible
+Deniability / Propaganda Radio, repurposed from the old penalty; amounts
+in `THREAT_GROWTH_REDUCTIONS`, at most `MAX_THREAT_REDUCTION`). Threat
+never cuts income: when a wave starts, `threat_extra_attackers` turns it
+into `threat x THREAT_ATTACKERS` extra attackers (rolled by
+`roll_extra_choices`, added by `add_threat_attackers`); those that don't
+fit under `MAX_GENERATED_ATTACKERS` add `THREAT_HP_PER_EXTRA` HP to every
+attacker instead. Starting a wave empties the meter. The preview shows
+"⚠️ From threat" (`threat_preview_text`). `State.war_contribution` gates
+waves 10, 20, 30, and 31 (`CONTRIBUTION_GATE_WAVES` / `CONTRIBUTION_GATES`,
+`contribution_gate`, `next_contribution_gate`): each war good sold adds
+`contribution_for_sales` = 1 x (1 + `wave_bonus`), where `wave_bonus` is
+`WAVE_WIN_BONUS` per wave repelled; the same bonus is added to the income
+of every war goods type being sold (`total_goods_income_bonus`, shown as
+"🎖️ Waves repelled" in the bonus summary). Confiscated air defense also
+adds contribution. `profit_multiplier` is now only sanctions.
 
 **War page (W2 air defense, reworked):** the War nav button appears once
 the war starts (badge ⚠️ during a wave). `WAVE_COUNT` = 30 waves in three
@@ -433,15 +441,15 @@ the "🚨 Start the next wave" button (route `start_next_wave`, in the
 Command Post card `build_wave_controls`, outside `#live_area`); it refuses
 when `wave_blocker` gives a reason: the briefing email
 (`EMAIL_FIRST_WAVE`, sent at `BRIEFING_THREAT`) not yet arrived or unread,
-a wave running, or a boss wave whose war goods requirement isn't met.
-Boss waves (`is_boss_wave`: 10, 20, 30) need `boss_requirement` war goods
-sold (`BOSS_WAR_GOODS`) before they can start, and are tougher
-(`BOSS_EXTRA_ATTACKERS`, `BOSS_HP_MULTIPLIER`).
+a wave running, or a gated wave whose war contribution is too low.
+Boss waves (`is_boss_wave`: 10, 20, 30) need their contribution gate and
+are tougher (`BOSS_EXTRA_ATTACKERS`, `BOSS_HP_MULTIPLIER`).
 The next wave is generated when the previous one ends (and wave 1 in
 `start_war`) and stored in `State.next_wave` (`generate_next_wave`);
 between waves the battle board shows it (`build_preview_card`: attacker
-counts, spawner warning, boss requirement and progress); `start_wave`
-moves it into `attackers` and empties the meter. Randomness is isolated
+counts, spawner warning, threat attackers, contribution gate and
+progress); `start_wave` adds the threat attackers, moves it into
+`attackers`, and empties the meter. Randomness is isolated
 in `roll_wave_choices` (one weighted roll per attacker); `build_wave`
 (pure, tested) turns rolls into attackers with `pick_row_index`.
 `ATTACKER_ROWS` (columns: era, pick weight, spawn; spoofs of the
@@ -463,10 +471,12 @@ Government wants the domestic arms industry funded; foreign gear is
 Chinese-made with British-sounding names): Zhalo / QW-2 "Starstruck"
 MANPADS, Fulcrumb / J-11 "Shenfighter Tempest" fighters, Grumbler /
 HQ-9 "Sky Shield" SAMs;
-2 Zhalo MANPADS at the start. A wave lasts `WAVE_DURATION_MS /
-DEBUG_WAR_SPEED` real ms (spawn timers are sped up too). `run_wave`: each
-altitude's damage hits the first living attacker there, leftovers carry
-over. Failing a wave (`end_wave` / `apply_raid_damage`): each survivor
+2 Zhalo MANPADS at the start. A wave lasts `wave_duration_ms(wave)`:
+its era's `ERA_WAVE_DURATION_MS` (45/60/75 s) / `DEBUG_WAR_SPEED` (spawn
+timers are sped up too). `run_wave`: each altitude's damage hits the
+first living attacker there, leftovers carry over; once every attacker
+at an altitude is down, its leftover spills to the other altitudes at
+`SPILLOVER_FRACTION` (`spill_damage`, decision D1). Failing a wave (`end_wave` / `apply_raid_damage`): each survivor
 destroys stock, adds to `raid_ms_left` (production penalty through
 `rate_penalty`), and destroys `ITEMS_LOST_PER_SURVIVOR` Company page items
 (at most `MAX_ITEMS_LOST_PER_WAVE`; `lose_company_items` takes from the
@@ -505,7 +515,7 @@ that add money and jump ahead (restart in peace, unlock peacetime research,
 start the war, fill the threat meter, start the next wave now, skip to
 boss wave 10, skip to the last wave, end the war with a win or a loss,
 run a confiscation now, add 50 Government opinion, unlock everything,
-trigger an event now), plus one button per tick speed
+trigger an event now, reach the next contribution gate), plus one button per tick speed
 (`debug_set_speed`), for demos and play-testing.
 
 **Artifacts page (gacha):** pay for expeditions (buttons for X1, X5, X10,

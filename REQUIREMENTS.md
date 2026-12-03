@@ -26,7 +26,7 @@ off what is done and name the exact function or field that satisfies it.
       (`inbox_page`), opened email page (`open_email`), Acquisitions
       page (`acquisitions_page`), Debug page
       (`debug_page`, demo tool)
-- [x] `State` dataclass with at least 4 fields — _where:_ `State` (51 fields)
+- [x] `State` dataclass with at least 4 fields — _where:_ `State` (52 fields)
 - [x] At least one State field is a list/dict of a second dataclass —
       _where:_ `State.owned_artifacts: list[Artifact]`,
       `State.buy_items: list[BuyItem]`,
@@ -46,7 +46,8 @@ off what is done and name the exact function or field that satisfies it.
       `tick_count` (`tick`), `typing_round` and `last_casino_result`
       (`start_typing_round`, `submit_typing_round`), `research` (`.is_done`),
       `money`, and `news_feed` (`buy_research`, through `complete_research`),
-      `game_phase`, `war_goods_sold`, and `threat` (`tick`, through
+      `game_phase`, `war_goods_sold`, `war_contribution`, and `threat`
+      (`tick`, through
       `run_war_economy`; also `debug_jump`), `attackers` (`.hp`, in `tick`
       through `run_wave` / `damage_attackers`; spawned attackers added
       by `run_spawners`), `next_wave` and `attackers` (`start_next_wave`
@@ -107,12 +108,15 @@ off what is done and name the exact function or field that satisfies it.
       `event_summary_effects` (event running),
       `apply_debug_jump` (which shortcut), `run_intermission` (meter full,
       briefing unread), `wave_blocker` (why a wave can't start: no war,
-      wave running, briefing, boss war goods), `start_next_wave`
-      (nothing blocks the wave), `is_boss_wave`, `boss_requirement`,
+      wave running, briefing, contribution gate), `start_next_wave`
+      (nothing blocks the wave), `is_boss_wave`, `contribution_gate`,
+      `threat_extra_attackers` / `add_threat_attackers` (overflow raises
+      HP), `spill_damage` (leftover and targets left),
       `era_for_wave` (era limits), `pick_row_index` (weighted roll),
       `run_spawners` (spawner alive and timer up), `spawn_attackers`
-      (attacker cap), `waiting_penalty` (cap), `penalty_reduction`
-      (research done / artifact placed), `most_owned_item_index`
+      (attacker cap), `threat_growth_reduction` (research done /
+      artifact placed), `total_goods_income_bonus` (war goods earn the
+      wave bonus), `most_owned_item_index`
       (repeatable and owned most), `buy_defense` (foreign costs
       opinion), `defense_origin_text` (foreign or domestic), `run_wave` (wave won or out of time), `end_wave` (won
       or broke through; last wave ends the war), `finish_war` (won or
@@ -161,7 +165,8 @@ off what is done and name the exact function or field that satisfies it.
       `state.next_wave` for the preview; `total_dps` and
       `confiscate_defenses` loop over `state.defenses`;
       `lose_company_items` / `most_owned_item_index` loop over
-      `state.buy_items`; `penalty_reduction` loops over `state.research`
+      `state.buy_items`; `threat_growth_reduction` loops over
+      `state.research`
       and `state.owned_artifacts`; `count_unread`,
       `is_email_unread`, and `build_inbox_list` loop over `state.inbox`;
       `supplier_bonus` and `total_company_effect` loop over

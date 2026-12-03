@@ -310,8 +310,8 @@ CATEGORY_UNLOCK = "unlock"
 CATEGORY_WORLD = "world"
 # Workarounds win back income lost to wartime sanctions.
 CATEGORY_WORKAROUND = "workaround"
-# Civil defense research shrinks the war's waiting penalty
-# (THREAT_PENALTY_REDUCTIONS).
+# Civil defense research slows the war's threat meter
+# (THREAT_GROWTH_REDUCTIONS).
 CATEGORY_CIVIL_DEFENSE = "civil defense"
 # Reveal research shows a new part of the game (FEATURE_ROWS).
 CATEGORY_REVEAL = "reveal"
@@ -714,45 +714,54 @@ SIRENS_NEWS = ("Air raid sirens sound citywide. Read the briefing in your "
                + "Inbox before the first attack.")
 
 WAVE_COUNT = 30
-# Every 10th wave is a boss wave. Boss waves are tougher and can only be
-# started once enough war goods have been sold (BOSS_WAR_GOODS).
+# Every 10th wave is a boss wave. Boss waves are tougher, and they (and
+# the final wave, in a later phase) can only be started once the war
+# contribution reaches their gate.
 BOSS_WAVE_EVERY = 10
 # The war has three eras of WAVES_PER_ERA waves; each has its own enemies
-# (the era column of ATTACKER_ROWS) and its own waiting penalty.
+# (the era column of ATTACKER_ROWS) and its own wave length.
 WAVES_PER_ERA = 10
-# War goods sold needed before boss waves 10, 20, and 30 can start.
-BOSS_WAR_GOODS = [2000, 10000, 25000]
+# How long a wave lasts in eras 1, 2, and 3, in real milliseconds.
+ERA_WAVE_DURATION_MS = [45000, 60000, 75000]
+# War contribution (State.war_contribution) needed before waves 10, 20,
+# 30, and 31 can start.
+CONTRIBUTION_GATE_WAVES = [10, 20, 30, 31]
+CONTRIBUTION_GATES = [2000, 10000, 25000, 40000]
+# Each war good sold adds 1 x (1 + wave bonus) to the war contribution.
+# Each wave won adds WAVE_WIN_BONUS to the wave bonus, which also raises
+# the income from every war goods type being sold by the same fraction.
+WAVE_WIN_BONUS = 0.03
 # Raise this (e.g. to 10) to make waves and intermissions 10x shorter
 # while testing. Keep it at 1 for the real game.
 DEBUG_WAR_SPEED = 1
 
 MAX_THREAT = 100.0
 # Threat added per second between waves, plus a little more for each war
-# good sold in the latest tick. The cap keeps the meter from filling too
-# fast. Starting a wave empties the meter.
-THREAT_PER_SECOND = 2.0
-THREAT_PER_WAR_UNIT = 0.05
-MAX_THREAT_PER_SECOND = 5.0
-
-# Waiting penalty: while the player waits between waves, the profit on
-# each sale shrinks by threat x this era's factor (era 1, 2, 3), so a full
-# meter costs 20%, 40%, or 60%. Penalty-reducing research and placed
-# artifacts shrink it (at most MAX_PENALTY_REDUCTION), and it is never
-# more than MAX_WAITING_PENALTY. Like sanctions, it only cuts profit, so a
-# sale always earns back UNIT_COST.
-ERA_PENALTY_PER_THREAT = [0.002, 0.004, 0.006]
-MAX_WAITING_PENALTY = 0.5
-MAX_PENALTY_REDUCTION = 0.75
+# good sold in the latest tick (capped). Starting a wave empties the meter.
+# Threat never cuts income. Instead, every threat point adds
+# THREAT_ATTACKERS attackers to the next wave (rounded down) when it
+# starts; any that don't fit under MAX_GENERATED_ATTACKERS add
+# THREAT_HP_PER_EXTRA to every attacker's HP instead.
+THREAT_PER_SECOND = 0.6
+THREAT_PER_WAR_UNIT = 0.01
+MAX_THREAT_PER_SECOND = 1.5
+THREAT_ATTACKERS = 0.06
+THREAT_HP_PER_EXTRA = 0.05
+# Civil defense research (once done) and two artifacts (once placed) slow
+# the threat meter by these fractions, at most MAX_THREAT_REDUCTION.
+MAX_THREAT_REDUCTION = 0.75
 HARD_HAT_ARTIFACT = "Hard Hat of Plausible Deniability"
 RADIO_ARTIFACT = "Propaganda Radio"
-# How much each research (once done) or artifact (once placed in the grid)
-# reduces the waiting penalty.
-THREAT_PENALTY_REDUCTIONS = {
+THREAT_GROWTH_REDUCTIONS = {
     SHELTER_RESEARCH: 0.25,
     SIREN_RESEARCH: 0.25,
     HARD_HAT_ARTIFACT: 0.15,
     RADIO_ARTIFACT: 0.25,
 }
+# When every attacker at one altitude is down, the damage left over there
+# hits the attackers at the other altitudes at SPILLOVER_FRACTION, split
+# evenly between the altitudes that still have targets (decision D1).
+SPILLOVER_FRACTION = 0.5
 
 # --- W2: air defense ---
 PAGE_WAR = "war"
@@ -774,8 +783,6 @@ BOSS_EXTRA_ATTACKERS = 5
 # Attacker HP grows by this fraction each wave; boss waves multiply it.
 WAVE_HP_GROWTH = 0.05
 BOSS_HP_MULTIPLIER = 1.5
-# How long the defenders have to destroy a wave, in real time.
-WAVE_DURATION_MS = 30000
 
 TOMAHOCK_NAME = 'BGM-190 "Tomahock" cruise missile'
 MIRV_NAME = '"Minuteguy" MIRV warhead'
@@ -887,7 +894,7 @@ CONFISCATION_OPINION_FRACTION = 0.25
 # defense (rounded down). The company is credited war goods sold for
 # them: this many per Ŧ1 of the equipment's price.
 DEFENSE_CONFISCATION_FRACTION = 0.2
-WAR_GOODS_PER_CONFISCATED_MONEY = 0.05
+CONTRIBUTION_PER_CONFISCATED_MONEY = 0.05
 
 # ---------------------------------------------------------------------------
 # Emails: the inbox and its catalog of templates
@@ -1056,8 +1063,9 @@ EMAIL_ROWS = [
      + "more and more of them sent by its friends abroad. You start each "
      + "wave yourself, with the button on the War page. The War page "
      + "also previews the next wave.\n"
-     + "- While you wait, the threat meter fills and cuts your profit. "
-     + "Starting a wave empties it. Selling war goods fills it faster.\n"
+     + "- While you wait, the threat meter fills, and the more threat, "
+     + "the more attackers join the next wave. Starting a wave empties "
+     + "it. Selling war goods fills it faster.\n"
      + "- Attackers fly high, medium, or low. Each defense is good at "
      + "some altitudes and useless at others. Imported defenses are "
      + "better, but the Government would rather you funded the domestic "
@@ -1065,8 +1073,10 @@ EMAIL_ROWS = [
      + "- Shoot down every attacker before the wave's timer runs out, or "
      + "the survivors destroy stock and equipment and cut production.\n"
      + "- Every " + str(BOSS_WAVE_EVERY) + "th wave is a boss wave. The "
-     + "front will not let you start it until you have sold enough war "
-     + "goods. Repel wave " + str(WAVE_COUNT) + " to win the war.\n"
+     + "front will not let you start it until your war contribution is "
+     + "high enough. Every war good sold adds to it, and every wave you "
+     + "repel makes war goods count (and earn) more. Repel wave "
+     + str(WAVE_COUNT) + " to win the war.\n"
      + "- Air defense is sold on the War page at any time, even "
      + "mid-wave.\n\n"
      + "I will be advising from the basement.\n\nJohn Johnson",
@@ -1077,7 +1087,7 @@ EMAIL_ROWS = [
      + "Under the Wartime Logistics Act, a portion of your property has "
      + "been reclassified as 'the State's'. This includes some of your "
      + "air defense, which the front needs more than your roof does. "
-     + "Its value has been credited to your war goods sold.\n\n"
+     + "Its value has been credited to your war contribution.\n\n"
      + "No action is required on your part. No action is possible on your "
      + "part. A receipt will be issued after the war, subject to the "
      + "outcome of the war.\n\n"
@@ -1337,6 +1347,7 @@ DEBUG_JUMP_CONFISCATION = "confiscation"
 DEBUG_JUMP_OPINION = "opinion"
 DEBUG_JUMP_UNLOCK = "unlock"
 DEBUG_JUMP_EVENT = "event"
+DEBUG_JUMP_CONTRIBUTION = "contribution"
 # Opinion added by the debug button.
 DEBUG_OPINION_AMOUNT = 50.0
 # Lifetime earnings that make every peacetime research appear.
@@ -1381,8 +1392,8 @@ ARTIFACT_ROWS = [
      "The axes are unlabeled, so the investors are thrilled."],
     ["🧿", "Eye of the Shift Supervisor", RARITY_RARE, 0.10,
      "Sees every bathroom break. Forgives none of them."],
-    # These two also shrink the war's waiting penalty while placed
-    # (THREAT_PENALTY_REDUCTIONS).
+    # These two also slow the war's threat meter while placed
+    # (THREAT_GROWTH_REDUCTIONS).
     ["🪖", HARD_HAT_ARTIFACT, RARITY_RARE, 0.02,
      "Protects against falling debris and follow-up questions."],
     ["📻", RADIO_ARTIFACT, RARITY_LEGENDARY, 0.10,
@@ -2210,6 +2221,9 @@ class State:
         research: Every research project and whether it is done.
         game_phase: One of the PHASE_ constants (peace, war, war over).
         war_goods_sold: War goods sold since the war started.
+        war_contribution: The war contribution that gates boss waves
+            (war goods sold, worth more after each wave won, plus
+            confiscated air defense).
         threat: How close the next enemy attack is, from 0 to MAX_THREAT.
         attackers: The attackers in the current wave (empty between waves).
         next_wave: The attackers of the next wave, generated when the
@@ -2271,6 +2285,7 @@ class State:
     research: list[Research]
     game_phase: str
     war_goods_sold: int
+    war_contribution: float
     threat: float
     attackers: list[Attacker]
     next_wave: list[Attacker]
@@ -2432,6 +2447,7 @@ def make_new_state() -> State:
         research=make_starting_research(),
         game_phase=PHASE_PEACE,
         war_goods_sold=0,
+        war_contribution=0.0,
         threat=0.0,
         attackers=[],
         next_wave=[],
@@ -3502,39 +3518,29 @@ def make_nearly_threatened_state() -> State:
     """Build the war State with the threat meter almost full.
 
     Returns:
-        The war State with the threat one point below full.
+        The war State with the threat half a point below full (one
+        second of threat growth fills it).
     """
     state = make_war_state()
-    state.threat = MAX_THREAT - 1
+    state.threat = MAX_THREAT - 0.5
     return state
 
 
-def make_waiting_state() -> State:
-    """Build the war State waiting before wave 1 with the meter half full.
-
-    Returns:
-        The war State with a threat of 50.
-    """
-    state = make_war_state()
-    state.threat = 50.0
-    return state
-
-
-def make_boss_ready_state(war_goods_sold: int) -> State:
+def make_boss_ready_state(war_contribution: float) -> State:
     """Build a briefed war State waiting before boss wave 10.
 
     Args:
-        war_goods_sold: War goods sold so far.
+        war_contribution: The war contribution so far.
 
     Returns:
-        A war State after wave 9 with a full threat meter and a stored
-        next wave (built from fixed rolls).
+        A war State after wave 9 with an empty threat meter (so starting
+        the wave adds no random attackers) and a stored next wave (built
+        from fixed rolls).
     """
     state = make_war_state()
     skip_briefing(state)
     state.wave_number = 9
-    state.threat = MAX_THREAT
-    state.war_goods_sold = war_goods_sold
+    state.war_contribution = war_contribution
     state.next_wave = build_wave(10, [0, 5, 9, 12])
     return state
 
@@ -3556,7 +3562,8 @@ def make_briefed_threat_state() -> State:
     """Build the nearly threatened war State after the War briefing.
 
     Returns:
-        A war State whose next tick fills the meter and starts wave 1.
+        A war State whose next tick fills the meter (no wave starts by
+        itself).
     """
     state = make_nearly_threatened_state()
     skip_briefing(state)
@@ -3736,12 +3743,12 @@ def expected_after_starting_boss() -> State:
     Returns:
         The boss-ready State, on the War page, fighting its stored wave.
     """
-    state = make_boss_ready_state(BOSS_WAR_GOODS[0])
+    state = make_boss_ready_state(CONTRIBUTION_GATES[0])
     state.current_page = PAGE_WAR
     state.wave_number = 10
     state.attackers = make_boss_ready_state(0).next_wave
     state.next_wave = []
-    state.wave_ms_left = wave_duration_ms()
+    state.wave_ms_left = wave_duration_ms(10)
     state.threat = 0.0
     state.news_feed = add_news(state.news_feed, wave_start_headline(
         10, len(state.attackers)))
@@ -4478,26 +4485,26 @@ assert_equal(confiscate_defenses([DefenseEquipment("S", "S", 100.0, 1.0, 1.0,
                                                    1.0, 10, False)]), 200.0)
 
 
-def confiscated_war_goods(value: float) -> int:
-    """Find the war goods sold credited for confiscated air defense.
+def confiscated_contribution(value: float) -> int:
+    """Find the war contribution credited for confiscated air defense.
 
     Args:
         value: The total price of the confiscated units.
 
     Returns:
-        WAR_GOODS_PER_CONFISCATED_MONEY per Ŧ1, rounded down.
+        CONTRIBUTION_PER_CONFISCATED_MONEY per Ŧ1, rounded down.
     """
-    return int(value * WAR_GOODS_PER_CONFISCATED_MONEY)
+    return int(value * CONTRIBUTION_PER_CONFISCATED_MONEY)
 
 
-assert_equal(confiscated_war_goods(2000.0),
-             int(2000 * WAR_GOODS_PER_CONFISCATED_MONEY))
+assert_equal(confiscated_contribution(2000.0),
+             int(2000 * CONTRIBUTION_PER_CONFISCATED_MONEY))
 
 
 def confiscate(state: State) -> None:
     """Take a share of money and air defense, and send the notice.
 
-    The company is credited war goods sold for the air defense taken.
+    The company's war contribution is credited for the air defense taken.
 
     Args:
         state: The game state to update.
@@ -4505,12 +4512,12 @@ def confiscate(state: State) -> None:
     amount = state.money * confiscation_fraction(state.government_opinion,
                                                  state.companies)
     state.money = state.money - amount
-    credit = confiscated_war_goods(confiscate_defenses(state.defenses))
-    state.war_goods_sold = state.war_goods_sold + credit
+    credit = confiscated_contribution(confiscate_defenses(state.defenses))
+    state.war_contribution = state.war_contribution + credit
     state.news_feed = add_news(
         state.news_feed, "The Government 'borrows' " + CURRENCY_SYMBOL
         + str(round(amount)) + " and some air defense for the war effort ("
-        + "+" + str(credit) + " war goods credited).")
+        + "+" + str(credit) + " war contribution credited).")
     send_email(state, EMAIL_CONFISCATION)
 
 
@@ -4543,11 +4550,11 @@ assert_equal(round(state_after_confiscation(make_new_state()).money, 2),
              STARTING_MONEY * 0.85)
 assert_equal(state_after_confiscation(make_new_state()).inbox[0].key,
              EMAIL_CONFISCATION)
-# 2 of 10 SAMs are taken and credited as war goods.
+# 2 of 10 SAMs are taken and credited as war contribution.
 assert_equal(state_after_confiscation(make_armed_state()).defenses[4].owned,
              8)
-assert_equal(state_after_confiscation(make_armed_state()).war_goods_sold,
-             confiscated_war_goods(2 * DEFENSE_ROWS[4][2]))
+assert_equal(state_after_confiscation(make_armed_state()).war_contribution,
+             float(confiscated_contribution(2 * DEFENSE_ROWS[4][2])))
 
 
 # ---------------------------------------------------------------------------
@@ -5029,26 +5036,30 @@ assert_equal(war_units_sold(10, make_war_state().goods_types), 5)
 assert_equal(war_units_sold(10, make_new_state().goods_types), 0)
 
 
-def threat_per_second(war_units: int) -> float:
+def threat_per_second(war_units: int, reduction: float) -> float:
     """Calculate how fast the threat meter fills.
 
     Args:
         war_units: War goods sold in the latest tick.
+        reduction: The threat_growth_reduction fraction.
 
     Returns:
-        Threat points per second, capped, times DEBUG_WAR_SPEED.
+        Threat points per second, capped, shrunk by the reduction, and
+        times DEBUG_WAR_SPEED.
     """
     rate = THREAT_PER_SECOND + war_units * THREAT_PER_WAR_UNIT
     if rate > MAX_THREAT_PER_SECOND:
         rate = MAX_THREAT_PER_SECOND
-    return rate * DEBUG_WAR_SPEED
+    return rate * (1 - reduction) * DEBUG_WAR_SPEED
 
 
-assert_equal(threat_per_second(0), THREAT_PER_SECOND * DEBUG_WAR_SPEED)
-assert_equal(threat_per_second(20),
-             (THREAT_PER_SECOND + 1.0) * DEBUG_WAR_SPEED)
-assert_equal(threat_per_second(100000),
+assert_equal(threat_per_second(0, 0.0), THREAT_PER_SECOND * DEBUG_WAR_SPEED)
+assert_equal(round(threat_per_second(20, 0.0), 2),
+             round((THREAT_PER_SECOND + 0.2) * DEBUG_WAR_SPEED, 2))
+assert_equal(threat_per_second(100000, 0.0),
              MAX_THREAT_PER_SECOND * DEBUG_WAR_SPEED)
+assert_equal(threat_per_second(100000, 0.5),
+             MAX_THREAT_PER_SECOND * 0.5 * DEBUG_WAR_SPEED)
 
 
 def add_threat(threat: float, per_second: float, interval_ms: int) -> float:
@@ -5105,8 +5116,8 @@ def era_for_wave(wave_number: int) -> int:
     era = (wave_number - 1) // WAVES_PER_ERA + 1
     if era < 1:
         return 1
-    if era > len(ERA_PENALTY_PER_THREAT):
-        return len(ERA_PENALTY_PER_THREAT)
+    if era > len(ERA_WAVE_DURATION_MS):
+        return len(ERA_WAVE_DURATION_MS)
     return era
 
 
@@ -5116,23 +5127,82 @@ assert_equal(era_for_wave(11), 2)
 assert_equal(era_for_wave(WAVE_COUNT), 3)
 
 
-def boss_requirement(wave_number: int) -> int:
-    """Find the war goods sold needed before a wave can be started.
+def contribution_gate(wave_number: int) -> float:
+    """Find the war contribution needed before a wave can be started.
 
     Args:
         wave_number: The wave's number, starting at 1.
 
     Returns:
-        This era's BOSS_WAR_GOODS for a boss wave, otherwise 0.
+        The wave's CONTRIBUTION_GATES entry, or 0 if it has no gate.
     """
-    if not is_boss_wave(wave_number):
-        return 0
-    return BOSS_WAR_GOODS[era_for_wave(wave_number) - 1]
+    for index in range(len(CONTRIBUTION_GATE_WAVES)):
+        if CONTRIBUTION_GATE_WAVES[index] == wave_number:
+            return CONTRIBUTION_GATES[index]
+    return 0
 
 
-assert_equal(boss_requirement(9), 0)
-assert_equal(boss_requirement(10), BOSS_WAR_GOODS[0])
-assert_equal(boss_requirement(30), BOSS_WAR_GOODS[2])
+assert_equal(contribution_gate(9), 0)
+assert_equal(contribution_gate(10), CONTRIBUTION_GATES[0])
+assert_equal(contribution_gate(30), CONTRIBUTION_GATES[2])
+assert_equal(contribution_gate(31), CONTRIBUTION_GATES[3])
+
+
+def next_contribution_gate(wave_number: int) -> float:
+    """Find the next contribution gate after the waves already started.
+
+    Args:
+        wave_number: The number of waves started so far.
+
+    Returns:
+        The gate of the first gated wave after wave_number, or 0 if none
+        is left.
+    """
+    for index in range(len(CONTRIBUTION_GATE_WAVES)):
+        if CONTRIBUTION_GATE_WAVES[index] > wave_number:
+            return CONTRIBUTION_GATES[index]
+    return 0
+
+
+assert_equal(next_contribution_gate(0), CONTRIBUTION_GATES[0])
+assert_equal(next_contribution_gate(10), CONTRIBUTION_GATES[1])
+assert_equal(next_contribution_gate(31), 0)
+
+
+def wave_bonus(waves_defended: int) -> float:
+    """Find the bonus earned by repelling waves.
+
+    It multiplies the contribution of each war good sold and raises the
+    income from war goods.
+
+    Args:
+        waves_defended: How many waves have been repelled.
+
+    Returns:
+        WAVE_WIN_BONUS per wave repelled, as a fraction.
+    """
+    return waves_defended * WAVE_WIN_BONUS
+
+
+assert_equal(wave_bonus(0), 0.0)
+assert_equal(round(wave_bonus(10), 2), 0.3)
+
+
+def contribution_for_sales(war_units: int, waves_defended: int) -> float:
+    """Find the war contribution that some war goods sold add.
+
+    Args:
+        war_units: War goods sold.
+        waves_defended: How many waves have been repelled.
+
+    Returns:
+        1 x (1 + wave bonus) per war good.
+    """
+    return war_units * (1 + wave_bonus(waves_defended))
+
+
+assert_equal(contribution_for_sales(10, 0), 10.0)
+assert_equal(round(contribution_for_sales(10, 10), 2), 13.0)
 
 
 def attacker_count(wave_number: int) -> int:
@@ -5455,94 +5525,165 @@ assert_equal(spawner_wave_after(10.0, 3000)[0].spawn_ms_left, 2000)
 assert_equal(len(spawner_wave_after(0.0, 1000)), 1)
 
 
-def wave_duration_ms() -> int:
+def wave_duration_ms(wave_number: int) -> int:
     """Find how long a wave lasts, sped up by DEBUG_WAR_SPEED.
 
+    Args:
+        wave_number: The wave's number, starting at 1.
+
     Returns:
-        The wave length in milliseconds.
+        Its era's ERA_WAVE_DURATION_MS, in milliseconds.
     """
-    return WAVE_DURATION_MS // DEBUG_WAR_SPEED
+    return ERA_WAVE_DURATION_MS[era_for_wave(wave_number) - 1] // \
+        DEBUG_WAR_SPEED
 
 
-assert_equal(wave_duration_ms(), WAVE_DURATION_MS // DEBUG_WAR_SPEED)
+assert_equal(wave_duration_ms(1), ERA_WAVE_DURATION_MS[0] // DEBUG_WAR_SPEED)
+assert_equal(wave_duration_ms(21),
+             ERA_WAVE_DURATION_MS[2] // DEBUG_WAR_SPEED)
 
 
-def penalty_reduction(research: list[Research],
-                      artifacts: list[Artifact]) -> float:
-    """Add up how much research and placed artifacts shrink the penalty.
+def threat_growth_reduction(research: list[Research],
+                            artifacts: list[Artifact]) -> float:
+    """Add up how much research and placed artifacts slow the threat.
 
     Args:
         research: Every research project.
         artifacts: The player's artifacts (only placed ones count).
 
     Returns:
-        The reduction as a fraction, at most MAX_PENALTY_REDUCTION.
+        The reduction as a fraction, at most MAX_THREAT_REDUCTION.
     """
     total = 0.0
     for project in research:
-        if project.is_done and project.name in THREAT_PENALTY_REDUCTIONS:
-            total = total + THREAT_PENALTY_REDUCTIONS[project.name]
+        if project.is_done and project.name in THREAT_GROWTH_REDUCTIONS:
+            total = total + THREAT_GROWTH_REDUCTIONS[project.name]
     for artifact in artifacts:
         is_placed = artifact.slot != NOT_PLACED
-        if is_placed and artifact.name in THREAT_PENALTY_REDUCTIONS:
-            total = total + THREAT_PENALTY_REDUCTIONS[artifact.name]
-    return min(total, MAX_PENALTY_REDUCTION)
+        if is_placed and artifact.name in THREAT_GROWTH_REDUCTIONS:
+            total = total + THREAT_GROWTH_REDUCTIONS[artifact.name]
+    return min(total, MAX_THREAT_REDUCTION)
 
 
-assert_equal(penalty_reduction(make_new_state().research, []), 0.0)
+assert_equal(threat_growth_reduction(make_new_state().research, []), 0.0)
 # Done research counts; an artifact counts only once it is placed.
-assert_equal(penalty_reduction(
+assert_equal(threat_growth_reduction(
     [make_test_research(SHELTER_RESEARCH, "", True)],
     [make_test_artifact(RADIO_ARTIFACT, 0.1, 1, NOT_PLACED)]), 0.25)
-assert_equal(penalty_reduction(
+assert_equal(threat_growth_reduction(
     [make_test_research(SHELTER_RESEARCH, "", True)],
     [make_test_artifact(RADIO_ARTIFACT, 0.1, 1, 0)]), 0.5)
 
 
-def waiting_penalty(threat: float, era: int, reduction: float) -> float:
-    """Calculate the share of profit lost while waiting between waves.
+def threat_extra_attackers(threat: float, wave_size: int) -> list[int]:
+    """Split the threat's extra attackers into added ones and overflow.
 
     Args:
         threat: The threat meter, from 0 to MAX_THREAT.
-        era: The era of the next wave, from 1 to 3.
-        reduction: The penalty_reduction fraction.
+        wave_size: How many attackers the wave already has.
 
     Returns:
-        The fraction of profit lost, at most MAX_WAITING_PENALTY.
+        [attackers added, attackers that don't fit]. Those that don't fit
+        under MAX_GENERATED_ATTACKERS raise HP instead.
     """
-    penalty = threat * ERA_PENALTY_PER_THREAT[era - 1] * (1 - reduction)
-    return min(penalty, MAX_WAITING_PENALTY)
+    extra = int(threat * THREAT_ATTACKERS)
+    room = max(0, MAX_GENERATED_ATTACKERS - wave_size)
+    added = min(extra, room)
+    return [added, extra - added]
 
 
-assert_equal(waiting_penalty(0.0, 1, 0.0), 0.0)
-assert_equal(round(waiting_penalty(MAX_THREAT, 1, 0.0), 2), 0.2)
-assert_equal(round(waiting_penalty(MAX_THREAT, 2, 0.5), 2), 0.2)
-assert_equal(waiting_penalty(MAX_THREAT, 3, 0.0), MAX_WAITING_PENALTY)
+assert_equal(threat_extra_attackers(0.0, 3), [0, 0])
+assert_equal(threat_extra_attackers(MAX_THREAT, 3), [6, 0])
+assert_equal(threat_extra_attackers(MAX_THREAT,
+                                    MAX_GENERATED_ATTACKERS - 2), [2, 4])
 
 
-def current_waiting_penalty(state: State) -> float:
-    """Find the waiting penalty on the company's profit right now.
-
-    Starting a wave empties the threat meter, so the penalty is 0 during
-    a wave. It is also 0 outside the war.
+def threat_preview_text(threat: float, wave_size: int) -> str:
+    """Describe what the threat adds to the next wave if it starts now.
 
     Args:
-        state: The current game state.
+        threat: The threat meter, from 0 to MAX_THREAT.
+        wave_size: How many attackers the next wave already has.
 
     Returns:
-        The fraction of profit lost.
+        Text like "+3 attackers" or "+2 attackers, +20% HP".
     """
-    if state.game_phase != PHASE_WAR:
-        return 0.0
-    era = era_for_wave(min(state.wave_number + 1, WAVE_COUNT))
-    return waiting_penalty(state.threat, era,
-                           penalty_reduction(state.research,
-                                             state.owned_artifacts))
+    split = threat_extra_attackers(threat, wave_size)
+    text = "+" + str(split[0]) + " attackers"
+    if split[1] > 0:
+        text = (text + ", +"
+                + str(round(split[1] * THREAT_HP_PER_EXTRA * 100)) + "% HP")
+    return text
 
 
-assert_equal(current_waiting_penalty(make_new_state()), 0.0)
-# Threat 50 before wave 1 (era 1): 50 x 0.002 = 10%.
-assert_equal(round(current_waiting_penalty(make_waiting_state()), 2), 0.1)
+assert_equal(threat_preview_text(MAX_THREAT, 3), "+6 attackers")
+assert_equal(threat_preview_text(MAX_THREAT, MAX_GENERATED_ATTACKERS - 2),
+             "+2 attackers, +20% HP")
+
+
+def roll_extra_choices(wave_number: int, count: int) -> list[int]:
+    """Randomly roll one weighted pick for each extra threat attacker.
+
+    Uses randomness, so it has no unit test (add_threat_attackers is
+    tested with hand-picked rolls).
+
+    Args:
+        wave_number: The wave's number, starting at 1.
+        count: How many extra attackers to roll.
+
+    Returns:
+        count rolls, each from 0 up to the era's total pick weight.
+    """
+    total = total_pick_weight(attacker_rows_for_era(era_for_wave(wave_number)))
+    rolls = []
+    for index in range(count):
+        rolls.append(random.randint(0, total - 1))
+    return rolls
+
+
+def add_threat_attackers(attackers: list[Attacker], wave_number: int,
+                         rolls: list[int], overflow: int) -> None:
+    """Add the threat's extra attackers to a wave and toughen it.
+
+    Args:
+        attackers: The wave's attackers (the new ones are added here).
+        wave_number: The wave's number, starting at 1.
+        rolls: One weighted roll per extra attacker.
+        overflow: Extra attackers that didn't fit; each adds
+            THREAT_HP_PER_EXTRA to every attacker's HP.
+    """
+    rows = attacker_rows_for_era(era_for_wave(wave_number))
+    hp_multiplier = wave_hp_multiplier(wave_number)
+    for roll in rolls:
+        row = rows[pick_row_index(rows, roll)]
+        attackers.append(make_attacker(row, len(attackers), hp_multiplier))
+    if overflow > 0:
+        boost = 1 + overflow * THREAT_HP_PER_EXTRA
+        for attacker in attackers:
+            attacker.max_hp = float(round(attacker.max_hp * boost))
+            attacker.hp = attacker.max_hp
+
+
+def wave_after_threat(rolls: list[int], overflow: int) -> list[Attacker]:
+    """Add threat attackers to a one-drone wave 1 (for tests).
+
+    Args:
+        rolls: One weighted roll per extra attacker.
+        overflow: Extra attackers that didn't fit.
+
+    Returns:
+        The test wave after add_threat_attackers.
+    """
+    attackers = build_wave(1, [0])
+    add_threat_attackers(attackers, 1, rolls, overflow)
+    return attackers
+
+
+assert_equal(len(wave_after_threat([0, 12], 0)), 3)
+assert_equal(wave_after_threat([0, 12], 0)[2].name,
+             '"Storm Shadoe" cruise missile')
+# Two that didn't fit: every attacker gets +10% HP (30 -> 33).
+assert_equal(wave_after_threat([], 2)[0].hp, 33.0)
 
 
 def defense_dps(defense: DefenseEquipment, altitude: str) -> float:
@@ -5589,21 +5730,25 @@ assert_equal(total_dps(make_new_state().defenses, ALTITUDE_HIGH), 0.0)
 
 
 def damage_attackers(attackers: list[Attacker], altitude: str,
-                     damage: float) -> None:
+                     damage: float) -> float:
     """Hit the first living attacker at an altitude, carrying over leftovers.
 
     Args:
         attackers: The wave's attackers.
         altitude: The altitude this damage can reach.
         damage: The damage to deal this tick.
+
+    Returns:
+        The damage left over once every attacker there is down.
     """
     for attacker in attackers:
         if damage <= 0:
-            return
+            return 0.0
         if attacker.altitude == altitude and attacker.hp > 0:
             hit = min(attacker.hp, damage)
             attacker.hp = attacker.hp - hit
             damage = damage - hit
+    return damage
 
 
 def attackers_after_damage(damage: float) -> list[Attacker]:
@@ -5647,6 +5792,50 @@ def enemy_hp(attackers: list[Attacker], altitude: str) -> float:
 
 
 assert_equal(enemy_hp(attackers_after_damage(15.0), ALTITUDE_LOW), 5.0)
+
+
+def spill_damage(attackers: list[Attacker], leftovers: list[float]) -> None:
+    """Send leftover damage to the other altitudes at SPILLOVER_FRACTION.
+
+    Each altitude's leftover (only there once all its attackers are down)
+    is shrunk to SPILLOVER_FRACTION and split evenly between the other
+    altitudes that still have living attackers.
+
+    Args:
+        attackers: The wave's attackers.
+        leftovers: Leftover damage for each of ALTITUDES, in order.
+    """
+    for index in range(len(ALTITUDES)):
+        targets = []
+        for other in ALTITUDES:
+            if other != ALTITUDES[index] and enemy_hp(attackers, other) > 0:
+                targets.append(other)
+        if leftovers[index] > 0 and len(targets) > 0:
+            share = leftovers[index] * SPILLOVER_FRACTION / len(targets)
+            for target in targets:
+                damage_attackers(attackers, target, share)
+
+
+def attackers_after_spill(high_leftover: float) -> list[Attacker]:
+    """Spill high altitude leftovers onto a small test wave.
+
+    Args:
+        high_leftover: Damage left over at high altitude.
+
+    Returns:
+        The test wave (10 HP low, 50 HP high, 10 HP low) after the spill.
+    """
+    attackers = attackers_after_damage(0.0)
+    attackers[1].hp = 0.0
+    spill_damage(attackers, [high_leftover, 0.0, 0.0])
+    return attackers
+
+
+# 20 left over at high altitude: 10 reaches the low drones (no medium
+# attackers), killing the first one.
+assert_equal(attackers_after_spill(20.0)[0].hp, 0.0)
+assert_equal(attackers_after_spill(20.0)[2].hp, 10.0)
+assert_equal(attackers_after_spill(0.0)[0].hp, 10.0)
 
 
 def count_survivors(attackers: list[Attacker]) -> int:
@@ -5727,10 +5916,11 @@ def wave_blocker(state: State) -> str:
                 + str(int(BRIEFING_THREAT)) + "% threat.")
     if is_email_unread(state.inbox, EMAIL_FIRST_WAVE):
         return "Read the air defense briefing in your Inbox first."
-    needed = boss_requirement(state.wave_number + 1)
-    if state.war_goods_sold < needed:
-        return ("Boss wave: sell " + str(needed) + " war goods first ("
-                + str(state.war_goods_sold) + " so far).")
+    needed = contribution_gate(state.wave_number + 1)
+    if state.war_contribution < needed:
+        return ("Boss wave: raise the war contribution to " + str(needed)
+                + " first (" + str(int(state.war_contribution))
+                + " so far).")
     return ""
 
 
@@ -5741,9 +5931,9 @@ assert_equal(wave_blocker(make_war_state()),
 assert_equal(wave_blocker(make_unbriefed_war_state()),
              "Read the air defense briefing in your Inbox first.")
 assert_equal(wave_blocker(make_boss_ready_state(0)),
-             "Boss wave: sell " + str(BOSS_WAR_GOODS[0])
-             + " war goods first (0 so far).")
-assert_equal(wave_blocker(make_boss_ready_state(BOSS_WAR_GOODS[0])), "")
+             "Boss wave: raise the war contribution to "
+             + str(CONTRIBUTION_GATES[0]) + " first (0 so far).")
+assert_equal(wave_blocker(make_boss_ready_state(CONTRIBUTION_GATES[0])), "")
 
 
 def wave_start_headline(wave_number: int, count: int) -> str:
@@ -5773,17 +5963,22 @@ assert_equal("BOSS Wave 10/" in wave_start_headline(10, 13), True)
 def start_wave(state: State) -> None:
     """Start the stored next wave and empty the threat meter.
 
-    If no next wave is stored yet, one is generated first (randomly).
+    If no next wave is stored yet, one is generated first (randomly). The
+    threat adds extra attackers (randomly picked) or HP first.
 
     Args:
         state: The game state to update.
     """
     if len(state.next_wave) == 0:
         generate_next_wave(state)
-    state.wave_number = state.wave_number + 1
+    number = state.wave_number + 1
+    split = threat_extra_attackers(state.threat, len(state.next_wave))
+    add_threat_attackers(state.next_wave, number,
+                         roll_extra_choices(number, split[0]), split[1])
+    state.wave_number = number
     state.attackers = state.next_wave
     state.next_wave = []
-    state.wave_ms_left = wave_duration_ms()
+    state.wave_ms_left = wave_duration_ms(number)
     state.threat = 0.0
     state.news_feed = add_news(state.news_feed, wave_start_headline(
         state.wave_number, len(state.attackers)))
@@ -5981,17 +6176,21 @@ def end_wave(state: State) -> None:
 def run_wave(state: State, interval_ms: int) -> None:
     """Fight the current wave for one tick.
 
-    Each altitude's total damage this tick hits that altitude's attackers.
-    Then living spawners count down and may add attackers. The wave ends
-    when all are shot down or its time runs out.
+    Each altitude's total damage this tick hits that altitude's attackers;
+    damage left over where every attacker is down spills to the other
+    altitudes (spill_damage). Then living spawners count down and may
+    add attackers. The wave ends when all are shot down or its time runs
+    out.
 
     Args:
         state: The game state to update.
         interval_ms: The length of one tick in milliseconds.
     """
+    leftovers = []
     for altitude in ALTITUDES:
         damage = total_dps(state.defenses, altitude) * interval_ms / 1000
-        damage_attackers(state.attackers, altitude, damage)
+        leftovers.append(damage_attackers(state.attackers, altitude, damage))
+    spill_damage(state.attackers, leftovers)
     run_spawners(state.attackers, interval_ms,
                  wave_hp_multiplier(state.wave_number))
     state.wave_ms_left = state.wave_ms_left - interval_ms
@@ -6043,7 +6242,7 @@ assert_equal(state_after_wave_tick(make_wave_state()).money, STARTING_MONEY)
 
 
 def run_intermission(state: State, war_units: int, interval_ms: int) -> None:
-    """Fill the threat meter between waves (raising the waiting penalty).
+    """Fill the threat meter between waves (adding to the next wave).
 
     The air defense briefing email is sent once the meter reaches
     BRIEFING_THREAT. Waves never start on their own: the player starts
@@ -6055,7 +6254,10 @@ def run_intermission(state: State, war_units: int, interval_ms: int) -> None:
         interval_ms: The length of one tick in milliseconds.
     """
     old_threat = state.threat
-    state.threat = add_threat(old_threat, threat_per_second(war_units),
+    reduction = threat_growth_reduction(state.research,
+                                        state.owned_artifacts)
+    state.threat = add_threat(old_threat,
+                              threat_per_second(war_units, reduction),
                               interval_ms)
     if state.threat >= BRIEFING_THREAT:
         send_email(state, EMAIL_FIRST_WAVE)
@@ -6193,6 +6395,9 @@ def run_war_economy(state: State, interval_ms: int) -> None:
         war_units = war_units_sold(state.goods_sold_last_tick,
                                    state.goods_types)
         state.war_goods_sold = state.war_goods_sold + war_units
+        state.war_contribution = (state.war_contribution
+                                  + contribution_for_sales(
+                                      war_units, state.waves_defended))
         state.raid_ms_left = max(0, state.raid_ms_left - interval_ms)
         if is_wave_active(state):
             run_wave(state, interval_ms)
@@ -6233,8 +6438,10 @@ assert_equal(len(state_after_war_economy(
     make_war_imminent_state()).next_wave), attacker_count(1))
 # During the war: 5 of 10 units were war goods, and the threat fills.
 assert_equal(state_after_war_economy(make_war_state()).war_goods_sold, 5)
+assert_equal(state_after_war_economy(make_war_state()).war_contribution,
+             5.0)
 assert_equal(state_after_war_economy(make_war_state()).threat,
-             threat_per_second(5))
+             threat_per_second(5, 0.0))
 # The meter tops out at MAX_THREAT and the sirens headline is posted once.
 assert_equal(state_after_war_economy(make_nearly_threatened_state()).threat,
              MAX_THREAT)
@@ -6714,17 +6921,15 @@ def profit_multiplier(state: State) -> float:
         state: The current game state.
 
     Returns:
-        The sanctions multiplier times what the war's waiting penalty
-        leaves (1.0 in peace).
+        The sanctions multiplier (1.0 in peace).
     """
-    return (sanctions_multiplier(state.research, state.game_phase)
-            * (1 - current_waiting_penalty(state)))
+    return sanctions_multiplier(state.research, state.game_phase)
 
 
 assert_equal(profit_multiplier(make_new_state()), 1.0)
-# Sanctions (0.2) and a 10% waiting penalty: 0.2 x 0.9.
-assert_equal(round(profit_multiplier(make_waiting_state()), 2),
-             round(SANCTIONS_INCOME_MULTIPLIER * 0.9, 2))
+# In wartime, only sanctions cut the profit.
+assert_equal(profit_multiplier(make_war_state()),
+             SANCTIONS_INCOME_MULTIPLIER)
 
 
 # ---------------------------------------------------------------------------
@@ -7074,6 +7279,8 @@ assert_equal(round(goods_income_bonus(
 def total_goods_income_bonus(state: State) -> float:
     """Add up the income bonus of every goods type being sold.
 
+    Each war goods type also earns the wave bonus (wave_bonus).
+
     Args:
         state: The current game state.
 
@@ -7085,6 +7292,8 @@ def total_goods_income_bonus(state: State) -> float:
         if goods.is_selling:
             total = total + goods_income_bonus(
                 goods, state.research, state.companies, state.game_phase)
+            if goods.is_war_good:
+                total = total + wave_bonus(state.waves_defended)
     return total
 
 
@@ -8937,9 +9146,9 @@ def describe_research_effect(project: Research) -> str:
                 + " profit under sanctions, ")
     if project.name == PARALLEL_IMPORTS:
         text = text + "sanctioned goods can be sold, "
-    if project.name in THREAT_PENALTY_REDUCTIONS:
-        text = (text + percent_text(-THREAT_PENALTY_REDUCTIONS[project.name])
-                + " waiting penalty, ")
+    if project.name in THREAT_GROWTH_REDUCTIONS:
+        text = (text + percent_text(-THREAT_GROWTH_REDUCTIONS[project.name])
+                + " threat growth, ")
     if project.category == CATEGORY_SPEED:
         text = text + "faster ticks, "
     if project.name == PRIVATE_SECURITY:
@@ -9445,7 +9654,7 @@ def bonus_summary_lines(state: State) -> list[list[str]]:
     Returns:
         One [label, effects] pair per group that has an effect: goods,
         research, artifacts, acquisitions, policies, the running event,
-        and in wartime the sanctions, waiting penalty, and Government
+        and in wartime the sanctions, waves repelled, and Government
         supply, plus bailout upkeep.
     """
     lines = []
@@ -9475,10 +9684,10 @@ def bonus_summary_lines(state: State) -> list[list[str]]:
         multiplier = sanctions_multiplier(state.research, state.game_phase)
         add_summary_line(lines, "🚫 Sanctions",
                          [percent_text(multiplier - 1) + " profit"])
-        penalty = current_waiting_penalty(state)
-        if penalty > 0:
-            add_summary_line(lines, "📉 Waiting for the next wave",
-                             [percent_text(-penalty) + " profit"])
+        if state.waves_defended > 0:
+            add_summary_line(lines, "🎖️ Waves repelled",
+                             [percent_text(wave_bonus(state.waves_defended))
+                              + " war goods income"])
         if state.supplies_government:
             add_summary_line(lines, "🏛️ Supplying the Government",
                              [str(GOVERNMENT_SUPPLY_UNITS_PER_TICK)
@@ -9544,13 +9753,14 @@ def threat_text(state: State) -> str:
         Text like "40% (+2.5/s)".
     """
     war_units = war_units_sold(state.goods_sold_last_tick, state.goods_types)
-    rate = threat_per_second(war_units)
+    rate = threat_per_second(war_units, threat_growth_reduction(
+        state.research, state.owned_artifacts))
     return (str(int(state.threat * 100 // MAX_THREAT)) + "% (+"
             + str(round(rate, 1)) + "/s)")
 
 
 assert_equal(threat_text(make_nearly_threatened_state()),
-             "99% (+" + str(round(threat_per_second(5), 1)) + "/s)")
+             "99% (+" + str(round(threat_per_second(5, 0.0), 1)) + "/s)")
 
 
 def build_research_chips(state: State) -> list[Div]:
@@ -9724,30 +9934,6 @@ assert_equal(build_opinion_chips(make_war_state()),
              [build_opinion_chip(make_war_state())])
 
 
-def build_penalty_chip(state: State) -> Div:
-    """Build the chip showing the waiting penalty on profit.
-
-    Args:
-        state: The current game state.
-
-    Returns:
-        A "📉 Waiting penalty" chip, in the warning color when above 0.
-    """
-    penalty = current_waiting_penalty(state)
-    if penalty > 0:
-        return build_chip("📉 Waiting penalty",
-                          percent_text(-penalty) + " profit", "chip warn")
-    return build_chip("📉 Waiting penalty", "none", "chip")
-
-
-assert_equal(build_penalty_chip(make_war_state()),
-             build_chip("📉 Waiting penalty", "none", "chip"))
-assert_equal(build_penalty_chip(make_waiting_state()),
-             build_chip("📉 Waiting penalty",
-                        percent_text(-current_waiting_penalty(
-                            make_waiting_state())) + " profit", "chip warn"))
-
-
 def build_war_chips(state: State) -> list[Div]:
     """Build the war chips shown on every page once the war starts.
 
@@ -9755,7 +9941,7 @@ def build_war_chips(state: State) -> list[Div]:
         state: The current game state.
 
     Returns:
-        The threat and war goods chips (none during peace).
+        The threat and war contribution chips (none during peace).
     """
     if not is_wartime(state.game_phase):
         return []
@@ -9766,14 +9952,13 @@ def build_war_chips(state: State) -> list[Div]:
                                     "chip warn"))
         else:
             chips.append(build_chip("⚠️ Threat", threat_text(state), "chip"))
-        chips.append(build_penalty_chip(state))
-    chips.append(build_chip("War goods sold", str(state.war_goods_sold),
-                            "chip"))
+    chips.append(build_chip("🎖️ War contribution",
+                            str(int(state.war_contribution)), "chip"))
     return chips
 
 
 assert_equal(build_war_chips(make_new_state()), [])
-assert_equal(len(build_war_chips(make_war_state())), 3)
+assert_equal(len(build_war_chips(make_war_state())), 2)
 
 
 def wave_status_text(state: State) -> str:
@@ -9795,13 +9980,14 @@ def wave_status_text(state: State) -> str:
     if is_email_unread(state.inbox, EMAIL_FIRST_WAVE):
         return "Read your Inbox"
     if wave_blocker(state) != "":
-        return "Sell more war goods"
+        return "Raise war contribution"
     return "Wave " + str(state.wave_number + 1) + " ready to start"
 
 
 assert_equal(wave_status_text(make_unbriefed_war_state()), "Read your Inbox")
-assert_equal(wave_status_text(make_boss_ready_state(0)), "Sell more war goods")
-assert_equal(wave_status_text(make_boss_ready_state(BOSS_WAR_GOODS[0])),
+assert_equal(wave_status_text(make_boss_ready_state(0)),
+             "Raise war contribution")
+assert_equal(wave_status_text(make_boss_ready_state(CONTRIBUTION_GATES[0])),
              "Wave 10 ready to start")
 assert_equal(wave_status_text(make_wave_state()),
              "Wave 1/" + str(WAVE_COUNT) + " · 1s left")
@@ -9908,7 +10094,8 @@ assert_equal(spawn_note(make_spawner_wave(1.0, 8000)),
 def build_preview_card(state: State) -> Div:
     """Build the preview of the stored next wave, shown between waves.
 
-    For a boss wave it also shows the war goods requirement and progress.
+    It shows what the threat would add if the wave started now, and for
+    a boss wave the war contribution gate and progress.
 
     Args:
         state: The current game state.
@@ -9929,11 +10116,15 @@ def build_preview_card(state: State) -> Div:
     note = spawn_note(state.next_wave)
     if note != "":
         rows.append(Div(note, classes="muted"))
-    needed = boss_requirement(number)
+    rows.append(Div(Span("⚠️ From threat"),
+                    Span(threat_preview_text(state.threat,
+                                             len(state.next_wave))),
+                    classes="list-row"))
+    needed = contribution_gate(number)
     if needed > 0:
-        rows.append(Div(Span("War goods needed to start"),
-                        Span(str(min(state.war_goods_sold, needed)) + " / "
-                             + str(needed)), classes="list-row"))
+        rows.append(Div(Span("🎖️ War contribution needed"),
+                        Span(str(int(min(state.war_contribution, needed)))
+                             + " / " + str(needed)), classes="list-row"))
     return Div(build_card_head(title, []), Div(rows, classes="scroll-list"),
                classes="card")
 
@@ -10187,8 +10378,9 @@ def build_wave_controls() -> Div:
         The Command Post card.
     """
     return Div(build_card_head("🎖️ Command Post", []),
-               Div("Starting a wave empties the threat meter and ends the "
-                   + "waiting penalty.", classes="muted"),
+               Div("Starting a wave empties the threat meter. The longer "
+                   + "you wait, the more attackers join the next wave.",
+                   classes="muted"),
                Div(Button("🚨 Start the next wave", "start_next_wave"),
                    classes="button-row"),
                classes="card")
@@ -11915,7 +12107,7 @@ def start_next_wave(state: State) -> Page:
     return war_page(state)
 
 
-assert_equal(start_next_wave(make_boss_ready_state(BOSS_WAR_GOODS[0])),
+assert_equal(start_next_wave(make_boss_ready_state(CONTRIBUTION_GATES[0])),
              make_expected_war_page(expected_after_starting_boss()))
 # Not enough war goods for the boss wave: nothing changes.
 assert_equal(start_next_wave(make_boss_ready_state(0)),
@@ -12509,6 +12701,10 @@ def apply_debug_jump(state: State, target: str) -> State:
         debug_unlock_everything(state)
     elif target == DEBUG_JUMP_EVENT:
         debug_start_event(state)
+    elif target == DEBUG_JUMP_CONTRIBUTION:
+        state.war_contribution = max(state.war_contribution,
+                                     next_contribution_gate(
+                                         state.wave_number))
     return state
 
 
@@ -12521,6 +12717,9 @@ assert_equal(apply_debug_jump(make_new_state(), DEBUG_JUMP_WAR).game_phase,
              PHASE_WAR)
 assert_equal(apply_debug_jump(make_war_state(), DEBUG_JUMP_THREAT).threat,
              MAX_THREAT - 1)
+assert_equal(apply_debug_jump(make_war_state(),
+                              DEBUG_JUMP_CONTRIBUTION).war_contribution,
+             CONTRIBUTION_GATES[0])
 assert_equal(apply_debug_jump(make_new_state(), DEBUG_JUMP_WAVE).wave_number,
              1)
 assert_equal(apply_debug_jump(make_war_state(), DEBUG_JUMP_BOSS).wave_number,
@@ -12595,6 +12794,8 @@ def build_debug_card() -> Div:
                    [Argument("target", DEBUG_JUMP_UNLOCK)]),
             Button("Trigger an event now", "debug_jump",
                    [Argument("target", DEBUG_JUMP_EVENT)]),
+            Button("Reach the next contribution gate", "debug_jump",
+                   [Argument("target", DEBUG_JUMP_CONTRIBUTION)]),
             classes="button-row"),
         Header("Tick speed", 3),
         Div(speed_buttons, classes="button-row"),
