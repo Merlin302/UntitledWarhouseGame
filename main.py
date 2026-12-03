@@ -430,7 +430,7 @@ RESEARCH_ROWS = [
     [SHELL_COMPANY, "🐚",
      "One employee, one desk, and no idea what it sells.",
      CATEGORY_WORKAROUND, 12000.0, 0.0, 0.0, 0, "", 0.0, NO_REQUIREMENT,
-     0.0, "Island of 300 people becomes Varnia's biggest trading partner.",
+     0.0, "Island of 300 people becomes Libra's biggest trading partner.",
      True, WORKAROUND_RECOVERY],
     [REBRANDING, "🏷️",
      "Same products, new labels, and a flag on every box.",
@@ -639,7 +639,7 @@ COMPANY_ROWS = [
      SECTOR_LOGISTICS, 25000.0, 50, "", NO_REQUIREMENT,
      True, 10.0, 0.0, "",
      COMPANY_PLAIN],
-    ["Varnia Today", "📰",
+    ["Libra Today", "📰",
      "A newspaper with strong opinions, soon to be yours.",
      SECTOR_MEDIA, 10000.0, 5, "", NO_REQUIREMENT,
      True, 15.0, 0.0, "",
@@ -649,7 +649,7 @@ COMPANY_ROWS = [
      SECTOR_BANK, 20000.0, 0.25, "", NO_REQUIREMENT,
      True, 10.0, 0.0, "",
      COMPANY_PLAIN],
-    ["Gourmond Foods Varnia", "🧀",
+    ["Gourmond Foods Libra", "🧀",
      "Its Swiss owners left a note: 'back after the war'.",
      SECTOR_SUPPLIER, 12000.0, 0.10, CANNED_FOOD, NO_REQUIREMENT,
      True, 10.0, 0.0, "",
@@ -669,7 +669,7 @@ COMPANY_ROWS = [
      SECTOR_LOGISTICS, 60000.0, 60, "", NO_REQUIREMENT,
      True, 25.0, 0.0, "",
      COMPANY_PLAIN],
-    ["Cayman Trust of Varnia", "🏝️",
+    ["Cayman Trust of Libra", "🏝️",
      "Headquartered on a beach. Answers the phone only in July.",
      SECTOR_BANK, 30000.0, 0.25, "", SHELL_COMPANY,
      False, 20.0, 0.0, "",
@@ -695,10 +695,14 @@ PHASE_WAR_OVER = "war_over"
 PHASE_FINALE = "finale"
 PHASE_ENDED = "ended"
 
-# The player's warehouse is in HOME_COUNTRY, which starts the war by
-# invading ENEMY_COUNTRY (both fictional).
-HOME_COUNTRY = "Kalyxian Federation"
-ENEMY_COUNTRY = "Republic of Varnia"
+# The player's warehouse is in HOME_COUNTRY (blue on the map), which
+# starts the war by invading ENEMY_COUNTRY (red). Foreign-made gear comes
+# from FRIENDLY_COUNTRY (green). All three are fictional.
+HOME_COUNTRY = "Libra Federated States"
+ENEMY_COUNTRY = "Union of Tokorovka"
+FRIENDLY_COUNTRY = "Union of Khamere"
+# How foreign-made buy items and defenses are labeled.
+FOREIGN_MADE_TEXT = "🌍 Made in Khamere"
 
 # The war breaks out once income per tick reaches WAR_INCOME_THRESHOLD,
 # but never before WAR_EARLIEST_MS of play. The news warns
@@ -834,7 +838,8 @@ ATTACKER_ROWS = [
 # Each row: name, emoji, cost, damage per second against high, medium,
 # and low altitude attackers, how many the company owns at the start, and
 # whether it is foreign-made. Each kind comes in a domestic and a foreign
-# version (Chinese-made, sold under British-sounding names): the foreign
+# version (made in FRIENDLY_COUNTRY, sold under British-sounding names):
+# the foreign
 # one is always better, but buying it lowers the Government's opinion by
 # OPINION_LOSS_PER_FOREIGN_DEFENSE, since the Government wants the money
 # to go to the domestic arms industry.
@@ -11371,17 +11376,18 @@ def defense_origin_text(defense: DefenseEquipment) -> str:
         defense: The equipment.
 
     Returns:
-        "🏠 Domestic", or "🌍 Foreign (-N opinion)" for foreign equipment.
+        "🏠 Domestic", or FOREIGN_MADE_TEXT and the opinion cost, such as
+        "🌍 Made in Khamere (-2 opinion)", for foreign equipment.
     """
     if defense.is_foreign:
-        return ("🌍 Foreign (-" + str(round(OPINION_LOSS_PER_FOREIGN_DEFENSE))
-                + " opinion)")
+        return (FOREIGN_MADE_TEXT + " (-"
+                + str(round(OPINION_LOSS_PER_FOREIGN_DEFENSE)) + " opinion)")
     return "🏠 Domestic"
 
 
 assert_equal(defense_origin_text(make_new_state().defenses[0]), "🏠 Domestic")
 assert_equal(defense_origin_text(make_new_state().defenses[1]),
-             "🌍 Foreign (-2 opinion)")
+             "🌍 Made in Khamere (-2 opinion)")
 
 
 def build_defense_row(defense: DefenseEquipment, defense_index: int) -> Div:
@@ -11960,6 +11966,26 @@ def build_buy_action(item: BuyItem, item_index: int, state: State) -> Div:
                       "buy_item", [Argument("item_index", item_index)]))
 
 
+def item_origin_text(item: BuyItem) -> str:
+    """Mark a foreign-made buy item in its description.
+
+    Args:
+        item: The item to describe.
+
+    Returns:
+        " · " and FOREIGN_MADE_TEXT for a foreign item, or "".
+    """
+    if item.is_foreign:
+        return " · " + FOREIGN_MADE_TEXT
+    return ""
+
+
+# The Upgraded Pickup Truck (item 9) is foreign-made.
+assert_equal(item_origin_text(make_new_state().buy_items[9]),
+             " · 🌍 Made in Khamere")
+assert_equal(item_origin_text(make_new_state().buy_items[0]), "")
+
+
 def build_buy_list(state: State) -> Div:
     """Build a row for each item the player has unlocked.
 
@@ -11975,8 +12001,8 @@ def build_buy_list(state: State) -> Div:
             rows.append(Div(
                 Span(item.emoji, classes="emoji"),
                 Div(Div(item.name, classes="item-name"),
-                    Div(describe_effect(item) + " · owned: "
-                        + str(item.owned), classes="muted")),
+                    Div(describe_effect(item) + item_origin_text(item)
+                        + " · owned: " + str(item.owned), classes="muted")),
                 build_buy_action(item, item_index, state),
                 classes="buy-row",
             ))

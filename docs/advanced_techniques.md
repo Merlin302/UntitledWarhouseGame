@@ -29,6 +29,7 @@ add a row here and one `# ADVANCED:` comment.
 | 17 | `getattr` / `setattr`, `isinstance`, `.sort(reverse=True)` | Read or write a module's variable by its name (to raise one constant by 20% for a test run), check a value's type, and sort biggest first. Simulator only. | `run_sensitivity` in `tools/balance_sim.py` | `scaled_rows` |
 | 18 | Unicode escape `"\u200b"` (zero-width space) | A character that takes up no room on screen but is still part of the text. The shown typing prompt hides one every 3 letters, so pasted text no longer matches. | `ZERO_WIDTH_SPACE` | `add_zero_width` |
 | 19 | CSS `user-select: none` | Stops the browser from selecting (and so copying) an element's text. | `build_typing_form` (the rule is in `.prompt` in `THEME_CSS`) | — |
+| 20 | Map polisher modules (`re`, `math.dist`, `math.cos`/`sin`, seeded `random.Random(...)`, `os.makedirs`) | Find the polygons' points in the SVG text with a pattern, do the geometry, and make the random jitter repeatable (the same seed gives the same numbers every run). Build tool only, not part of the game. | module docstring of `tools/polish_map.py` | — |
 
 ## On the course's "not covered" list, but not used
 

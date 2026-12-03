@@ -130,6 +130,15 @@ other than `@dataclass` and `@route`, try/except, generators, JavaScript.
    `--sensitivity` raises a few constants by 20% and ranks them. Run:
    `py -3.10 tools/balance_sim.py`. The user tunes the numbers; Claude
    only builds the tool and fixes bugs in it.
+0b. **Map polisher** (`tools/polish_map.py`, overhaul phase 9): a build
+   tool, not part of the game. It reads `docs/map.svg` (the user's
+   drawing; never edit it) and writes `assets/world_map.svg`: borders
+   jittered by midpoint displacement seeded from each edge's end points
+   (a shared border is computed once, so neighbors meet exactly), lakes,
+   cities (capitals, the four starting locations, extras), the neutral
+   neighbors Pellucia and Vesk, labels, and a legend. Run:
+   `py -3.10 tools/polish_map.py`; the preview is
+   `docs/screenshots/world_map_preview.png` (headless Edge screenshot).
 1. **All balance numbers are global constants in one block at the top of
    `main.py`** (prices, rates, bonuses, cost growth, tick interval). I will
    tune these later without touching logic.
@@ -307,7 +316,7 @@ of each confiscation: `bank_protection`). Advertising research (Canned
 Food Jingle Campaign, Influencer Unboxing Program) adds to a goods type's
 bonus. Companies with a `required_research` are hidden until it is done;
 `Company.requires_war` companies (fleeing foreign owners: Gourmond Foods,
-Brunsvik Preserves, ParcelPro, Ozonix, plus Boxly, Varnia Today, and
+Brunsvik Preserves, ParcelPro, Ozonix, plus Boxly, Libra Today, and
 Narodny Savings Bank) only come up for sale once the war starts, so
 peacetime offers about four. `Company.kind` (overhaul phase 3,
 `COMPANY_`): high-tech (Voltik, Maison Lux) owned when the war starts
@@ -399,9 +408,10 @@ income per tick (`max_income_per_tick`) reaches
 `WAR_WARNING_NEWS` and counts `State.war_warning_ms_left` down from
 `WAR_WARNING_MS` (the "⚔️ War in" chip, `build_war_warning_chips`) before
 calling `start_war`, which posts headlines. The player's country,
-the Kalyxian Federation (`HOME_COUNTRY`), is the invader: it begins a
-"special intervention" in the Republic of Varnia (`ENEMY_COUNTRY`; both
-fictional), and Varnia and its friends abroad strike back at the
+the Libra Federated States (`HOME_COUNTRY`, blue on the map), is the
+invader: it begins a "special intervention" in the Union of Tokorovka
+(`ENEMY_COUNTRY`, red), and Tokorovka and its friends abroad strike back at
+the
 warehouse. The economy reflects that: the world sanctions the player's
 country, foreign owners flee, and the Government is hostile. In wartime, sanctioned goods
 (`GoodsType.is_sanctioned`: Electronics, Imported Luxuries) are shown as
@@ -468,7 +478,9 @@ cost): each kind has a domestic and a better foreign version
 (`DefenseEquipment.is_foreign`; buying foreign costs
 `OPINION_LOSS_PER_FOREIGN_DEFENSE` opinion in `buy_defense`, since the
 Government wants the domestic arms industry funded; foreign gear is
-Chinese-made with British-sounding names): Zhalo / QW-2 "Starstruck"
+made in the Union of Khamere, `FRIENDLY_COUNTRY` (green), with
+British-sounding names, labeled `FOREIGN_MADE_TEXT`, also on foreign buy
+items via `item_origin_text`): Zhalo / QW-2 "Starstruck"
 MANPADS, Fulcrumb / J-11 "Shenfighter Tempest" fighters, Grumbler /
 HQ-9 "Sky Shield" SAMs;
 2 Zhalo MANPADS at the start. A wave lasts `wave_duration_ms(wave)`:
