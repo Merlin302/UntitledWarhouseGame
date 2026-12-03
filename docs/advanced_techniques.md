@@ -25,6 +25,8 @@ add a row here and one `# ADVANCED:` comment.
 | 13 | Default parameter values (`= False`) | A parameter with `= False` uses `False` when no value is sent. A locked goods type has no CheckBox, so the browser sends nothing for it. | `save_goods` | `save_policies` |
 | 14 | List repetition (`[x] * n`) | A list times a number repeats it: `["x"] * 3` is `["x", "x", "x"]`. Used in tests to build long sample lists. | test below `add_news` | tests for `state_after_emails`, `build_wave`, `spawn_attackers` |
 | 15 | The `time` module (`time.time()`) | Reads the computer's clock in seconds. Subtracting two readings gives how long something took (here, how long a typing test took). | the `import time` line | `current_time` |
+| 16 | Standard library modules in the balance simulator (`os`, `sys`, `io`, `contextlib.redirect_stdout`, `math.log`, `.ljust`) | The tool `tools/balance_sim.py` (not part of the game) finds `main.py`, turns its web server off, hides its test output while loading it, measures misses on a log scale, and pads table columns. | `tools/balance_sim.py` (top) | — |
+| 17 | `getattr` / `setattr`, `isinstance`, `.sort(reverse=True)` | Read or write a module's variable by its name (to raise one constant by 20% for a test run), check a value's type, and sort biggest first. Simulator only. | `run_sensitivity` in `tools/balance_sim.py` | `scaled_rows` |
 
 ## On the course's "not covered" list, but not used
 

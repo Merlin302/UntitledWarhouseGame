@@ -121,6 +121,15 @@ other than `@dataclass` and `@route`, try/except, generators, JavaScript.
 
 ## Architecture rules
 
+0. **Balance simulator** (`tools/balance_sim.py`, overhaul phase 4): a
+   tool, not part of the game (not imported by `main.py`). It imports
+   `main.py` with `DRAFTER_SKIP` set, plays with a scripted player
+   (`play_turn`; `sim_tick` copies the `tick` route's steps, so keep it
+   in step), and prints the checkpoint table of
+   `docs/economy_and_content.md` with misses over 30% marked.
+   `--sensitivity` raises a few constants by 20% and ranks them. Run:
+   `py -3.10 tools/balance_sim.py`. The user tunes the numbers; Claude
+   only builds the tool and fixes bugs in it.
 1. **All balance numbers are global constants in one block at the top of
    `main.py`** (prices, rates, bonuses, cost growth, tick interval). I will
    tune these later without touching logic.
