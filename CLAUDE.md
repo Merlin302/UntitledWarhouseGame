@@ -267,14 +267,19 @@ relations are revealed, or war).
 "🔬 Research" chip in
 `#live_numbers` (`build_research_chips`) counts research that is available
 (prerequisite done and unlocked by total_earned; money is ignored, per
-rule 8). Each
+rule 8). The Lab has two columns (`build_research_column`): Peacetime
+and Wartime (`Research.requires_war`); before the war the Wartime column
+only says "Classified until war". Effects are bold (`.fx`). Each
 `Research` (catalog: `RESEARCH_ROWS`) is bought once with money and takes
 effect instantly, posting a World News headline. Categories: stat (%
 stocking/delivery), equipment (unlocks a buy item), unlock (unlocks a goods
 type or policy), world (market size, or a goods type's bonus), workaround
 (wins back income lost to sanctions). Buy items,
 goods types, and policies have a `required_research` field ("" = none):
-locked buy items and goods are hidden, locked policies are shown locked.
+locked buy items, goods, and policies are hidden. When a policy becomes
+usable, `announce_new_policies` (from `buy_research` and `buy_item`,
+comparing `policy_unlock_flags` before and after) posts
+`POLICY_UNLOCK_NEWS`; `save_policies` defaults every CheckBox to False.
 Research bonuses feed `total_stocking_bonus` / `total_delivery_bonus` (into
 `apply_rate_modifiers`), `current_market_size` (into `calculate_demand`), and
 `goods_income_bonus` (into `calculate_total_bonus`). The Better
@@ -293,8 +298,18 @@ of each confiscation: `bank_protection`). Advertising research (Canned
 Food Jingle Campaign, Influencer Unboxing Program) adds to a goods type's
 bonus. Companies with a `required_research` are hidden until it is done;
 `Company.requires_war` companies (fleeing foreign owners: Gourmond Foods,
-Brunsvik Preserves, ParcelPro, Ozonix) only come up for sale once the war
-starts. The Acquire buttons sit outside `#live_area`.
+Brunsvik Preserves, ParcelPro, Ozonix, plus Boxly, Varnia Today, and
+Narodny Savings Bank) only come up for sale once the war starts, so
+peacetime offers about four. `Company.kind` (overhaul phase 3,
+`COMPANY_`): high-tech (Voltik, Maison Lux) owned when the war starts
+become `is_exempt` (`mark_exempt_companies` in `start_war`), so their
+goods escape sanctions (`is_goods_exempt` in `is_sanctioned_now`);
+Corporate HQ hints at this (`EMAIL_HIGH_TECH_HINT`, sent by
+`run_reveals` with the foreshadowing). Essentials (Cleanex, Tushonka,
+Gourmond, Brunsvik) pay their supplier bonus only in wartime
+(`supplier_bonus` takes the game phase). `company_kind_text` explains
+the kind on each card; effects are bold. The Acquire buttons sit outside
+`#live_area`.
 
 **Arms bailouts:** some arms makers are failing and must be kept running:
 `Company.upkeep` is money per second while owned (`run_company_upkeep` in
@@ -351,15 +366,16 @@ on each sale (what it earns above `UNIT_COST`) is multiplied by
 `sanctions_multiplier` (`calculate_income`'s `multiplier`); every sale
 still earns back `UNIT_COST`, so selling never loses money (an earlier
 version cut all revenue, which made each sale lose money and softlocked
-the game). The multiplier is `SANCTIONS_INCOME_MULTIPLIER` (0.2, an 80%
-cut) plus
+the game). The multiplier is `SANCTIONS_INCOME_MULTIPLIER` (0.30, a 70%
+cut, so the war-start drop is about 50%) plus
 `Research.sanction_recovery` of each completed workaround research
 (`CATEGORY_WORKAROUND`, war-only: Parallel Imports Scheme, Offshore Shell
 Company, Patriotic Rebranding; each `WORKAROUND_RECOVERY`). The Parallel
 Imports Scheme also makes sanctioned goods sellable again
 (`is_sanctioned_now`). There is no free wartime goods bonus. Target: about
 1.5x pre-war income by the end of the war; every workaround plus the war
-goods suppliers gives about 1.15x (at markup 1.5), and artifacts, food acquisitions, and
+goods suppliers gives about 1.16x (at markup 1.5), and artifacts, food
+acquisitions, and
 policies are meant to make up the rest. The worked example is in a comment
 by the constants and is tested below `calculate_income`
 (`example_income_ratio`). The Company page shows a

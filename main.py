@@ -286,6 +286,9 @@ STARTING_GOODS_ROWS = [
 # stocking bonus, delivery bonus, income bonus, loyalty target change,
 # strike risk per tick, whether it needs an unlock purchase, the research
 # it requires, and the Government opinion it drains per second while active.
+# Locked policies are hidden; each one posts POLICY_UNLOCK_NEWS when it
+# becomes usable.
+POLICY_UNLOCK_NEWS = "📋 New policy on the Business page: "
 STARTING_POLICY_ROWS = [
     ["Unpaid Overtime", "⏰", "unpaid_overtime",
      0.5, 0.0, 0.0, -5.0, 0.03, False, NO_REQUIREMENT, 0.0],
@@ -329,17 +332,19 @@ CATEGORY_TIER = "supply chain"
 # and war goods suppliers alone get to about 1.15x; the rest comes from
 # artifacts, food acquisitions, and policies. Worked example at markup 1.5
 # (a sale price of 22.50; tested below calculate_income):
-#   Pre-war: sells Household, Canned, Electronics, and War Supplies with
-#     all four suppliers: bonus 0.05 + 0.10 + 0.15 + 1.00 = 1.30, so each
-#     sale earns 22.50 x 2.30 = 51.75 (a profit of 36.75).
-#   War starts: Electronics is banned (bonus 1.15) and 65% of the profit
-#     is lost: 15 + (22.50 x 2.15 - 15) x 0.35 = 26.68, about 52% of
+#   Pre-war: sells Household, Canned, Electronics, and War Supplies and
+#     owns the four peacetime suppliers. The two essentials pay nothing
+#     yet: bonus 0.15 + 1.00 = 1.15, so each sale earns 22.50 x 2.15 =
+#     48.38.
+#   War starts: Voltik (high-tech, owned) keeps Electronics on sale, the
+#     essentials start paying (bonus 1.30), and 70% of the profit is
+#     lost: 15 + (22.50 x 2.30 - 15) x 0.30 = 26.03, about 54% of
 #     pre-war. This is the crash (about -50%).
-#   All three workarounds: Electronics is back and the multiplier is
-#     0.35 + 3 x 0.10 = 0.65: 15 + 36.75 x 0.65 = 38.89, about 75%.
+#   All three workarounds: the multiplier is 0.30 + 3 x 0.10 = 0.60:
+#     15 + 36.75 x 0.60 = 37.05, about 77%.
 #   Plus the Body Armor and Drone Components suppliers (+0.60, +0.80):
-#     15 + (22.50 x 3.70 - 15) x 0.65 = 59.36, about 1.15x pre-war.
-SANCTIONS_INCOME_MULTIPLIER = 0.35
+#     15 + (22.50 x 3.70 - 15) x 0.60 = 55.95, about 1.16x pre-war.
+SANCTIONS_INCOME_MULTIPLIER = 0.30
 WORKAROUND_RECOVERY = 0.10
 
 # Each row: name, emoji, description, category, cost, stocking bonus,
@@ -558,16 +563,31 @@ SECTOR_LOGISTICS = "logistics"
 SECTOR_BANK = "bank"
 SECTOR_MEDIA = "media"
 
+# A company's kind (column 12 of COMPANY_ROWS). High-tech companies
+# (sanctioned goods) owned when the war starts keep their goods exempt
+# from sanctions. Essentials (everyday goods) pay their bonus only in
+# wartime, when shortages make them valuable.
+COMPANY_PLAIN = "plain"
+COMPANY_HIGH_TECH = "high-tech"
+COMPANY_ESSENTIAL = "essential"
+EXEMPTION_NEWS = ("Owned locally, sanctions-proof: your high-tech "
+                  + "suppliers keep their goods on the shelves.")
+
 # Each row: name, emoji, description, sector, cost, effect amount (an
 # income bonus fraction for suppliers, customers for logistics, loyalty
 # target points for media, the fraction of confiscations shielded for
 # banks), the goods type a supplier supplies ("" for other sectors), the
 # research it requires (NO_REQUIREMENT if none), whether it only comes up
-# for sale once the war starts (its foreign owners are fleeing), the
-# Government opinion it costs (every acquisition needs the State's
-# blessing; a negative cost means the Government is grateful), its upkeep
-# in money per second (arms bailouts: the company keeps them running), and
-# the company that must be owned first ("" for none).
+# for sale once the war starts (its foreign owners are fleeing, or the
+# chaos puts it on the market), the Government opinion it costs (every
+# acquisition needs the State's blessing; a negative cost means the
+# Government is grateful), its upkeep in money per second (arms bailouts:
+# the company keeps them running), the company that must be owned first
+# ("" for none), and its kind (a COMPANY_ constant).
+#
+# Peacetime offers about four companies: two essentials (Cleanex,
+# Tushonka), Voltik (high-tech), and Granit Arms, plus Maison Lux
+# (high-tech) after Import Licenses.
 #
 # Arms bailouts: Bronik's CEO emails an offer once the Defense Procurement
 # License is researched. Buying Bronik raises opinion, and the Government
@@ -582,67 +602,83 @@ COMPANY_ROWS = [
     ["Cleanex Home Products", "🧴",
      "Makes one soap and forty labels for it.",
      SECTOR_SUPPLIER, 1500.0, 0.05, HOUSEHOLD_GOODS, NO_REQUIREMENT,
-     False, 2.0, 0.0, ""],
+     False, 2.0, 0.0, "",
+     COMPANY_ESSENTIAL],
     ["Tushonka Canning Co.", "🥫",
      "Own the cans, own the soup, own the supply chain of soup.",
      SECTOR_SUPPLIER, 4000.0, 0.10, CANNED_FOOD, NO_REQUIREMENT,
-     False, 5.0, 0.0, ""],
+     False, 5.0, 0.0, "",
+     COMPANY_ESSENTIAL],
     ["Voltik Electronics Plant", "🔌",
      "Every television is tested by being switched on once.",
      SECTOR_SUPPLIER, 8000.0, 0.15, ELECTRONICS, NO_REQUIREMENT,
-     False, 5.0, 0.0, ""],
+     False, 5.0, 0.0, "",
+     COMPANY_HIGH_TECH],
     ["Granit Arms Works", "🏭",
      "Its brochure says 'agricultural machinery'. Its machinery does not.",
      SECTOR_SUPPLIER, 15000.0, 1.00, WAR_SUPPLIES, NO_REQUIREMENT,
-     False, 10.0, 0.0, ""],
+     False, 10.0, 0.0, "",
+     COMPANY_PLAIN],
     ["Maison Lux Importers", "👜",
      "Handbags with a waiting list and a customs problem.",
      SECTOR_SUPPLIER, 12000.0, 0.25, IMPORTED_LUXURIES, IMPORT_LICENSES,
-     False, 5.0, 0.0, ""],
+     False, 5.0, 0.0, "",
+     COMPANY_HIGH_TECH],
     [BRONIK_ARMOR, "🦺",
      "Formerly made raincoats. Now makes body armor, and losses.",
      SECTOR_SUPPLIER, 10000.0, 0.60, BODY_ARMOR, DEFENSE_LICENSE,
-     False, -15.0, 8.0, ""],
+     False, -15.0, 8.0, "",
+     COMPANY_PLAIN],
     ["Zhuzh Drone Works", "🛸",
      "A toy company that read the news and pivoted. Payroll is due Friday.",
      SECTOR_SUPPLIER, 15000.0, 0.80, DRONE_COMPONENTS, DEFENSE_LICENSE,
-     False, 15.0, 12.0, BRONIK_ARMOR],
+     False, 15.0, 12.0, BRONIK_ARMOR,
+     COMPANY_PLAIN],
     ["Boxly Logistics", "📦",
      "Buy the competition, then politely forget it ever existed.",
      SECTOR_LOGISTICS, 25000.0, 50, "", NO_REQUIREMENT,
-     False, 10.0, 0.0, ""],
+     True, 10.0, 0.0, "",
+     COMPANY_PLAIN],
     ["Varnia Today", "📰",
      "A newspaper with strong opinions, soon to be yours.",
      SECTOR_MEDIA, 10000.0, 5, "", NO_REQUIREMENT,
-     False, 15.0, 0.0, ""],
+     True, 15.0, 0.0, "",
+     COMPANY_PLAIN],
     ["Narodny Savings Bank", "🏦",
      "Has never lost a deposit, mostly by never returning one.",
      SECTOR_BANK, 20000.0, 0.25, "", NO_REQUIREMENT,
-     False, 10.0, 0.0, ""],
+     True, 10.0, 0.0, "",
+     COMPANY_PLAIN],
     ["Gourmond Foods Varnia", "🧀",
      "Its Swiss owners left a note: 'back after the war'.",
      SECTOR_SUPPLIER, 12000.0, 0.10, CANNED_FOOD, NO_REQUIREMENT,
-     True, 10.0, 0.0, ""],
+     True, 10.0, 0.0, "",
+     COMPANY_ESSENTIAL],
     ["Brunsvik Preserves", "🫙",
      "Pickles, jam, and a CEO who now lives abroad.",
      SECTOR_SUPPLIER, 8000.0, 0.05, CANNED_FOOD, NO_REQUIREMENT,
-     True, 5.0, 0.0, ""],
+     True, 5.0, 0.0, "",
+     COMPANY_ESSENTIAL],
     ["ParcelPro", "🏃",
      "Its foreign owners left in a hurry. Their customers did not.",
      SECTOR_LOGISTICS, 30000.0, 40, "", NO_REQUIREMENT,
-     True, 15.0, 0.0, ""],
+     True, 15.0, 0.0, "",
+     COMPANY_PLAIN],
     ["Ozonix Marketplace", "🛒",
      "Patriotic duty requires that we own the second-biggest marketplace.",
      SECTOR_LOGISTICS, 60000.0, 60, "", NO_REQUIREMENT,
-     True, 25.0, 0.0, ""],
+     True, 25.0, 0.0, "",
+     COMPANY_PLAIN],
     ["Cayman Trust of Varnia", "🏝️",
      "Headquartered on a beach. Answers the phone only in July.",
      SECTOR_BANK, 30000.0, 0.25, "", SHELL_COMPANY,
-     False, 20.0, 0.0, ""],
+     False, 20.0, 0.0, "",
+     COMPANY_PLAIN],
     ["Kovalev Shell Works", "🧨",
      "Has produced one artillery shell since 1989. It was excellent.",
      SECTOR_SUPPLIER, 12000.0, 0.50, WAR_SUPPLIES, DEFENSE_LICENSE,
-     False, 15.0, 10.0, BRONIK_ARMOR],
+     False, 15.0, 10.0, BRONIK_ARMOR,
+     COMPANY_PLAIN],
 ]
 # Upkeep is never paid out of the last UPKEEP_RESERVE of money, so the
 # company can always restock (unpaid upkeep is simply skipped).
@@ -892,6 +928,7 @@ EMAIL_REVEAL_SPEED = "reveal speed"
 EMAIL_REVEAL_ARTIFACTS = "reveal artifacts"
 EMAIL_REVEAL_CASINO = "reveal casino"
 EMAIL_REVEAL_GOVERNMENT = "reveal government"
+EMAIL_HIGH_TECH_HINT = "high-tech hint"
 
 # Each row: trigger key, sender, subject, body, and whether it can be sent
 # more than once. "\n" in a body starts a new line on the page.
@@ -1088,6 +1125,17 @@ EMAIL_ROWS = [
      + "it 'borrows' from us every " + str(CONFISCATION_EVERY_WAVES)
      + " waves.\n\n"
      + "John Johnson",
+     False],
+    [EMAIL_HIGH_TECH_HINT, SENDER_HQ,
+     "Board minutes (abridged, nervous)",
+     "Minutes of the quarterly Board meeting.\n\n"
+     + "Item 1: Some of our board members are buying chip fabs. They seem "
+     + "nervous. Asked why, one said 'no reason' four times.\n"
+     + "Item 2: Legal notes that a company owned at home is hard to "
+     + "sanction from abroad. Legal did not say why it was looking.\n"
+     + "Item 3: The coffee machine. Tabled again.\n\n"
+     + "Action: none. Acquisitions remain at management's discretion."
+     + "\n\nCorporate HQ",
      False],
     [EMAIL_FOOD_EMPIRE, SENDER_ADVISOR,
      "Re: Food (we are now the food)",
@@ -1986,7 +2034,10 @@ class Company:
         upkeep: Money it costs per second while owned (arms bailouts).
         required_company: A company that must be owned before this one
             comes up for sale ("" for none).
+        kind: One of the COMPANY_ constants (high-tech, essential, plain).
         is_owned: Whether the player has acquired it.
+        is_exempt: Whether its goods are exempt from sanctions (a
+            high-tech company owned when the war started).
     """
     name: str
     emoji: str
@@ -2000,7 +2051,9 @@ class Company:
     opinion_cost: float
     upkeep: float
     required_company: str
+    kind: str
     is_owned: bool
+    is_exempt: bool
 
 
 @dataclass
@@ -2327,7 +2380,8 @@ def make_starting_companies() -> list[Company]:
     for row in COMPANY_ROWS:
         companies.append(Company(row[0], row[1], row[2], row[3], row[4],
                                  row[5], row[6], row[7], row[8], row[9],
-                                 row[10], row[11], False))
+                                 row[10], row[11], row[12], False,
+                                 False))
     return companies
 
 
@@ -2496,7 +2550,20 @@ def make_test_company(sector: str, effect_amount: float,
         goods_name = "Test"
     return Company("Test Co.", "C", "Testing.", sector, 100.0,
                    effect_amount, goods_name, NO_REQUIREMENT, False, 5.0,
-                   0.0, "", is_owned)
+                   0.0, "", COMPANY_PLAIN, is_owned, False)
+
+
+def make_exempt_state() -> State:
+    """Build a war State that owned Voltik when the war started.
+
+    Returns:
+        A war State whose Voltik Electronics Plant (index 2) is owned and
+        exempt from sanctions.
+    """
+    state = make_war_state()
+    state.companies[2].is_owned = True
+    state.companies[2].is_exempt = True
+    return state
 
 
 def make_owner_state(company_index: int) -> State:
@@ -3852,25 +3919,23 @@ assert_equal(total_strike_risk(
     [make_test_policy(True), make_test_policy(False)]), 0.03)
 
 
-def set_goods_choices(goods_types: list[GoodsType], choices: list[bool],
-                      research: list[Research], game_phase: str) -> None:
+def set_goods_choices(state: State, choices: list[bool]) -> None:
     """Record which goods types the player chose to sell.
 
     Goods whose required research isn't done, or that sanctions ban,
     stay unsold.
 
     Args:
-        goods_types: The goods types to update.
+        state: The game state to update.
         choices: One True or False per goods type, in the same order.
-        research: Every research project.
-        game_phase: One of the PHASE_ constants.
     """
-    for index, goods in enumerate(goods_types):
+    for index, goods in enumerate(state.goods_types):
         goods.is_selling = (choices[index]
                             and is_requirement_met(goods.required_research,
-                                                   research)
-                            and not is_sanctioned_now(goods, research,
-                                                      game_phase))
+                                                   state.research)
+                            and not is_sanctioned_now(goods, state.research,
+                                                      state.companies,
+                                                      state.game_phase))
 
 
 def strike_multiplier(strike_ticks_left: int) -> float:
@@ -4602,7 +4667,8 @@ def run_reveals(state: State) -> None:
 
     Called every tick. The Research Lab appears once lifetime earnings
     reach REVEAL_RESEARCH_EARNED, and Government relations (the war's
-    foreshadowing) after FORESHADOW_MS of play. Research reveals the rest.
+    foreshadowing) after FORESHADOW_MS of play, with Corporate HQ's hint
+    to buy high-tech companies (in peacetime). Research reveals the rest.
 
     Args:
         state: The game state to update.
@@ -4611,6 +4677,8 @@ def run_reveals(state: State) -> None:
         unlock_feature(state, FEATURE_RESEARCH)
     if state.play_ms >= FORESHADOW_MS:
         unlock_feature(state, FEATURE_GOVERNMENT)
+        if state.game_phase == PHASE_PEACE:
+            send_email(state, EMAIL_HIGH_TECH_HINT)
 
 
 def state_after_reveals(total_earned: float, play_ms: int) -> State:
@@ -4637,6 +4705,8 @@ assert_equal(state_after_reveals(REVEAL_RESEARCH_EARNED, 0).inbox[0].key,
              EMAIL_RESEARCH)
 assert_equal(state_after_reveals(0.0, FORESHADOW_MS).unlocked_features,
              [FEATURE_GOVERNMENT])
+assert_equal(state_after_reveals(0.0, FORESHADOW_MS).inbox[0].key,
+             EMAIL_HIGH_TECH_HINT)
 
 
 def next_speed_level(speed_level: int) -> int:
@@ -5994,17 +6064,68 @@ def run_intermission(state: State, war_units: int, interval_ms: int) -> None:
         state.news_feed = add_news(state.news_feed, SIRENS_NEWS)
 
 
+def mark_exempt_companies(companies: list[Company]) -> int:
+    """Make every owned high-tech company's goods exempt from sanctions.
+
+    Called by start_war: only companies owned when the war starts count.
+
+    Args:
+        companies: Every company.
+
+    Returns:
+        How many companies became exempt.
+    """
+    count = 0
+    for company in companies:
+        if company.is_owned and company.kind == COMPANY_HIGH_TECH:
+            company.is_exempt = True
+            count = count + 1
+    return count
+
+
+assert_equal(mark_exempt_companies(make_new_state().companies), 0)
+assert_equal(mark_exempt_companies(make_owner_state(2).companies), 1)
+# An essential is never exempt.
+assert_equal(mark_exempt_companies(make_owner_state(1).companies), 0)
+
+
+def is_goods_exempt(companies: list[Company], goods_name: str) -> bool:
+    """Check whether an exempt company supplies one goods type.
+
+    Args:
+        companies: Every company.
+        goods_name: The name of the goods type.
+
+    Returns:
+        True if an owned, exempt company supplies it.
+    """
+    for company in companies:
+        if (company.is_owned and company.is_exempt
+                and company.goods_name == goods_name):
+            return True
+    return False
+
+
+assert_equal(is_goods_exempt(make_new_state().companies, ELECTRONICS), False)
+assert_equal(is_goods_exempt(make_exempt_state().companies, ELECTRONICS),
+             True)
+
+
 def start_war(state: State) -> None:
     """Start the war: change the phase, apply sanctions, post the news.
 
+    High-tech companies owned now make their goods exempt from sanctions.
     Also generates wave 1 (randomly), so the War page can preview it.
 
     Args:
         state: The game state to update.
     """
     state.game_phase = PHASE_WAR
+    if mark_exempt_companies(state.companies) > 0:
+        state.news_feed = add_news(state.news_feed, EXEMPTION_NEWS)
     for goods in state.goods_types:
-        if goods.is_sanctioned:
+        if (goods.is_sanctioned
+                and not is_goods_exempt(state.companies, goods.name)):
             goods.is_selling = False
     state.news_feed = add_news(state.news_feed, SANCTIONS_NEWS)
     state.news_feed = add_news(state.news_feed, WAR_START_NEWS)
@@ -6510,38 +6631,49 @@ assert_equal(total_research_market_bonus(
 # ---------------------------------------------------------------------------
 
 def is_sanctioned_now(goods: GoodsType, research: list[Research],
-                      game_phase: str) -> bool:
+                      companies: list[Company], game_phase: str) -> bool:
     """Check whether sanctions stop a goods type from being sold.
 
     Args:
         goods: The goods type.
         research: Every research project.
+        companies: Every company (an exempt supplier lifts sanctions).
         game_phase: One of the PHASE_ constants.
 
     Returns:
         True if it is a sanctioned goods type, the war is on (sanctions
-        lift when it ends), and the Parallel Imports Scheme hasn't been
-        researched.
+        lift when it ends), the Parallel Imports Scheme hasn't been
+        researched, and no exempt company supplies it.
     """
     return (goods.is_sanctioned and game_phase == PHASE_WAR
-            and not is_research_done(research, PARALLEL_IMPORTS))
+            and not is_research_done(research, PARALLEL_IMPORTS)
+            and not is_goods_exempt(companies, goods.name))
 
 
 assert_equal(is_sanctioned_now(make_new_state().goods_types[2],
-                               make_new_state().research, PHASE_PEACE), False)
+                               make_new_state().research, [], PHASE_PEACE),
+             False)
 assert_equal(is_sanctioned_now(make_new_state().goods_types[2],
-                               make_war_state().research, PHASE_WAR), True)
+                               make_war_state().research, [], PHASE_WAR),
+             True)
 # Parallel imports bring Electronics back.
 assert_equal(is_sanctioned_now(make_new_state().goods_types[2],
-                               make_workaround_state().research, PHASE_WAR),
+                               make_workaround_state().research, [],
+                               PHASE_WAR),
              False)
 # Sanctions lift when the war is over.
 assert_equal(is_sanctioned_now(make_new_state().goods_types[2],
-                               make_war_state().research, PHASE_WAR_OVER),
+                               make_war_state().research, [], PHASE_WAR_OVER),
+             False)
+# Owning Voltik when the war started keeps Electronics on sale.
+assert_equal(is_sanctioned_now(make_new_state().goods_types[2],
+                               make_war_state().research,
+                               make_exempt_state().companies, PHASE_WAR),
              False)
 # Household Goods are never sanctioned.
 assert_equal(is_sanctioned_now(make_new_state().goods_types[0],
-                               make_war_state().research, PHASE_WAR), False)
+                               make_war_state().research, [], PHASE_WAR),
+             False)
 
 
 def sanctions_multiplier(research: list[Research], game_phase: str) -> float:
@@ -6599,12 +6731,16 @@ assert_equal(round(profit_multiplier(make_waiting_state()), 2),
 # Acquisitions: companies that give goods bonuses, customers, and loyalty
 # ---------------------------------------------------------------------------
 
-def supplier_bonus(companies: list[Company], goods_name: str) -> float:
+def supplier_bonus(companies: list[Company], goods_name: str,
+                   game_phase: str) -> float:
     """Add up the income bonus owned suppliers give one goods type.
+
+    Essential suppliers only pay their bonus in wartime.
 
     Args:
         companies: Every company.
         goods_name: The name of the goods type.
+        game_phase: One of the PHASE_ constants.
 
     Returns:
         The income bonus as a fraction (0 with no owned supplier).
@@ -6612,21 +6748,53 @@ def supplier_bonus(companies: list[Company], goods_name: str) -> float:
     total = 0.0
     for company in companies:
         if (company.is_owned and company.sector == SECTOR_SUPPLIER
-                and company.goods_name == goods_name):
+                and company.goods_name == goods_name
+                and (company.kind != COMPANY_ESSENTIAL
+                     or is_wartime(game_phase))):
             total = total + company.effect_amount
     return total
 
 
 assert_equal(supplier_bonus(
-    [make_test_company(SECTOR_SUPPLIER, 0.25, True)], "Test"), 0.25)
+    [make_test_company(SECTOR_SUPPLIER, 0.25, True)], "Test", PHASE_PEACE),
+    0.25)
 assert_equal(supplier_bonus(
-    [make_test_company(SECTOR_SUPPLIER, 0.25, False)], "Test"), 0.0)
+    [make_test_company(SECTOR_SUPPLIER, 0.25, False)], "Test", PHASE_PEACE),
+    0.0)
 assert_equal(supplier_bonus(
-    [make_test_company(SECTOR_SUPPLIER, 0.25, True)], "Other"), 0.0)
+    [make_test_company(SECTOR_SUPPLIER, 0.25, True)], "Other", PHASE_PEACE),
+    0.0)
 # Every goods type in a new game has exactly one supplier for sale.
 assert_equal(len(make_new_state().goods_types), 7)
-assert_equal(supplier_bonus(make_owner_state(1).companies, CANNED_FOOD),
-             0.10)
+# Tushonka (index 1) is an essential: no bonus until the war.
+assert_equal(supplier_bonus(make_owner_state(1).companies, CANNED_FOOD,
+                            PHASE_PEACE), 0.0)
+assert_equal(supplier_bonus(make_owner_state(1).companies, CANNED_FOOD,
+                            PHASE_WAR), 0.10)
+# Voltik (index 2) is high-tech: its bonus counts in peacetime too.
+assert_equal(supplier_bonus(make_owner_state(2).companies, ELECTRONICS,
+                            PHASE_PEACE), 0.15)
+
+
+def owns_supplier(companies: list[Company], goods_name: str) -> bool:
+    """Check whether the player owns any supplier of one goods type.
+
+    Args:
+        companies: Every company.
+        goods_name: The name of the goods type.
+
+    Returns:
+        True if an owned supplier supplies that goods type.
+    """
+    for company in companies:
+        if (company.is_owned and company.sector == SECTOR_SUPPLIER
+                and company.goods_name == goods_name):
+            return True
+    return False
+
+
+assert_equal(owns_supplier(make_owner_state(1).companies, CANNED_FOOD), True)
+assert_equal(owns_supplier(make_new_state().companies, CANNED_FOOD), False)
 
 
 def is_company_owned(companies: list[Company], name: str) -> bool:
@@ -6878,7 +7046,7 @@ def goods_income_bonus(goods: GoodsType, research: list[Research],
     Returns:
         Its owned suppliers' bonus, plus each completed research for it.
     """
-    total = supplier_bonus(companies, goods.name)
+    total = supplier_bonus(companies, goods.name, game_phase)
     for project in research:
         if project.is_done and project.goods_name == goods.name:
             total = total + project.goods_bonus
@@ -7846,11 +8014,11 @@ def example_income_ratio(state: State) -> float:
 
 
 # The worked example in the constants block: the war crashes income to
-# about 52% of pre-war, and the workarounds plus the war goods suppliers
-# lift it to about 1.15x.
+# about 54% of pre-war, and the workarounds plus the war goods suppliers
+# lift it to about 1.16x.
 assert_equal(round(example_income_ratio(make_crashed_tycoon_state()), 2),
-             0.52)
-assert_equal(round(example_income_ratio(make_war_tycoon_state()), 2), 1.15)
+             0.54)
+assert_equal(round(example_income_ratio(make_war_tycoon_state()), 2), 1.16)
 
 
 def max_income_per_tick(state: State) -> float:
@@ -8316,6 +8484,70 @@ def set_policy_choices(policies: list[Policy], choices: list[bool],
                             and is_policy_unlocked(policy, items, research))
 
 
+def policy_unlock_flags(state: State) -> list[bool]:
+    """List which policies can be used right now.
+
+    Args:
+        state: The current game state.
+
+    Returns:
+        One True or False per policy, in the same order.
+    """
+    flags = []
+    for policy in state.policies:
+        flags.append(is_policy_unlocked(policy, state.buy_items,
+                                        state.research))
+    return flags
+
+
+assert_equal(policy_unlock_flags(make_new_state()),
+             [True, True, False, False, False, False])
+
+
+def announce_new_policies(state: State, unlocked_before: list[bool]) -> None:
+    """Post a headline for each policy that has just become usable.
+
+    Nothing is posted until corporate policies are revealed.
+
+    Args:
+        state: The game state to update.
+        unlocked_before: policy_unlock_flags from before the purchase.
+    """
+    if not is_unlocked(state, FEATURE_POLICIES):
+        return
+    for index, policy in enumerate(state.policies):
+        if (not unlocked_before[index]
+                and is_policy_unlocked(policy, state.buy_items,
+                                       state.research)):
+            state.news_feed = add_news(state.news_feed,
+                                       POLICY_UNLOCK_NEWS + policy.name)
+
+
+def state_after_policy_news(is_revealed: bool) -> State:
+    """Buy the policy unlock item and announce the new policy.
+
+    Args:
+        is_revealed: Whether corporate policies are revealed.
+
+    Returns:
+        A new game after buying Next Generation Corporate Organization
+        and running announce_new_policies.
+    """
+    state = make_new_state()
+    if is_revealed:
+        state.unlocked_features.append(FEATURE_POLICIES)
+    before = policy_unlock_flags(state)
+    state.buy_items[40].owned = 1
+    announce_new_policies(state, before)
+    return state
+
+
+assert_equal(state_after_policy_news(True).news_feed[0],
+             POLICY_UNLOCK_NEWS + "Algorithmic Route Quotas")
+assert_equal(state_after_policy_news(False).news_feed,
+             make_new_state().news_feed)
+
+
 # ---------------------------------------------------------------------------
 # Casino: the typing test
 # ---------------------------------------------------------------------------
@@ -8696,7 +8928,7 @@ def describe_research_effect(project: Research) -> str:
     if project.delivery_bonus != 0:
         text = text + percent_text(project.delivery_bonus) + " delivery, "
     if project.market_bonus != 0:
-        text = text + "+" + str(project.market_bonus) + " market size, "
+        text = text + "+" + str(project.market_bonus) + " customers, "
     if project.goods_name != "":
         text = (text + percent_text(project.goods_bonus) + " "
                 + project.goods_name + " income, ")
@@ -8716,7 +8948,7 @@ def describe_research_effect(project: Research) -> str:
 
 
 assert_equal(describe_research_effect(make_test_research("A", "", False)),
-             "+10% stocking, +20% delivery, +10 market size, "
+             "+10% stocking, +20% delivery, +10 customers, "
              + "+50% Test income")
 assert_equal(describe_research_effect(make_new_state().research[4]), "")
 assert_equal(describe_research_effect(make_new_state().research[14]),
@@ -8762,6 +8994,26 @@ assert_equal(research_unlock_text(make_new_state().research[19],
              "Unlocks: the Business page")
 
 
+def research_effect_text(project: Research, state: State) -> str:
+    """Describe a research's bonuses, or what it unlocks.
+
+    Args:
+        project: The research to describe.
+        state: The current game state.
+
+    Returns:
+        Its effect text, like "+10% stocking".
+    """
+    effect = describe_research_effect(project)
+    if effect == "":
+        return research_unlock_text(project, state)
+    return effect
+
+
+assert_equal(research_effect_text(make_new_state().research[0],
+                                  make_new_state()), "+10% stocking")
+
+
 def research_summary(project: Research, state: State) -> str:
     """Build the one-line effect summary shown under a research's name.
 
@@ -8772,12 +9024,10 @@ def research_summary(project: Research, state: State) -> str:
     Returns:
         Its category followed by its bonuses or what it unlocks.
     """
-    effect = describe_research_effect(project)
-    if effect == "":
-        effect = research_unlock_text(project, state)
     # ADVANCED: .capitalize() returns a copy of the string with its first
     # letter in upper case ("stat" -> "Stat").
-    return project.category.capitalize() + " · " + effect
+    return (project.category.capitalize() + " · "
+            + research_effect_text(project, state))
 
 
 assert_equal(research_summary(make_new_state().research[0], make_new_state()),
@@ -9252,9 +9502,9 @@ assert_equal(bonus_summary_lines(make_state_with_income_bonuses()),
 assert_equal(bonus_summary_lines(make_owner_state(7)),
              [["🏢 Acquisitions (1 owned)", "+50 customers"]])
 assert_equal(bonus_summary_lines(make_war_state())[-1],
-             ["🚫 Sanctions", "-65% profit"])
+             ["🚫 Sanctions", "-70% profit"])
 assert_equal(bonus_summary_lines(make_workaround_state())[-1],
-             ["🚫 Sanctions", "-35% profit"])
+             ["🚫 Sanctions", "-40% profit"])
 assert_equal(bonus_summary_lines(expected_after_buying_bronik())[-1],
              ["💸 Bailout upkeep", "-Ŧ8.00/s"])
 assert_equal(bonus_summary_lines(make_supplier_state(10))[-1],
@@ -10427,9 +10677,10 @@ def build_live_content(state: State) -> list:
                 Div(build_expedition_controls(state), classes="page")]
     if state.current_page == PAGE_RESEARCH:
         return [build_top_bar(state),
-                Div(build_research_list(state),
-                    build_completed_research(state),
-                    classes="page two-col")]
+                Div(build_research_column(state, False),
+                    build_research_column(state, True),
+                    classes="page two-col"),
+                Div(build_completed_research(state), classes="page")]
     return [build_top_bar(state),
             Div(build_news_feed(state), classes="page")]
 
@@ -10503,8 +10754,11 @@ def goods_detail_text(goods: GoodsType, state: State) -> str:
     bonus = goods_income_bonus(goods, state.research, state.companies,
                                state.game_phase)
     text = percent_text(bonus) + " income"
-    if supplier_bonus(state.companies, goods.name) == 0:
+    if not owns_supplier(state.companies, goods.name):
         text = text + " · no supplier owned"
+    elif supplier_bonus(state.companies, goods.name,
+                        state.game_phase) == 0:
+        text = text + " · supplier pays in wartime"
     if goods.is_war_good:
         return text + " · ⚔️ war good"
     return text
@@ -10513,8 +10767,12 @@ def goods_detail_text(goods: GoodsType, state: State) -> str:
 assert_equal(goods_detail_text(make_new_state().goods_types[0],
                                make_new_state()),
              "+0% income · no supplier owned")
+# Cleanex (index 0) is an essential: no bonus before the war.
 assert_equal(goods_detail_text(make_owner_state(0).goods_types[0],
-                               make_owner_state(0)), "+5% income")
+                               make_owner_state(0)),
+             "+0% income · supplier pays in wartime")
+assert_equal(goods_detail_text(make_owner_state(2).goods_types[2],
+                               make_owner_state(2)), "+15% income")
 assert_equal(goods_detail_text(make_owner_state(3).goods_types[3],
                                make_owner_state(3)),
              "+100% income · ⚔️ war good")
@@ -10531,7 +10789,8 @@ def build_goods_row(goods: GoodsType, state: State) -> Div:
         A check row for the goods type.
     """
     name_text = goods.emoji + " " + goods.name
-    if is_sanctioned_now(goods, state.research, state.game_phase):
+    if is_sanctioned_now(goods, state.research, state.companies,
+                         state.game_phase):
         return Div(Span("🚫"), Span(name_text),
                    Span("Sanctioned: can't be sold", classes="muted"),
                    classes="check-row")
@@ -10571,7 +10830,9 @@ assert_equal("(locked: research Labor Relations Consultancy)"
 
 
 def build_policy_form(state: State) -> Div:
-    """Build one CheckBox per policy and the button that saves them.
+    """Build one CheckBox per usable policy and the button that saves them.
+
+    Locked policies are hidden until they are unlocked.
 
     Args:
         state: The current game state.
@@ -10580,12 +10841,19 @@ def build_policy_form(state: State) -> Div:
         A card holding the policy choices.
     """
     rows = [build_card_head("Corporate Policies", [])]
+    hidden_count = 0
     for policy in state.policies:
-        rows.append(Div(
-            CheckBox(policy.input_name, policy.is_active),
-            Span(policy_label(policy, state.buy_items, state.research)),
-            classes="check-row",
-        ))
+        if is_policy_unlocked(policy, state.buy_items, state.research):
+            rows.append(Div(
+                CheckBox(policy.input_name, policy.is_active),
+                Span(policy_label(policy, state.buy_items, state.research)),
+                classes="check-row",
+            ))
+        else:
+            hidden_count = hidden_count + 1
+    if hidden_count > 0:
+        rows.append(Div("More policies may turn up as the company grows.",
+                        classes="muted"))
     rows.append(Button("Save Policies", "save_policies"))
     return Div(rows, classes="card")
 
@@ -10711,6 +10979,30 @@ assert_equal(upkeep_text(make_new_state().companies[5]),
              " · bailout upkeep Ŧ8.00/s")
 
 
+def company_kind_text(company: Company) -> str:
+    """Explain what a company's kind means for the player.
+
+    Args:
+        company: The company to describe.
+
+    Returns:
+        A short note for high-tech and essential companies, else "".
+    """
+    if company.kind == COMPANY_HIGH_TECH:
+        return ("💡 High-tech: if owned when a war starts, its goods are "
+                + "exempt from sanctions.")
+    if company.kind == COMPANY_ESSENTIAL:
+        return "🥫 Essential: its bonus only pays in wartime."
+    return ""
+
+
+assert_equal(company_kind_text(make_new_state().companies[2])[:11],
+             "💡 High-tech")
+assert_equal(company_kind_text(make_new_state().companies[0]),
+             "🥫 Essential: its bonus only pays in wartime.")
+assert_equal(company_kind_text(make_new_state().companies[5]), "")
+
+
 def build_company_row(company: Company, company_index: int) -> Div:
     """Build one company that is for sale and its Acquire button.
 
@@ -10728,9 +11020,10 @@ def build_company_row(company: Company, company_index: int) -> Div:
         Span(company.emoji, classes="emoji"),
         Div(Div(company.name, classes="item-name"),
             Div(company.description, classes="muted"),
-            Div(company.sector.capitalize() + " · "
-                + describe_company_effect(company)
-                + upkeep_text(company), classes="muted")),
+            Div(Span(company.sector.capitalize() + " · "),
+                Span(describe_company_effect(company), classes="fx"),
+                Span(upkeep_text(company)), classes="muted"),
+            Div(company_kind_text(company), classes="muted")),
         Button("Acquire: " + format_money(company.cost) + " "
                + opinion_cost_text(company.opinion_cost),
                "buy_company", [Argument("company_index", company_index)]),
@@ -10821,31 +11114,57 @@ def build_research_row(project: Research, research_index: int,
         Span(project.emoji, classes="emoji"),
         Div(Div(project.name, classes="item-name"),
             Div(project.description, classes="muted"),
-            Div(research_summary(project, state), classes="muted")),
+            Div(Span(project.category.capitalize() + " · "),
+                Span(research_effect_text(project, state), classes="fx"),
+                classes="muted")),
         Button("Research for " + format_money(project.cost), "buy_research",
                [Argument("research_index", research_index)]),
         classes="buy-row",
     )
 
 
-def build_research_list(state: State) -> Div:
-    """Build the card listing every research project available now.
+def build_research_column(state: State, is_wartime_column: bool) -> Div:
+    """Build the Peacetime or Wartime column of the Research Lab.
+
+    Before the war, the Wartime column only says it is classified.
 
     Args:
         state: The current game state.
+        is_wartime_column: True for the Wartime column.
 
     Returns:
-        A card with one row per available project, or a short note.
+        A card with one row per available project of that kind, or a
+        short note.
     """
-    rows = [build_card_head("Research Lab", [])]
+    title = "🕊️ Peacetime Research"
+    if is_wartime_column:
+        title = "⚔️ Wartime Research"
+    rows = [build_card_head(title, [])]
+    if is_wartime_column and state.game_phase == PHASE_PEACE:
+        rows.append(Div("Classified until war.", classes="muted"))
+        return Div(rows, classes="card")
     for research_index, project in enumerate(state.research):
-        if is_research_available(project, state.research, state.total_earned,
-                                 state.game_phase):
+        if (project.requires_war == is_wartime_column
+                and is_research_available(project, state.research,
+                                          state.total_earned,
+                                          state.game_phase)):
             rows.append(build_research_row(project, research_index, state))
     if len(rows) == 1:
-        rows.append(Div("No research available. Earn more to attract "
-                        + "consultants.", classes="muted"))
+        rows.append(Div("Nothing to research here right now. Earn more to "
+                        + "attract consultants.", classes="muted"))
     return Div(rows, classes="card")
+
+
+assert_equal(build_research_column(make_new_state(), True),
+             Div([build_card_head("⚔️ Wartime Research", []),
+                  Div("Classified until war.", classes="muted")],
+                 classes="card"))
+# A new game can research the Product Catalog (index 19) right away.
+assert_equal(build_research_column(make_new_state(), False),
+             Div([build_card_head("🕊️ Peacetime Research", []),
+                  build_research_row(make_new_state().research[19], 19,
+                                     make_new_state())],
+                 classes="card"))
 
 
 def build_completed_research(state: State) -> Div:
@@ -11355,11 +11674,10 @@ def save_goods(state: State, sell_household: bool = False,
     Returns:
         The refreshed Business page.
     """
-    set_goods_choices(state.goods_types,
+    set_goods_choices(state,
                       [sell_household, sell_canned_food, sell_electronics,
                        sell_war_supplies, sell_imported_luxuries,
-                       sell_body_armor, sell_drone_parts],
-                      state.research, state.game_phase)
+                       sell_body_armor, sell_drone_parts])
     state.sells_war_supplies = sell_war_supplies
     return business_page(state)
 
@@ -11379,12 +11697,16 @@ assert_equal(save_goods(make_war_state(), False, False, True,
 
 
 @route
-def save_policies(state: State, unpaid_overtime: bool,
-                  aggressive_upselling: bool, route_quotas: bool,
+def save_policies(state: State, unpaid_overtime: bool = False,
+                  aggressive_upselling: bool = False,
+                  route_quotas: bool = False,
                   gig_reclassification: bool = False,
                   price_gouging: bool = False,
                   draft_dodgers: bool = False) -> Page:
     """Save which corporate policies are active.
+
+    Hidden (locked) policies send no CheckBox, so every one defaults to
+    False.
 
     Args:
         state: The current game state.
@@ -11631,8 +11953,10 @@ def buy_research(state: State, research_index: int) -> Page:
         the page also replaces the Clock (build_clock_swap).
     """
     speed_before = state.speed_level
+    policies_before = policy_unlock_flags(state)
     if can_buy_research(state, research_index):
         complete_research(state, research_index)
+        announce_new_policies(state, policies_before)
     state.current_page = PAGE_RESEARCH
     if state.speed_level != speed_before:
         return Page(state, build_clock_swap(state)
@@ -12021,11 +12345,13 @@ def buy_item(state: State, item_index: int) -> Page:
         return company_page(state)
     item = state.buy_items[item_index]
     quantity = purchase_quantity(item, state.buy_amount)
+    policies_before = policy_unlock_flags(state)
     if can_afford(item, quantity, state.money, state.goods_in_stock):
         state.money = state.money - batch_cost(item, quantity)
         item.owned = item.owned + quantity
         change_opinion(state, -foreign_purchase_opinion_loss(
             item, quantity, state.game_phase))
+        announce_new_policies(state, policies_before)
     return company_page(state)
 
 

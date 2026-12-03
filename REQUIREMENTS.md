@@ -68,7 +68,9 @@ off what is done and name the exact function or field that satisfies it.
       `debug_set_speed`), `play_ms`, `event`, `ms_until_event`, and
       `ms_until_flavor_news` (`tick`, through `run_events` and
       `run_flavor_news`), `stockpile_mode` (`set_stocking_mode`),
-      `war_warning_ms_left` (`tick`, through `run_war_countdown`)
+      `war_warning_ms_left` (`tick`, through `run_war_countdown`),
+      `companies` (`.is_exempt`, in `tick` through `start_war` /
+      `mark_exempt_companies`)
 - [x] At least 3 input fields (TextBox, CheckBox, SelectBox, TextArea)
       — _where:_ `TextBox("company_name")` in `build_start_content`, one
       `CheckBox` per goods type in `build_goods_form`, one `CheckBox` per
@@ -82,7 +84,12 @@ off what is done and name the exact function or field that satisfies it.
       (sold out), `build_nav` (which tab is current), `build_strike_chips`
       (strike warning), `add_summary_line` (only nonzero effects),
       `restock_rate` (stocking mode), `is_war_due` (income and time),
-      `build_stocking_controls` (current mode), `clean_company_name` (blank
+      `build_stocking_controls` (current mode), `supplier_bonus`
+      (essentials only in wartime), `is_sanctioned_now` (exempt
+      supplier), `build_research_column` (classified until war),
+      `build_policy_form` (hide locked policies), `announce_new_policies`
+      (newly usable policy), `company_kind_text` (high-tech or
+      essential), `clean_company_name` (blank
       name),
       `run_strikes` (strike running / new strike), `build_live_content`
       (which page is showing), `policy_label` (locked policy),
