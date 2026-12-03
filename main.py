@@ -1,3 +1,4 @@
+import base64
 import random
 # ADVANCED: The time module reads the computer's clock (see current_time).
 import time
@@ -54,8 +55,42 @@ BASE_WAREHOUSE_CAPACITY = 20
 # companies, and the starting location. Demand is market size x customer
 # satisfaction (loyalty) / 100.
 MARKET_SIZE = 4
-# The starting location's extra customers (0 until locations exist).
-START_LOCATION_MARKET_BONUS = 0
+
+# Starting locations (overhaul phase 9). The names match the map labels.
+# NO_LOCATION (no effects) is only used before the player chooses.
+NO_LOCATION = ""
+LOCATION_PORT = "Port Aldmouth"
+LOCATION_CAPITAL = "Concordia"
+LOCATION_BORDER = "Ironreach"
+LOCATION_NORTH = "Northhold"
+# Each row: location, emoji, its upside now, and its consequence later.
+LOCATION_ROWS = [
+    [LOCATION_PORT, "⚓", "On the coast: +25% stocking.",
+     "Blockade: in the war, sanctions cut 10% more profit until your "
+     "first sanctions workaround."],
+    [LOCATION_CAPITAL, "🏛️", "The capital: +20 Government opinion and "
+     "+3 customers.", "Wave 31 reaches the capital first: 25% less time "
+     "to stop it."],
+    [LOCATION_BORDER, "🏭", "On the Tokorovka border: +30% warehouse "
+     "capacity and 20% cheaper air defense.",
+     "In the war, threat fills 25% faster."],
+    [LOCATION_NORTH, "🏔️", "Far north: Buy list items cost 15% less.",
+     "1 fewer customer, but waves bring 20% fewer attackers."],
+]
+PORT_STOCKING_BONUS = 0.25
+PORT_BLOCKADE_PENALTY = 0.10
+CAPITAL_OPINION_BONUS = 20.0
+CAPITAL_MARKET_BONUS = 3
+CAPITAL_FINAL_WAVE_TIME = 0.75
+BORDER_CAPACITY_BONUS = 0.30
+BORDER_DEFENSE_PRICE = 0.80
+BORDER_THREAT_INCREASE = 0.25
+NORTH_ITEM_PRICE = 0.85
+NORTH_MARKET_PENALTY = -1
+NORTH_ATTACKER_FRACTION = 0.8
+# The polished map (made by tools/polish_map.py), shown on the start page
+# and the War page.
+WORLD_MAP_PATH = "assets/world_map.svg"
 STARTING_LOYALTY = 50.0
 MIN_LOYALTY = 0.0
 MAX_LOYALTY = 100.0
@@ -2074,6 +2109,20 @@ body .drafter-body-- .slot-grid select {
   gap: 8px;
   margin: 6px 0;
 }
+.world-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  margin: 8px 0;
+}
+.location-row {
+  margin: 4px 0;
+  text-align: left;
+}
+.map-card .world-map {
+  max-width: 480px;
+}
 .prompt {
   user-select: none;
   font-family: ui-monospace, Consolas, monospace;
@@ -2485,6 +2534,8 @@ class State:
         last_expedition_finds: One line per artifact from the last batch.
         controls_signature: Summary of the buttons the last tick drew.
         tick_count: Ticks since the game began; dates each email.
+        start_location: The chosen LOCATION_ constant (NO_LOCATION before
+            the player chooses).
         typing_round: The casino typing test in progress, if any.
         casino_round: The other casino game in progress, if any.
         last_casino_result: The message from the latest casino action.
@@ -2556,6 +2607,7 @@ class State:
     last_expedition_finds: list[str]
     controls_signature: str
     tick_count: int
+    start_location: str
     typing_round: TypingRound
     casino_round: CasinoRound
     last_casino_result: str
@@ -2731,6 +2783,7 @@ def make_new_state() -> State:
         last_expedition_finds=[],
         controls_signature="",
         tick_count=0,
+        start_location=NO_LOCATION,
         typing_round=make_no_typing_round(),
         casino_round=make_no_casino_round(),
         last_casino_result="",
@@ -3181,13 +3234,15 @@ def state_after_strikes(state: State) -> State:
 
 
 def expected_after_named_start() -> State:
-    """Build the State expected after starting a company named Boxes.
+    """Build the State expected after starting Boxes at Port Aldmouth.
 
     Returns:
-        A new-game State with the company name set and the welcome email.
+        A new-game State with the company name, location, and the welcome
+        email.
     """
     state = make_new_state()
     state.company_name = "Boxes"
+    state.start_location = LOCATION_PORT
     send_email(state, EMAIL_WELCOME)
     return state
 
@@ -4179,6 +4234,226 @@ def expected_after_gig_policy() -> State:
     state.current_page = PAGE_BUSINESS
     state.policies[3].is_active = True
     return state
+
+
+# ---------------------------------------------------------------------------
+# Starting locations: an upside now and a consequence later
+# ---------------------------------------------------------------------------
+
+def location_names() -> list[str]:
+    """List the starting locations for the start page's SelectBox.
+
+    Returns:
+        The first column of LOCATION_ROWS.
+    """
+    names = []
+    for row in LOCATION_ROWS:
+        names.append(row[0])
+    return names
+
+
+assert_equal(location_names(), [LOCATION_PORT, LOCATION_CAPITAL,
+                                LOCATION_BORDER, LOCATION_NORTH])
+
+
+def location_stocking_bonus(location: str) -> float:
+    """Find the starting location's stocking bonus.
+
+    Args:
+        location: The starting location.
+
+    Returns:
+        PORT_STOCKING_BONUS at Port Aldmouth, otherwise 0.
+    """
+    if location == LOCATION_PORT:
+        return PORT_STOCKING_BONUS
+    return 0.0
+
+
+assert_equal(location_stocking_bonus(LOCATION_PORT), 0.25)
+assert_equal(location_stocking_bonus(LOCATION_NORTH), 0.0)
+
+
+def location_market_bonus(location: str) -> int:
+    """Find how many customers the starting location adds or removes.
+
+    Args:
+        location: The starting location.
+
+    Returns:
+        CAPITAL_MARKET_BONUS in Concordia, NORTH_MARKET_PENALTY in
+        Northhold, otherwise 0.
+    """
+    if location == LOCATION_CAPITAL:
+        return CAPITAL_MARKET_BONUS
+    elif location == LOCATION_NORTH:
+        return NORTH_MARKET_PENALTY
+    return 0
+
+
+assert_equal(location_market_bonus(LOCATION_CAPITAL), 3)
+assert_equal(location_market_bonus(LOCATION_NORTH), -1)
+assert_equal(location_market_bonus(NO_LOCATION), 0)
+
+
+def location_capacity_multiplier(location: str) -> float:
+    """Find what the starting location multiplies warehouse capacity by.
+
+    Args:
+        location: The starting location.
+
+    Returns:
+        1 + BORDER_CAPACITY_BONUS in Ironreach, otherwise 1.
+    """
+    if location == LOCATION_BORDER:
+        return 1 + BORDER_CAPACITY_BONUS
+    return 1.0
+
+
+assert_equal(location_capacity_multiplier(LOCATION_BORDER), 1.3)
+assert_equal(location_capacity_multiplier(LOCATION_PORT), 1.0)
+
+
+def location_threat_increase(location: str) -> float:
+    """Find how much faster threat fills because of the starting location.
+
+    Args:
+        location: The starting location.
+
+    Returns:
+        BORDER_THREAT_INCREASE in Ironreach, otherwise 0.
+    """
+    if location == LOCATION_BORDER:
+        return BORDER_THREAT_INCREASE
+    return 0.0
+
+
+assert_equal(location_threat_increase(LOCATION_BORDER), 0.25)
+assert_equal(location_threat_increase(LOCATION_CAPITAL), 0.0)
+
+
+def blockade_penalty(location: str, research: list[Research],
+                     game_phase: str) -> float:
+    """Find the Port Aldmouth blockade's extra cut to wartime profit.
+
+    The blockade lasts until the first sanctions workaround is done.
+
+    Args:
+        location: The starting location.
+        research: Every research project.
+        game_phase: One of the PHASE_ constants.
+
+    Returns:
+        PORT_BLOCKADE_PENALTY while it applies, otherwise 0.
+    """
+    if location != LOCATION_PORT or game_phase != PHASE_WAR:
+        return 0.0
+    for project in research:
+        if project.is_done and project.sanction_recovery > 0:
+            return 0.0
+    return PORT_BLOCKADE_PENALTY
+
+
+assert_equal(blockade_penalty(LOCATION_PORT, make_war_state().research,
+                              PHASE_WAR), 0.1)
+assert_equal(blockade_penalty(LOCATION_PORT, make_war_state().research,
+                              PHASE_PEACE), 0.0)
+assert_equal(blockade_penalty(LOCATION_NORTH, make_war_state().research,
+                              PHASE_WAR), 0.0)
+# A finished workaround lifts the blockade.
+assert_equal(blockade_penalty(LOCATION_PORT, make_workaround_state().research,
+                              PHASE_WAR), 0.0)
+
+
+def final_wave_duration_ms(location: str) -> int:
+    """Find how long Wave 31 lasts (in game time) for a starting location.
+
+    Args:
+        location: The starting location.
+
+    Returns:
+        FINAL_WAVE_DURATION_MS, cut by CAPITAL_FINAL_WAVE_TIME in Concordia.
+    """
+    if location == LOCATION_CAPITAL:
+        return int(FINAL_WAVE_DURATION_MS * CAPITAL_FINAL_WAVE_TIME)
+    return FINAL_WAVE_DURATION_MS
+
+
+assert_equal(final_wave_duration_ms(LOCATION_CAPITAL), 90000)
+assert_equal(final_wave_duration_ms(LOCATION_PORT), FINAL_WAVE_DURATION_MS)
+
+
+def trim_wave_rolls(rolls: list[int], location: str) -> list[int]:
+    """Drop some of a wave's attacker rolls in Northhold.
+
+    Args:
+        rolls: One roll per attacker.
+        location: The starting location.
+
+    Returns:
+        The first NORTH_ATTACKER_FRACTION of the rolls in Northhold
+        (rounded down, at least 1), otherwise all of them.
+    """
+    if location != LOCATION_NORTH or len(rolls) == 0:
+        return rolls
+    keep = int(len(rolls) * NORTH_ATTACKER_FRACTION)
+    if keep < 1:
+        keep = 1
+    trimmed = []
+    for index in range(keep):
+        trimmed.append(rolls[index])
+    return trimmed
+
+
+assert_equal(trim_wave_rolls([1, 2, 3, 4, 5], LOCATION_NORTH), [1, 2, 3, 4])
+assert_equal(trim_wave_rolls([7], LOCATION_NORTH), [7])
+assert_equal(trim_wave_rolls([1, 2, 3, 4, 5], LOCATION_PORT),
+             [1, 2, 3, 4, 5])
+
+
+def apply_start_location(state: State, location: str) -> None:
+    """Record the starting location and apply its one-time upsides.
+
+    The prices changed here are State's own copies of the catalogs, so
+    the global rows are never modified.
+
+    Args:
+        state: The game state to update.
+        location: The chosen starting location.
+    """
+    state.start_location = location
+    if location == LOCATION_CAPITAL:
+        state.government_opinion = (state.government_opinion
+                                    + CAPITAL_OPINION_BONUS)
+    elif location == LOCATION_BORDER:
+        for defense in state.defenses:
+            defense.cost = defense.cost * BORDER_DEFENSE_PRICE
+    elif location == LOCATION_NORTH:
+        for item in state.buy_items:
+            item.base_cost = item.base_cost * NORTH_ITEM_PRICE
+
+
+def state_at_location(location: str) -> State:
+    """Build a new-game State that started at a location.
+
+    Args:
+        location: The starting location.
+
+    Returns:
+        A new-game State after apply_start_location.
+    """
+    state = make_new_state()
+    apply_start_location(state, location)
+    return state
+
+
+assert_equal(state_at_location(LOCATION_CAPITAL).government_opinion,
+             STARTING_OPINION + 20)
+assert_equal(state_at_location(LOCATION_BORDER).defenses[0].cost,
+             make_new_state().defenses[0].cost * 0.8)
+assert_equal(state_at_location(LOCATION_NORTH).buy_items[0].base_cost,
+             make_new_state().buy_items[0].base_cost * 0.85)
+assert_equal(state_at_location(LOCATION_PORT).start_location, LOCATION_PORT)
 
 
 # ---------------------------------------------------------------------------
@@ -5789,8 +6064,9 @@ def generate_next_wave(state: State) -> None:
     if next_number > WAVE_COUNT:
         state.next_wave = []
     else:
-        state.next_wave = build_wave(next_number,
-                                     roll_wave_choices(next_number))
+        rolls = trim_wave_rolls(roll_wave_choices(next_number),
+                                state.start_location)
+        state.next_wave = build_wave(next_number, rolls)
 
 
 def find_attacker_row(name: str) -> int:
@@ -5952,6 +6228,25 @@ assert_equal(threat_growth_reduction(
 assert_equal(threat_growth_reduction(
     [make_test_research(SHELTER_RESEARCH, "", True)],
     [make_test_artifact(RADIO_ARTIFACT, 0.1, 0)]), 0.5)
+
+
+def effective_threat_reduction(state: State) -> float:
+    """Combine what slows the threat meter with what speeds it up.
+
+    Args:
+        state: The current game state.
+
+    Returns:
+        threat_growth_reduction minus the starting location's increase
+        (negative means threat fills faster than normal).
+    """
+    return (threat_growth_reduction(state.research, state.owned_artifacts)
+            - location_threat_increase(state.start_location))
+
+
+assert_equal(effective_threat_reduction(make_new_state()), 0.0)
+assert_equal(effective_threat_reduction(state_at_location(LOCATION_BORDER)),
+             -0.25)
 
 
 def threat_extra_attackers(threat: float, wave_size: int) -> list[int]:
@@ -6726,8 +7021,7 @@ def run_intermission(state: State, war_units: int, interval_ms: int) -> None:
         interval_ms: The length of one tick in milliseconds.
     """
     old_threat = state.threat
-    reduction = threat_growth_reduction(state.research,
-                                        state.owned_artifacts)
+    reduction = effective_threat_reduction(state)
     state.threat = add_threat(old_threat,
                               threat_per_second(war_units, reduction),
                               interval_ms)
@@ -7398,9 +7692,12 @@ def profit_multiplier(state: State) -> float:
         state: The current game state.
 
     Returns:
-        The sanctions multiplier (1.0 in peace).
+        The sanctions multiplier (1.0 in peace), minus the Port Aldmouth
+        blockade while it lasts.
     """
-    return sanctions_multiplier(state.research, state.game_phase)
+    return (sanctions_multiplier(state.research, state.game_phase)
+            - blockade_penalty(state.start_location, state.research,
+                               state.game_phase))
 
 
 assert_equal(profit_multiplier(make_new_state()), 1.0)
@@ -7619,7 +7916,8 @@ def begin_final_wave(state: State) -> None:
     state.wave_number = FINAL_WAVE
     state.attackers = build_final_wave(roll_final_choices(count))
     state.next_wave = []
-    state.wave_ms_left = FINAL_WAVE_DURATION_MS // DEBUG_WAR_SPEED
+    state.wave_ms_left = (final_wave_duration_ms(state.start_location)
+                          // DEBUG_WAR_SPEED)
     state.threat = 0.0
     state.news_feed = add_news(state.news_feed, FINAL_WAVE_NEWS)
 
@@ -8656,6 +8954,25 @@ assert_equal(calculate_warehouse_capacity(
     [make_test_item(EFFECT_CAPACITY, 50, 2)]), BASE_WAREHOUSE_CAPACITY + 100)
 
 
+def warehouse_capacity(state: State) -> int:
+    """Find the warehouse capacity, including the starting location.
+
+    Args:
+        state: The current game state.
+
+    Returns:
+        calculate_warehouse_capacity times the location's multiplier,
+        rounded down.
+    """
+    return int(calculate_warehouse_capacity(state.buy_items)
+               * location_capacity_multiplier(state.start_location))
+
+
+assert_equal(warehouse_capacity(make_new_state()), BASE_WAREHOUSE_CAPACITY)
+assert_equal(warehouse_capacity(state_at_location(LOCATION_BORDER)),
+             int(BASE_WAREHOUSE_CAPACITY * 1.3))
+
+
 def apply_rate_modifiers(base_rate: int, bonus_fraction: float,
                          penalty_multiplier: float) -> int:
     """Apply percentage bonuses and any penalties to a per-tick rate.
@@ -8711,7 +9028,7 @@ assert_equal(item_delivery_boost(
 
 
 def total_stocking_bonus(state: State) -> float:
-    """Add the percentage stocking bonuses: policies, research, artifacts.
+    """Add the stocking bonuses: policies, research, artifacts, location.
 
     Args:
         state: The current game state.
@@ -8721,7 +9038,8 @@ def total_stocking_bonus(state: State) -> float:
     """
     return (total_policy_stocking_bonus(state.policies)
             + total_research_stocking_bonus(state.research)
-            + total_artifact_bonus(state.owned_artifacts, STAT_PROCUREMENT))
+            + total_artifact_bonus(state.owned_artifacts, STAT_PROCUREMENT)
+            + location_stocking_bonus(state.start_location))
 
 
 assert_equal(total_stocking_bonus(make_new_state()), 0.0)
@@ -8917,7 +9235,7 @@ def current_market_size(state: State) -> int:
                  + total_research_market_bonus(state.research)
                  + int(total_company_effect(state.companies,
                                             SECTOR_LOGISTICS))
-                 + START_LOCATION_MARKET_BONUS)
+                 + location_market_bonus(state.start_location))
     marketing = total_artifact_bonus(state.owned_artifacts, STAT_MARKETING)
     return int(customers * (1 + marketing))
 
@@ -9241,7 +9559,7 @@ def run_stocking(state: State) -> None:
     units = calculate_units_stocked(
         rate,
         state.goods_in_stock,
-        calculate_warehouse_capacity(state.buy_items),
+        warehouse_capacity(state),
         state.money,
         unit_cost,
     )
@@ -10462,7 +10780,7 @@ def build_stat_chips(state: State) -> list[Div]:
     Returns:
         One chip per statistic.
     """
-    capacity = calculate_warehouse_capacity(state.buy_items)
+    capacity = warehouse_capacity(state)
     capacity_percent = state.goods_in_stock * 100 // capacity
     income_text = (format_money(state.income_last_tick) + " / "
                    + format_money(max_income_per_tick(state)))
@@ -10790,7 +11108,7 @@ def bonus_summary_lines(state: State) -> list[list[str]]:
         add_summary_line(lines, row[1] + " " + row[2],
                          event_summary_effects(state))
     if state.game_phase == PHASE_WAR:
-        multiplier = sanctions_multiplier(state.research, state.game_phase)
+        multiplier = profit_multiplier(state)
         add_summary_line(lines, "🚫 Sanctions",
                          [percent_text(multiplier - 1) + " profit"])
         if state.waves_defended > 0:
@@ -10862,8 +11180,7 @@ def threat_text(state: State) -> str:
         Text like "40% (+2.5/s)".
     """
     war_units = war_units_sold(state.goods_sold_last_tick, state.goods_types)
-    rate = threat_per_second(war_units, threat_growth_reduction(
-        state.research, state.owned_artifacts))
+    rate = threat_per_second(war_units, effective_threat_reduction(state))
     return (str(int(state.threat * 100 // MAX_THREAT)) + "% (+"
             + str(round(rate, 1)) + "/s)")
 
@@ -11614,6 +11931,54 @@ def build_wave_controls() -> Div:
                classes="card")
 
 
+def era_map_text(wave_number: int) -> str:
+    """Write the era map card's line about how the war is going.
+
+    Args:
+        wave_number: The current wave (0 before the first).
+
+    Returns:
+        One line for the wave's era (the final wave counts as era 4).
+    """
+    era = era_for_wave(wave_number)
+    if wave_number == 0:
+        era = 1
+    if wave_number >= FINAL_WAVE:
+        era = 4
+    if era == 1:
+        return ("The " + HOME_COUNTRY + " now claim the " + ENEMY_COUNTRY
+                + "'s border towns 'for their own protection'.")
+    elif era == 2:
+        return ("The " + HOME_COUNTRY + " now claim half of Tokorovka's "
+                + "coast. The " + FRIENDLY_COUNTRY + " 'expresses concern' "
+                + "and sells parts to both sides.")
+    elif era == 3:
+        return ("The " + HOME_COUNTRY + " now claim a fresh victory every "
+                + "morning on state television.")
+    return ("The " + HOME_COUNTRY + " now claim your warehouses.")
+
+
+assert_equal(era_map_text(0)[:27], "The Libra Federated States ")
+assert_equal(era_map_text(25), "The Libra Federated States now claim a "
+             + "fresh victory every morning on state television.")
+assert_equal(era_map_text(FINAL_WAVE),
+             "The Libra Federated States now claim your warehouses.")
+
+
+def build_era_map_card(state: State) -> Div:
+    """Build the War page's small map card with the current era's line.
+
+    Args:
+        state: The current game state.
+
+    Returns:
+        A card holding the map and one line of text.
+    """
+    return Div(build_card_head("🗺️ The Front", []), build_world_map(),
+               Div(era_map_text(state.wave_number), classes="muted"),
+               classes="card map-card")
+
+
 def build_war_content(state: State) -> list:
     """Build the War page's content.
 
@@ -11633,9 +11998,10 @@ def build_war_content(state: State) -> list:
                                        classes="muted"), classes="card"),
                                classes="page")]
     if state.game_phase == PHASE_FINALE:
-        return [live_area, Div(build_defense_shop(state), classes="page")]
+        return [live_area, Div(build_defense_shop(state),
+                               build_era_map_card(state), classes="page")]
     return [live_area, Div(build_wave_controls(), build_defense_shop(state),
-                           classes="page")]
+                           build_era_map_card(state), classes="page")]
 
 
 def build_live_numbers(state: State) -> list:
@@ -13423,6 +13789,55 @@ def build_casino_content(state: State) -> list:
     ]
 
 
+def world_map_data_url() -> str:
+    """Read the polished map and turn it into a data URL for Image.
+
+    A plain file path would become a link from the site's root, which
+    breaks on GitHub Pages (the site lives in a subfolder). On the
+    deployed site, Drafter's open fetches the file from next to the page.
+
+    Returns:
+        "data:image/svg+xml;base64," followed by the encoded file.
+    """
+    with open(WORLD_MAP_PATH, "rb") as map_file:
+        data = map_file.read()
+    # ADVANCED: base64 turns any bytes into plain letters and digits, so a
+    # whole file can be written inside a "data:" URL that a browser shows
+    # like an image file.
+    return ("data:image/svg+xml;base64,"
+            + base64.b64encode(data).decode("ascii"))
+
+
+assert_equal(world_map_data_url()[:26], "data:image/svg+xml;base64,")
+
+
+def build_world_map() -> Image:
+    """Build the map picture, scaled to the width of its card.
+
+    Returns:
+        An Image of the polished world map.
+    """
+    return Image(world_map_data_url(), classes="world-map",
+                 alt="Map of Libra, Tokorovka, and Khamere")
+
+
+def build_location_list() -> Div:
+    """Describe every starting location's upside and consequence.
+
+    Returns:
+        One line per location.
+    """
+    lines = []
+    for row in LOCATION_ROWS:
+        lines.append(Div(Span(row[1] + " " + row[0], classes="fx"),
+                         Span(" " + row[2] + " Later: " + row[3]),
+                         classes="location-row"))
+    return Div(lines)
+
+
+assert_equal(len(build_location_list().content[0]), len(LOCATION_ROWS))
+
+
 def build_start_content(state: State) -> list:
     """Build the start page, removing any clock from an earlier game.
 
@@ -13438,9 +13853,15 @@ def build_start_content(state: State) -> list:
         RemovePersistent(GAME_CLOCK_ID),
         Div(Div(
             Header("Untitled Warehouse Inc.", 1),
-            Div("Every empire starts with a warehouse. What is yours called?",
-                classes="muted"),
-            TextBox("company_name", state.company_name),
+            build_world_map(),
+            Div("Every empire starts with a warehouse. Where is yours, and "
+                + "what is it called?", classes="muted"),
+            build_location_list(),
+            Div("Starting location",
+                SelectBox("start_location", location_names(),
+                          LOCATION_CAPITAL), classes="form-row"),
+            Div("Company name", TextBox("company_name", state.company_name),
+                classes="form-row"),
             Button("Open for Business", "start_game"),
             classes="card start",
         ), classes="page"),
@@ -13505,23 +13926,27 @@ assert_equal(index(make_new_state()),
 
 
 @route
-def start_game(state: State, company_name: str) -> Page:
-    """Save the company name, start the Clock, and show the company page.
+def start_game(state: State, company_name: str,
+               start_location: str) -> Page:
+    """Save the company name and location, start the Clock, and show the
+    company page.
 
     Args:
         state: The current game state.
         company_name: The name typed into the TextBox.
+        start_location: The location chosen in the SelectBox.
 
     Returns:
         The company page, including the game's Clock.
     """
     state.company_name = clean_company_name(company_name)
+    apply_start_location(state, start_location)
     send_email(state, EMAIL_WELCOME)
     return Page(state, [build_game_clock(state)]
                 + build_company_content(state))
 
 
-assert_equal(start_game(make_new_state(), "  Boxes "),
+assert_equal(start_game(make_new_state(), "  Boxes ", LOCATION_PORT),
              Page(expected_after_named_start(),
                   [build_game_clock(expected_after_named_start())]
                   + build_company_content(expected_after_named_start())))

@@ -43,6 +43,9 @@ import sys
 os.environ["DRAFTER_SKIP"] = "true"
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(
     __file__))))
+# Drafter opens files (like the world map) relative to the main script,
+# so pretend main.py is the script being run.
+sys.argv[0] = os.path.join(sys.path[0], "main.py")
 with contextlib.redirect_stdout(io.StringIO()):
     import main as game
 
@@ -215,7 +218,7 @@ def bottleneck_kind(state: game.State) -> str:
     delivery = game.effective_delivery_capacity(state)
     demand = game.calculate_demand(state.loyalty,
                                    game.current_market_size(state))
-    capacity = game.calculate_warehouse_capacity(state.buy_items)
+    capacity = game.warehouse_capacity(state)
     if capacity < 2 * min(delivery, demand):
         return game.EFFECT_CAPACITY
     smallest = min(stocking, delivery, demand)

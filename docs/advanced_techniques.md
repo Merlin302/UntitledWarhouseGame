@@ -30,6 +30,7 @@ add a row here and one `# ADVANCED:` comment.
 | 18 | Unicode escape `"\u200b"` (zero-width space) | A character that takes up no room on screen but is still part of the text. The shown typing prompt hides one every 3 letters, so pasted text no longer matches. | `ZERO_WIDTH_SPACE` | `add_zero_width` |
 | 19 | CSS `user-select: none` | Stops the browser from selecting (and so copying) an element's text. | `build_typing_form` (the rule is in `.prompt` in `THEME_CSS`) | — |
 | 20 | Map polisher modules (`re`, `math.dist`, `math.cos`/`sin`, seeded `random.Random(...)`, `os.makedirs`) | Find the polygons' points in the SVG text with a pattern, do the geometry, and make the random jitter repeatable (the same seed gives the same numbers every run). Build tool only, not part of the game. | module docstring of `tools/polish_map.py` | — |
+| 21 | `base64.b64encode` and a `data:` URL | base64 turns any bytes into plain letters and digits, so a whole file (the map) fits inside a `data:image/svg+xml;base64,...` URL that a browser shows like an image file. | `world_map_data_url` | — |
 
 ## On the course's "not covered" list, but not used
 

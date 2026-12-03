@@ -29,7 +29,7 @@ off what is done and name the exact function or field that satisfies it.
       page (`acquisitions_page`), ending screen (`ending_page`), Debug
       page
       (`debug_page`, demo tool)
-- [x] `State` dataclass with at least 4 fields — _where:_ `State` (56 fields)
+- [x] `State` dataclass with at least 4 fields — _where:_ `State` (57 fields)
 - [x] At least one State field is a list/dict of a second dataclass —
       _where:_ `State.owned_artifacts: list[Artifact]`,
       `State.buy_items: list[BuyItem]`,
@@ -61,6 +61,8 @@ off what is done and name the exact function or field that satisfies it.
       lost in `tick` through `lose_company_items`), `wave_number`,
       `wave_ms_left`, `threat` (`start_next_wave`), `waves_defended`,
       `war_won`, `raid_ms_left`, `last_wave_report` (`tick`), `inbox` and
+      `start_location`, `government_opinion`, `defenses`, and
+      `buy_items` (`start_game`, through `apply_start_location`),
       `sent_email_keys` (`start_game` and `tick`, through `send_email`;
       `.is_read` in `open_email`), `companies` (`.is_owned`, in
       `buy_company` through `acquire_company`), `government_opinion`
@@ -85,7 +87,8 @@ off what is done and name the exact function or field that satisfies it.
       `CheckBox` per goods type in `build_goods_form`, one `CheckBox` per
       policy in `build_policy_form`, one `SelectBox` per grid slot in
       `build_organize_form`, `TextBox("letter")` (One-Letter Wordle) in
-      `build_round_card`, `TextArea("typed_text")` in `build_typing_form`
+      `build_round_card`, `TextArea("typed_text")` in `build_typing_form`,
+      `SelectBox("start_location")` in `build_start_content`
 - [x] At least 3 meaningful if statements — _where:_ `buy_item` (can afford),
       `build_buy_list` (`is_item_visible` research check),
       `build_buy_action`
@@ -104,7 +107,9 @@ off what is done and name the exact function or field that satisfies it.
       `total_artifact_bonus` (placed or not), `artifact_stat_bonus` (which
       stat), `available_rarity` (rarity fully found), `expedition_batch_size`
       (fewer left than asked), `build_expedition_controls` (nothing left),
-      `run_expedition` (can afford, anything left), `can_place_bet` (bet limits),
+      `run_expedition` (can afford, anything left), `apply_start_location`
+      (which location), `blockade_penalty` (location, war, workaround
+      done), `trim_wave_rolls` (Northhold), `era_map_text` (era), `can_place_bet` (bet limits),
       `bet_refusal` (busy / bet limits), `start_casino_game` (refused,
       Guardian win, or deal), `is_guess_right` (higher / lower / tie),
       `wordle_hint` (correct / earlier / later), `settle_letter_guess`

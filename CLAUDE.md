@@ -207,8 +207,8 @@ Currency symbol: Ŧ.
    and customer demand.
 3. Customers vs satisfaction (overhaul phase 2): demand =
    `current_market_size` (customers: `MARKET_SIZE` + Marketing items +
-   logistics acquisitions + research + `START_LOCATION_MARKET_BONUS`, a
-   stub for phase 9) x `State.loyalty` / 100. `loyalty` is shown as
+   logistics acquisitions + research + `location_market_bonus`) x
+   `State.loyalty` / 100. `loyalty` is shown as
    "Customer satisfaction" (%); it drifts toward
    `calculate_loyalty_target` (markup, policies, media companies).
 4. Income = units sold * sale price * (1 + total bonus), where
@@ -221,6 +221,28 @@ the stocking multiplier and unit cost multiplier while an event runs
 port strike and border closure stop stocking, customs raid and rail line
 struck halve it, fuel shortage triples the unit cost. The 60 s warning
 lets the player switch to Stockpile first.
+
+**Start page and starting locations (overhaul phase 9):** `index` shows
+`build_start_content`: the map (`build_world_map`: an `Image` of
+`WORLD_MAP_PATH` as a base64 data URL from `world_map_data_url`, because
+Drafter turns a plain path into a root link that breaks on GitHub Pages;
+Drafter's `open` fetches the file next to the deployed page; checked on a
+compiled build served from a subfolder), `build_location_list`, a
+`SelectBox("start_location")` (default Concordia), and the company name.
+`start_game(company_name, start_location)` calls `apply_start_location`
+(`State.start_location`; one-time upsides change State's own copies of
+prices). `LOCATION_ROWS` (names match the map labels): Port Aldmouth
+(`location_stocking_bonus`; later `blockade_penalty` in
+`profit_multiplier` until the first workaround), Concordia (+opinion,
+`location_market_bonus`; later `final_wave_duration_ms`), Ironreach
+(`warehouse_capacity` x `location_capacity_multiplier`, cheaper
+defenses; later `location_threat_increase` through
+`effective_threat_reduction`), Northhold (cheaper items, fewer
+customers, `trim_wave_rolls` in `generate_next_wave`). `NO_LOCATION`
+(no effects) is the new-game default, so tests and the balance
+simulator are unaffected. The War page has a map card
+(`build_era_map_card`, `era_map_text` per era) beside the shop. Use
+`warehouse_capacity(state)`, not `calculate_warehouse_capacity`.
 
 **Company page (main dashboard):** money, goods stocked/sold per tick,
 delivery capacity, warehouse capacity %, customer satisfaction, demand
