@@ -6,7 +6,9 @@ after changing the map:
     py -3.10 tools/polish_map.py
 
 It reads the three country polygons from docs/map.svg (never edited),
-gives every border a jagged, natural look, and adds lakes, cities, neutral
+extends Tokorovka up Libra's west side and Khamere up its east side (so
+the two neighbors border most of Libra and only its north coast faces the
+sea), gives every border a jagged, natural look, and adds lakes, cities, neutral
 neighbors, labels, and a legend. The jitter uses random.Random seeded from
 each border's two end points, so every run gives the same map, and a
 border shared by two countries is computed once and reused (reversed if
@@ -22,8 +24,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = os.path.join(ROOT, "docs", "map.svg")
 TARGET = os.path.join(ROOT, "assets", "world_map.svg")
 
+# The canvas: the source's 1920 x 1080 plus a northern sea above it.
+LEFT = 0
+TOP = -180
 WIDTH = 1920
-HEIGHT = 1080
+HEIGHT = 1260
 FONT = "Segoe UI, Helvetica, Arial, sans-serif"
 
 # Muted fills and strokes that fit THEME_CSS (no neon).
@@ -45,13 +50,17 @@ MIN_SEGMENT = 9.0
 
 # Neutral neighbors (fictional): name, label position, outline.
 NEUTRAL_LANDS = [
-    ["PELLUCIA", (112, 450),
-     [(-20, 235), (150, 225), (232, 300), (252, 420), (205, 560),
-      (125, 640), (-20, 660)]],
-    ["VESK", (1792, 545),
-     [(1700, 440), (1790, 415), (1880, 455), (1890, 560), (1840, 640),
-      (1735, 625), (1690, 540)]],
+    ["PELLUCIA", (800, -100),
+     [(250, -200), (1350, -200), (1330, -75), (1150, -42), (900, -32),
+      (650, -52), (420, -40), (270, -92)]],
+    ["VESK", (85, -95),
+     [(-20, -200), (170, -200), (205, -110), (150, -30), (-20, -22)]],
 ]
+
+# Land added to the source's red and green polygons. Each list runs from
+# the source polygon's last point toward Libra's border points.
+TOKOROVKA_WEST = [(60, 640), (120, 420), (90, 160), (300, 110)]
+KHAMERE_EAST = [(1640, 22), (1990, 22), (1990, 1184)]
 
 # Lakes: center, radius, seed.
 LAKES = [
@@ -64,13 +73,15 @@ LAKES = [
 # Cities: name, position, kind ("capital", "start", "city"), label side.
 CITIES = [
     ["Concordia", (1000, 380), "capital", "below"],
-    ["Port Aldmouth", (385, 360), "start", "right"],
+    ["Port Aldmouth", (560, 150), "start", "below"],
     ["Ironreach", (800, 612), "start", "above"],
     ["Northhold", (1300, 155), "start", "below"],
     ["Millbrook", (480, 460), "city", "below"],
     ["Easton Yards", (1450, 690), "city", "above"],
     ["Tokorov", (180, 860), "capital", "below"],
     ["Vostrel", (860, 770), "city", "below"],
+    ["Zharsk", (220, 400), "city", "below"],
+    ["Port Kesh", (1790, 430), "city", "below"],
     ["Khamar", (1560, 1035), "capital", "right"],
 ]
 
@@ -100,6 +111,28 @@ def read_polygons(path):
             points.append((float(x_text), float(y_text)))
         polygons.append((SOURCE_CLASSES[match.group(2)], points))
     return polygons
+
+
+def extend_neighbors(polygons):
+    """Grow Tokorovka (west) and Khamere (east) around Libra.
+
+    The new borders reuse Libra's own points, so they are shared edges.
+    Libra's points: 0-5 and 24 are its west side, 15-19 its east side.
+    """
+    shapes = {}
+    for kind, points in polygons:
+        shapes[kind] = points
+    libra = shapes["home"]
+    red = shapes["enemy"]
+    green = shapes["friendly"]
+    # Red ends at its west coast, then follows Libra's west side south
+    # (24, 0, 1, ..., 5) back to its first point, Libra's point 6.
+    west_side = [libra[24]] + libra[0:6]
+    new_red = red + TOKOROVKA_WEST + west_side
+    # Green starts at Libra's point 15; follow Libra's east side north
+    # (15-19), then the new coast, then the source's south part.
+    new_green = libra[15:20] + KHAMERE_EAST + green[2:]
+    return [("home", libra), ("enemy", new_red), ("friendly", new_green)]
 
 
 def subdivide(start, end, roughness, rng):
@@ -243,7 +276,7 @@ def city(name, position, kind, side):
 def legend():
     """The color key plus the capital, start, and city markers."""
     left = 1648
-    top = 24
+    top = TOP + 20
     row_height = 44
     rows = len(LEGEND_ROWS) + 3
     parts = ['<rect x="' + str(left) + '" y="' + str(top) + '" width="256" '
@@ -274,13 +307,15 @@ def legend():
 
 def build_map():
     """Build the whole polished SVG text."""
-    polygons = read_polygons(SOURCE)
+    polygons = extend_neighbors(read_polygons(SOURCE))
     counts = shared_edges(polygons)
-    parts = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '
-             + str(WIDTH) + ' ' + str(HEIGHT) + '" font-family="' + FONT
+    parts = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="'
+             + str(LEFT) + ' ' + str(TOP) + ' ' + str(WIDTH) + ' '
+             + str(HEIGHT) + '" font-family="' + FONT
              + '" role="img" aria-label="Map of the Libra Federated States, '
              + 'the Union of Tokorovka, and the Union of Khamere">',
-             '<rect width="' + str(WIDTH) + '" height="' + str(HEIGHT)
+             '<rect x="' + str(LEFT) + '" y="' + str(TOP) + '" width="'
+             + str(WIDTH) + '" height="' + str(HEIGHT)
              + '" fill="' + OCEAN + '"/>']
     for name, position, outline in NEUTRAL_LANDS:
         fill, stroke = LAND_STYLES["neutral"]
