@@ -63,7 +63,10 @@ Code quality (graded by a TA):
   description, then `Args:` and `Returns:` sections. Leave out `Args:` only if
   the function has no parameters, and `Returns:` only if it returns `None`.
 - Each function's `assert_equal` tests go directly below that function, not
-  in a separate tests section. Sample data shared by tests goes in the "Test
+  in a separate tests section. Route tests compare the State fields the
+  route changes (`route(...).state.money`), not a whole State or Page:
+  every test runs when the deployed page loads, and a whole-State
+  comparison costs about 15 ms there (overhaul phase 10). Sample data shared by tests goes in the "Test
   helpers" section, above the code that uses it.
 - Long functions broken into helper functions.
 

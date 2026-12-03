@@ -117,8 +117,8 @@ off what is done and name the exact function or field that satisfies it.
       `buy_research` (can buy), `is_requirement_met` (research needed),
       `nav_label` (War badge), `build_research_chips` (research
       available), `controls_signature` (Research page open),
-      `build_research_list` (available or
-      none), `policy_label` (which lock applies), `run_war_economy` (war
+      `build_research_column` (classified or
+      none available), `policy_label` (which lock applies), `run_war_economy` (war
       starts / threat full), `build_goods_row` (sanctioned goods),
       `sanctions_multiplier` (peace or war), `percent_text` (negative),
       `describe_research_effect` (sanction recovery, parallel imports),
@@ -174,7 +174,7 @@ off what is done and name the exact function or field that satisfies it.
       (`calculate_total_bonus`), and air defense damage (`boosted_dps`). _Also:_
       `total_item_effect` (loops over
       `state.buy_items` to total each stat), `build_buy_list`,
-      `total_goods_bonus` (`state.goods_types`), `total_strike_risk` and the
+      `total_goods_income_bonus` (`state.goods_types`), `total_strike_risk` and the
       other `total_policy_...` helpers (`state.policies`),
       `count_available_research`, `is_research_done` (linear search), and
       the `total_research_...` helpers (`state.research`), `war_units_sold`
@@ -231,7 +231,10 @@ off what is done and name the exact function or field that satisfies it.
 - [x] Every route has at least one `assert_equal` unit test, unless it uses
       randomness (and its docstring says so) — _where:_ directly below each
       route in `main.py`, with sample-data functions in the "Test helpers"
-      section; `tick` uses randomness (its docstring says so) but
+      section. Route tests compare the fields the route changes (for
+      example `buy_item(...).state.money`), not the whole State or Page:
+      each comparison of a whole State cost about 15 ms of loading time
+      (overhaul phase 10); `tick` uses randomness (its docstring says so) but
       is still tested with zero-risk States; `run_expedition` uses randomness
       (its docstring says so) and only its "can't afford" path is tested;
       `roll_rarity`, `roll_artifact_row`, and `collect_expedition_finds` are
