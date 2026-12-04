@@ -1,6 +1,6 @@
 # Untitled Warehouse Game
 A game written using the Drafter Python library.
-
+Demo Video for the TAs https://drive.google.com/file/d/1ktOakqfQ3PUSxJS79gdWkCFe4ZFB0kzh/view?usp=sharing
 ## Description
   Untitled Warehouse Game is a 100% vibecoded warehouse management game. **Buy goods** to sell, **sell goods** to buy more goods, and **gaslight the public** into buying your products! This game features **research** to upgrade items, a **gacha mechanic** with no pity system, and **games of chance** from the casino. Also you get to defend from ICBMs... I forgot to mention that mb.
   Any resemblances to real-world events are purely coincidental.
