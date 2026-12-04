@@ -6,6 +6,8 @@ in Excel or Google Sheets):
   and air defense research, with its numbers.
 - docs/spreadsheets/drop_chances.csv: how likely each attacker is to be
   picked in its era, and each artifact on an expedition.
+- docs/spreadsheets/artifact_descriptions.csv: every artifact's rarity,
+  bonuses, ability, and description.
 
 It is not imported by main.py and is not deployed. Run it from the
 repository folder after changing those catalogs:
@@ -31,11 +33,15 @@ with contextlib.redirect_stdout(io.StringIO()):
 OUTPUT_FOLDER = os.path.join(REPO_FOLDER, "docs", "spreadsheets")
 GEAR_FILE = "weapons_and_gear.csv"
 CHANCES_FILE = "drop_chances.csv"
+ARTIFACTS_FILE = "artifact_descriptions.csv"
 GEAR_HEADER = ["Kind", "Name", "Emoji", "Made by", "Era", "Cost (Ŧ)",
                "Base HP", "Damage/s high", "Damage/s medium",
                "Damage/s low", "Flies at", "Spawns", "Notes"]
 CHANCES_HEADER = ["Table", "Name", "Emoji", "Group", "Weight",
                   "Chance (%)", "Notes"]
+# One bonus column per STAT_LABELS entry follows "Rarity".
+ARTIFACT_HEADER_START = ["Emoji", "Name", "Rarity"]
+ARTIFACT_HEADER_END = ["Ability", "Description"]
 
 
 def attacker_maker(era: int) -> str:
@@ -198,6 +204,36 @@ def chance_rows() -> list:
     return rows + artifact_chance_rows()
 
 
+def artifact_rows() -> list:
+    """Build every row of the artifact descriptions spreadsheet.
+
+    Returns:
+        The header, then one row per ARTIFACT_ROWS entry: emoji, name,
+        rarity, each stat's bonus in % (blank if none), the ability
+        text, and the description.
+    """
+    stat_headers = []
+    for label in game.STAT_LABELS:
+        stat_headers.append("+% " + label)
+    rows = [ARTIFACT_HEADER_START + stat_headers + ARTIFACT_HEADER_END]
+    for row in game.ARTIFACT_ROWS:
+        values = [row[0], row[1], row[2]]
+        for bonus in row[3]:
+            if bonus == 0:
+                values.append("")
+            else:
+                values.append(round(bonus * 100))
+        ability = ""
+        if row[5] == game.ABILITY_CASINO_WIN:
+            ability = game.CASINO_WIN_TEXT
+        if row[1] in game.THREAT_GROWTH_REDUCTIONS:
+            ability = ("Slows the threat meter by "
+                       + str(round(game.THREAT_GROWTH_REDUCTIONS[row[1]]
+                                   * 100)) + "%")
+        rows.append(values + [ability, row[4]])
+    return rows
+
+
 def write_rows(file_name: str, rows: list) -> None:
     """Write rows to a CSV file in OUTPUT_FOLDER.
 
@@ -216,6 +252,7 @@ def main() -> None:
     os.makedirs(OUTPUT_FOLDER, exist_ok=True)
     write_rows(GEAR_FILE, gear_rows())
     write_rows(CHANCES_FILE, chance_rows())
+    write_rows(ARTIFACTS_FILE, artifact_rows())
 
 
 main()

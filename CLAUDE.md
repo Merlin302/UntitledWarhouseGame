@@ -148,7 +148,9 @@ other than `@dataclass` and `@route`, try/except, generators, JavaScript.
    not part of the game. It imports `main.py` like the simulator and
    writes `docs/spreadsheets/weapons_and_gear.csv` (attackers, air
    defenses, air defense research) and `docs/spreadsheets/drop_chances.csv`
-   (attacker pick chance per era, artifact find chance). Re-run it after
+   (attacker pick chance per era, artifact find chance), and
+   `docs/spreadsheets/artifact_descriptions.csv` (each artifact's rarity,
+   bonuses, ability, and description). Re-run it after
    changing `ATTACKER_ROWS`, `DEFENSE_ROWS`, `DEFENSE_RESEARCH_BONUSES`,
    `ARTIFACT_ROWS`, or `RARITY_WEIGHTS`:
    `py -3.10 tools/export_spreadsheets.py`.
