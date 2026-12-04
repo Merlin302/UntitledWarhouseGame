@@ -5,10 +5,11 @@ off what is done and name the exact function or field that satisfies it.
 
 ## Site
 
-- [x] At least 7 routes — _where:_ 43 routes: `index`, `start_game`,
+- [x] At least 7 routes — _where:_ 45 routes: `index`, `start_game`,
       `company_page`, `business_page`, `research_page`, `buy_research`,
       `artifacts_page`, `organize_page`,
-      `casino_page`, `start_casino_game`, `submit_typing_round`,
+      `casino_page`, `start_casino_game`, `change_bet_minutes`,
+      `pick_guardian_tile`, `submit_typing_round`,
       `guess_higher_lower`, `cash_out_higher_lower`, `guess_letter`,
       `answer_trivia`, `answer_trick`,
       `save_goods`, `save_policies`, `run_expedition`, `save_artifact_grid`,
@@ -29,7 +30,7 @@ off what is done and name the exact function or field that satisfies it.
       page (`acquisitions_page`), ending screen (`ending_page`), Debug
       page
       (`debug_page`, demo tool)
-- [x] `State` dataclass with at least 4 fields — _where:_ `State` (57 fields)
+- [x] `State` dataclass with at least 4 fields — _where:_ `State` (59 fields)
 - [x] At least one State field is a list/dict of a second dataclass —
       _where:_ `State.owned_artifacts: list[Artifact]`,
       `State.buy_items: list[BuyItem]`,
@@ -48,6 +49,7 @@ off what is done and name the exact function or field that satisfies it.
       `expeditions_bought` and `last_expedition_finds` (`run_expedition`),
       `tick_count` (`tick`), `typing_round`, `casino_round`, and
       `last_casino_result` (`start_casino_game`, `submit_typing_round`,
+      `pick_guardian_tile`,
       `guess_letter`, `answer_trick`, ...), `research` (`.is_done`),
       `money`, and `news_feed` (`buy_research`, through `complete_research`),
       `game_phase`, `war_goods_sold`, `war_contribution`, and `threat`
@@ -67,7 +69,9 @@ off what is done and name the exact function or field that satisfies it.
       `.is_read` in `open_email`), `companies` (`.is_owned`, in
       `buy_company` through `acquire_company`), `government_opinion`
       (`make_contribution`, `buy_item`, `buy_research`, and `tick`),
-      `contributions_made` (`make_contribution`), `supplies_government`
+      `contributions_made` (`make_contribution`), `bet_minutes`
+      (`change_bet_minutes`), `guardian_game` (`start_casino_game`,
+      `pick_guardian_tile`), `supplies_government`
       (`toggle_government_supply`), `money` (`tick`,
       through `end_wave` / `confiscate`), `unlocked_features` (`tick`
       through `run_reveals`; `buy_research` through
@@ -194,6 +198,11 @@ off what is done and name the exact function or field that satisfies it.
       `state.companies` to total the bonuses of owned companies;
       `sanctions_multiplier` loops over `state.research` to add the
       income each completed workaround wins back;
+      `research_defense_bonus` loops over `state.research` to total the
+      air defense damage bonus; `company_costs` and `research_costs` loop
+      over `state.companies` / `state.research`, and `indexes_by_cost`
+      sorts them with insertion sort (a course topic) so the
+      Acquisitions and Research pages list the cheapest first;
       `is_food_empire_complete` loops over `state.companies` and
       `state.research` to check every canned food source is owned;
       `total_policy_opinion_drain` loops over `state.policies`;
@@ -240,7 +249,11 @@ off what is done and name the exact function or field that satisfies it.
       `roll_rarity`, `roll_artifact_row`, and `collect_expedition_finds` are
       random helpers, exempt, and say so in their docstrings;
       `start_casino_game` deals with randomness (its docstring says so),
-      so only its refused-bet and Guardian-win paths are tested;
+      so only its refused-bet paths are tested; `pick_guardian_tile`
+      deals the game randomly after a wrong tile (its docstring says so),
+      so only the right tile and no-sight paths are tested;
+      `roll_guardian_tile` is exempt, and `begin_divine_sight` takes the
+      roll as an argument and is tested;
       `guess_higher_lower` and `answer_trivia` are random and tested only
       with no game running (their settle helpers take the roll as an
       argument and are tested); `roll_prompt`, `roll_card`, `roll_letter`,

@@ -131,9 +131,17 @@ EXPIRY_STUDY = "Expiry Date Flexibility Study"
 MARKETING_PLAYBOOK = "Social Media Playbook"
 ZONING_PERMIT = "Warehouse Zoning Permit"
 RESTRUCTURING_STUDY = "Corporate Restructuring Study"
-PARALLEL_IMPORTS = "Parallel Imports Scheme"
-SHELL_COMPANY = "Offshore Shell Company"
-REBRANDING = "Patriotic Rebranding"
+# The five sanction-busting steps (CATEGORY_WORKAROUND), in order.
+SUPPLIER_SEARCH = "Third-Country Supplier Search"
+PARALLEL_IMPORTS = "Pellucia Re-Export Corridor"
+PAYMENT_AGENTS = "Payment Agent Network"
+SHELL_COMPANY = "Offshore Holding Structure"
+REBRANDING = "Country-of-Origin Relabeling"
+# Air defense research (CATEGORY_AIR_DEFENSE, DEFENSE_RESEARCH_BONUSES).
+RADAR_NET = "Radar Early Warning Net"
+CREW_DRILLS = "Interceptor Crew Drills"
+EW_JAMMERS = "Electronic Warfare Jammers"
+LAYERED_DOCTRINE = "Layered Air Defense Doctrine"
 SHELTER_RESEARCH = "Basement Bomb Shelter Program"
 SIREN_RESEARCH = "Siren Desensitization Training"
 # Research that reveals a new mechanic (see FEATURE_ROWS).
@@ -348,6 +356,9 @@ CATEGORY_WORKAROUND = "workaround"
 # Civil defense research slows the war's threat meter
 # (THREAT_GROWTH_REDUCTIONS).
 CATEGORY_CIVIL_DEFENSE = "civil defense"
+# Air defense research raises the damage of every air defense
+# (DEFENSE_RESEARCH_BONUSES).
+CATEGORY_AIR_DEFENSE = "air defense"
 # Reveal research shows a new part of the game (FEATURE_ROWS).
 CATEGORY_REVEAL = "reveal"
 # Speed research makes the tick faster (TICK_SPEED_LEVELS_MS).
@@ -358,15 +369,17 @@ CATEGORY_TIER = "supply chain"
 # Sanctions: from the moment the war starts until it ends, the profit on
 # each sale (what it earns above UNIT_COST) is multiplied by
 # SANCTIONS_INCOME_MULTIPLIER. Every sale still earns back its UNIT_COST,
-# so selling never loses money. Each workaround research adds
-# WORKAROUND_RECOVERY back, and the Parallel Imports Scheme also lets
-# sanctioned goods be sold again.
+# so selling never loses money. Each of the five workaround research
+# steps adds WORKAROUND_RECOVERY back, and the Pellucia Re-Export Corridor
+# also lets sanctioned goods be sold again.
 #
 # Target: a player who finds every workaround and sells the war goods
 # should end the war at about 1.5x their pre-war income. The workarounds
 # and war goods suppliers alone get to about 1.15x; the rest comes from
 # artifacts, food acquisitions, and policies. Worked example at markup 1.5
 # (a sale price of 22.50; tested below calculate_income):
+# (War Supplies can now only be sold during the war, so real pre-war
+# income is lower than this example; the ratios below are unchanged.)
 #   Pre-war: sells Household, Canned, Electronics, and War Supplies and
 #     owns the four peacetime suppliers. The two essentials pay nothing
 #     yet: bonus 0.15 + 1.00 = 1.15, so each sale earns 22.50 x 2.15 =
@@ -375,12 +388,12 @@ CATEGORY_TIER = "supply chain"
 #     essentials start paying (bonus 1.30), and 70% of the profit is
 #     lost: 15 + (22.50 x 2.30 - 15) x 0.30 = 26.03, about 54% of
 #     pre-war. This is the crash (about -50%).
-#   All three workarounds: the multiplier is 0.30 + 3 x 0.10 = 0.60:
+#   All five workarounds: the multiplier is 0.30 + 5 x 0.06 = 0.60:
 #     15 + 36.75 x 0.60 = 37.05, about 77%.
 #   Plus the Body Armor and Drone Components suppliers (+0.60, +0.80):
 #     15 + (22.50 x 3.70 - 15) x 0.60 = 55.95, about 1.16x pre-war.
 SANCTIONS_INCOME_MULTIPLIER = 0.30
-WORKAROUND_RECOVERY = 0.10
+WORKAROUND_RECOVERY = 0.06
 
 # Each row: name, emoji, description, category, cost, stocking bonus,
 # delivery bonus (both fractions), market size bonus, the goods type it
@@ -458,18 +471,18 @@ RESEARCH_ROWS = [
      CATEGORY_EQUIPMENT, 750.0, 0.0, 0.0, 0, "", 0.0, NO_REQUIREMENT, 1500.0,
      "Management restructured; everyone now reports to everyone.", False, 0.0],
     [PARALLEL_IMPORTS, "🔀",
-     "The same televisions, now arriving via three friendly countries.",
-     CATEGORY_WORKAROUND, 8000.0, 0.0, 0.0, 0, "", 0.0, NO_REQUIREMENT,
+     "Pellucian firms buy the televisions, then sell them on to us.",
+     CATEGORY_WORKAROUND, 8000.0, 0.0, 0.0, 0, "", 0.0, SUPPLIER_SEARCH,
      0.0, "Electronics are back on shelves, labelled in four languages.",
      True, WORKAROUND_RECOVERY],
     [SHELL_COMPANY, "🐚",
-     "One employee, one desk, and no idea what it sells.",
-     CATEGORY_WORKAROUND, 12000.0, 0.0, 0.0, 0, "", 0.0, NO_REQUIREMENT,
+     "A holding company abroad owns the company that owns us. On paper.",
+     CATEGORY_WORKAROUND, 16000.0, 0.0, 0.0, 0, "", 0.0, PAYMENT_AGENTS,
      0.0, "Island of 300 people becomes Libra's biggest trading partner.",
      True, WORKAROUND_RECOVERY],
     [REBRANDING, "🏷️",
-     "Same products, new labels, and a flag on every box.",
-     CATEGORY_WORKAROUND, 18000.0, 0.0, 0.0, 0, "", 0.0, PARALLEL_IMPORTS,
+     "Foreign goods get one last 'assembly' step here: a new label.",
+     CATEGORY_WORKAROUND, 22000.0, 0.0, 0.0, 0, "", 0.0, SHELL_COMPANY,
      0.0, "Foreign brands 'were always local', says the new packaging.",
      True, WORKAROUND_RECOVERY],
     [SHELTER_RESEARCH, "🧱",
@@ -580,7 +593,39 @@ RESEARCH_ROWS = [
     [PRIVATE_SECURITY, "🛡️",
      "A charter for our own security force. For the boxes, of course.",
      CATEGORY_UNLOCK, 200000.0, 0.0, 0.0, 0, "", 0.0, WARTIME_LOGISTICS_3,
-     0.0, "Warehouse guards now wear berets; ministry 'takes note'.",
+     0.0,      "Warehouse guards now wear berets; ministry 'takes note'.",
+     True, 0.0],
+    [SUPPLIER_SEARCH, "🔎",
+     "Procurement calls every wholesaler in Pellucia and Vesk that still "
+     + "answers.",
+     CATEGORY_WORKAROUND, 5000.0, 0.0, 0.0, 0, "", 0.0, NO_REQUIREMENT,
+     0.0, "Pellucian wholesalers report a surge of calls from 'old friends'.",
+     True, WORKAROUND_RECOVERY],
+    [PAYMENT_AGENTS, "💱",
+     "Our banks are cut off, so payments travel through three agents.",
+     CATEGORY_WORKAROUND, 12000.0, 0.0, 0.0, 0, "", 0.0, PARALLEL_IMPORTS,
+     0.0, "Payment agents in Vesk report record commissions; nobody asks.",
+     True, WORKAROUND_RECOVERY],
+    [RADAR_NET, "📡",
+     "Radars on the roof, and an intern who watches them all night.",
+     CATEGORY_AIR_DEFENSE, 6000.0, 0.0, 0.0, 0, "", 0.0, NO_REQUIREMENT,
+     0.0, "Warehouse radar spots incoming drones and two confused geese.",
+     True, 0.0],
+    [CREW_DRILLS, "🎖️",
+     "Defense crews practise until they can reload in their sleep.",
+     CATEGORY_AIR_DEFENSE, 15000.0, 0.0, 0.0, 0, "", 0.0, RADAR_NET,
+     0.0, "Crews now reload in their sleep; HR calls it 'overtime'.",
+     True, 0.0],
+    [EW_JAMMERS, "📶",
+     "Jammers that confuse guided missiles, and the office Wi-Fi.",
+     CATEGORY_AIR_DEFENSE, 35000.0, 0.0, 0.0, 0, "", 0.0, CREW_DRILLS,
+     0.0, "Missiles lose their way near the warehouse; so do couriers.",
+     True, 0.0],
+    [LAYERED_DOCTRINE, "🧅",
+     "Short, medium, and long range defenses that cover each other's gaps.",
+     CATEGORY_AIR_DEFENSE, 80000.0, 0.0, 0.0, 0, "", 0.0, EW_JAMMERS,
+     0.0, "Military analysts call the warehouse 'a fortress with a gift "
+     + "shop'.",
      True, 0.0],
 ]
 
@@ -752,6 +797,8 @@ WAR_START_NEWS = ("BREAKING: The " + HOME_COUNTRY + " begins a 'special "
                   + "! Markets 'mildly concerned'.")
 SANCTIONS_NEWS = ("Sanctions ban electronics and luxury imports; "
                   + "analysts expect profits to 'halve, at minimum'.")
+WAR_GOODS_NEWS = ("Defense ministry thanks retailers in advance: War "
+                  + "Supplies may now be sold to the public.")
 SIRENS_NEWS = ("Air raid sirens sound citywide. Read the briefing in your "
                + "Inbox before the first attack.")
 
@@ -799,6 +846,14 @@ THREAT_GROWTH_REDUCTIONS = {
     SIREN_RESEARCH: 0.25,
     HARD_HAT_ARTIFACT: 0.15,
     RADIO_ARTIFACT: 0.25,
+}
+# Air defense research (once done) raises the damage of every air defense
+# by these fractions (research_defense_bonus, used by boosted_dps).
+DEFENSE_RESEARCH_BONUSES = {
+    RADAR_NET: 0.10,
+    CREW_DRILLS: 0.15,
+    EW_JAMMERS: 0.20,
+    LAYERED_DOCTRINE: 0.25,
 }
 # When every attacker at one altitude is down, the damage left over there
 # hits the attackers at the other altitudes at SPILLOVER_FRACTION, split
@@ -953,7 +1008,7 @@ MAX_OPINION = 100.0
 LOW_OPINION_WARNING = 20.0
 # Opinion lost for each foreign-made unit bought during the war.
 OPINION_LOSS_PER_FOREIGN_ITEM = 1.0
-# Once the Parallel Imports Scheme is done, the company can supply the
+# Once the Pellucia Re-Export Corridor is done, the company can supply the
 # Government during the war: each tick it hands over this many units from
 # stock and gains this much opinion per unit.
 GOVERNMENT_SUPPLY_UNITS_PER_TICK = 2
@@ -1063,7 +1118,8 @@ EMAIL_ROWS = [
      + "the basic price on their own. Owning a company that supplies them "
      + "(later) adds an income bonus.\n\n"
      + "Please do not sell anything that is not in the catalog. Please do "
-     + "not ask what 'War Supplies' are.\n\nCorporate HQ",
+     + "not ask what 'War Supplies' are. They stay locked until there is "
+     + "a war, which there is not.\n\nCorporate HQ",
      False],
     [EMAIL_REVEAL_POLICIES, SENDER_ADVISOR,
      "Policies (the fine print, now in larger print)",
@@ -1206,18 +1262,20 @@ EMAIL_ROWS = [
      + "Ozonix) at fire-sale prices. Then research Dynamic Goods Pricing "
      + "in the Lab. Own every canned food supplier and finish the canned "
      + "food research, and food becomes our best business.\n"
-     + "2. 'Creative compliance'. The Lab also lists a Parallel Imports "
-     + "Scheme, an Offshore Shell Company, and Patriotic Rebranding. Each "
-     + "wins back part of the income we lost. The Government knows, and "
+     + "2. 'Creative compliance'. The Lab lists five steps, in order: "
+     + "find suppliers in neutral Pellucia and Vesk, re-export through "
+     + "Pellucia, pay through agents (our banks are cut off), move "
+     + "ownership offshore, and relabel what arrives. Each step wins back "
+     + "part of the income we lost. The Government knows, and "
      + "has decided not to know, especially if some of what we import "
      + "ends up in its own warehouses.\n"
      + "3. The Government. Its opinion of us is now a number on every "
      + "page, and unofficially a second currency: every acquisition needs "
      + "its blessing, which costs opinion. Raise it with a patriotic "
-     + "contribution, or by supplying it from our stock once Parallel "
-     + "Imports is running (both on the Business page). Some policies "
-     + "cost opinion while they are active. The lower it goes, the more "
-     + "it 'borrows' from us every " + str(CONFISCATION_EVERY_WAVES)
+     + "contribution, or by supplying it from our stock once the "
+     + "Re-Export Corridor is running (both on the Business page). Some "
+     + "policies cost opinion while they are active. The lower it goes, "
+     + "the more it 'borrows' from us every " + str(CONFISCATION_EVERY_WAVES)
      + " waves.\n\n"
      + "John Johnson",
      False],
@@ -1606,6 +1664,9 @@ GAME_HIGHER_LOWER = "higher_lower"
 GAME_WORDLE = "wordle"
 GAME_TRIVIA = "trivia"
 GAME_TRICK = "trick"
+# The Divine Sight screen of the Divine Guardians of the Eastern Wind
+# (not a game on the menu, so it is not in GAME_ROWS).
+GAME_GUARDIAN = "guardian"
 # Each row: game, title, and the rules shown on its card.
 GAME_ROWS = [
     [GAME_TYPING, "⌨️ Typing Test",
@@ -1622,8 +1683,9 @@ GAME_ROWS = [
      "One trick question. A small prize and a large embarrassment."],
 ]
 
-# Bets are minutes of the current income (one button each).
-BET_MINUTES = [1, 5, 15]
+# Bets are minutes of the current income. The ▼ and ▲ buttons move
+# State.bet_minutes from one step to the next.
+BET_MINUTE_STEPS = [1, 2, 3, 5, 10, 15, 20, 30, 45, 60]
 # The smallest bet, used while income is still tiny.
 MIN_BET = 10
 # A bet can be at most this fraction of the player's current money.
@@ -1727,9 +1789,18 @@ TRICK_QUESTIONS = [
      "roll?", ["Left", "Right", "Down", "Roosters don't lay eggs"], 3],
 ]
 
-# A placed Divine Guardians of the Eastern Wind wins any game at once
-# and pays this multiple of the bet.
+# With the Divine Guardians of the Eastern Wind placed, starting a game
+# opens the Divine Sight screen: a GUARDIAN_GRID_SIZE x GUARDIAN_GRID_SIZE
+# grid of tiles, one slightly off-color. Picking it wins the game and pays
+# GUARDIAN_MULTIPLIER x the bet; a wrong tile deals the game normally.
 GUARDIAN_MULTIPLIER = 2.0
+GUARDIAN_GRID_SIZE = 6
+# How many color sets the grid can use (THEME_CSS .sight-0 to .sight-3).
+GUARDIAN_PALETTES = 4
+SIGHT_START_TEXT = ("🐉 The Divine Guardians open your eyes. One tile is "
+                    + "not like the others.")
+GUARDIAN_MISS_TEXT = ("The Guardians look away: wrong tile. Your game is "
+                      + "dealt normally.")
 
 
 # ---------------------------------------------------------------------------
@@ -1766,6 +1837,19 @@ THEME_CSS = """
   --amber: #f5b301;
   --amber-dark: #c98f00;
   --warn: #c0392b;
+  --track-procurement: #2e86de;
+  --track-delivery: #27ae60;
+  --track-warehouse: #8e5cc4;
+  --track-marketing: #e67e22;
+  --track-other: #95a5a6;
+  --sight-0: #c0392b;
+  --sight-0-odd: #cb4437;
+  --sight-1: #2e86de;
+  --sight-1-odd: #3c90e2;
+  --sight-2: #27ae60;
+  --sight-2-odd: #2fb869;
+  --sight-3: #8e5cc4;
+  --sight-3-odd: #9867cb;
 }
 html, body {
   background: var(--paper);
@@ -2052,6 +2136,82 @@ body .drafter-body-- .segmented button.current {
   gap: 10px;
   padding: 7px 0;
   border-top: 1px solid var(--line);
+}
+.buy-row.track-procurement { border-left: 4px solid var(--track-procurement); }
+.buy-row.track-delivery { border-left: 4px solid var(--track-delivery); }
+.buy-row.track-warehouse { border-left: 4px solid var(--track-warehouse); }
+.buy-row.track-marketing { border-left: 4px solid var(--track-marketing); }
+.buy-row.track-other { border-left: 4px solid var(--track-other); }
+.buy-row[class*="track-"] {
+  padding-left: 8px;
+}
+.sight-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  max-width: 360px;
+  margin: 8px auto;
+}
+body .drafter-body-- button.sight-tile {
+  aspect-ratio: 1;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+body .drafter-body-- button.sight-0,
+body .drafter-body-- button.sight-0:hover {
+  background: var(--sight-0);
+}
+body .drafter-body-- button.sight-0.sight-odd,
+body .drafter-body-- button.sight-0.sight-odd:hover {
+  background: var(--sight-0-odd);
+}
+body .drafter-body-- button.sight-1,
+body .drafter-body-- button.sight-1:hover {
+  background: var(--sight-1);
+}
+body .drafter-body-- button.sight-1.sight-odd,
+body .drafter-body-- button.sight-1.sight-odd:hover {
+  background: var(--sight-1-odd);
+}
+body .drafter-body-- button.sight-2,
+body .drafter-body-- button.sight-2:hover {
+  background: var(--sight-2);
+}
+body .drafter-body-- button.sight-2.sight-odd,
+body .drafter-body-- button.sight-2.sight-odd:hover {
+  background: var(--sight-2-odd);
+}
+body .drafter-body-- button.sight-3,
+body .drafter-body-- button.sight-3:hover {
+  background: var(--sight-3);
+}
+body .drafter-body-- button.sight-3.sight-odd,
+body .drafter-body-- button.sight-3.sight-odd:hover {
+  background: var(--sight-3-odd);
+}
+.track-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.track-legend span {
+  padding-left: 6px;
+}
+.track-legend .track-procurement {
+  border-left: 4px solid var(--track-procurement);
+}
+.track-legend .track-delivery {
+  border-left: 4px solid var(--track-delivery);
+}
+.track-legend .track-warehouse {
+  border-left: 4px solid var(--track-warehouse);
+}
+.track-legend .track-marketing {
+  border-left: 4px solid var(--track-marketing);
 }
 .emoji {
   font-size: 1.4rem;
@@ -2538,6 +2698,10 @@ class State:
             the player chooses).
         typing_round: The casino typing test in progress, if any.
         casino_round: The other casino game in progress, if any.
+        bet_minutes: How many minutes of income a casino game bets (one
+            of BET_MINUTE_STEPS).
+        guardian_game: The game chosen while the Divine Sight screen is
+            open (GAME_NONE otherwise).
         last_casino_result: The message from the latest casino action.
         research: Every research project and whether it is done.
         game_phase: One of the PHASE_ constants (peace, war, war over).
@@ -2610,6 +2774,8 @@ class State:
     start_location: str
     typing_round: TypingRound
     casino_round: CasinoRound
+    bet_minutes: int
+    guardian_game: str
     last_casino_result: str
     research: list[Research]
     game_phase: str
@@ -2786,6 +2952,8 @@ def make_new_state() -> State:
         start_location=NO_LOCATION,
         typing_round=make_no_typing_round(),
         casino_round=make_no_casino_round(),
+        bet_minutes=BET_MINUTE_STEPS[0],
+        guardian_game=GAME_NONE,
         last_casino_result="",
         research=make_starting_research(),
         game_phase=PHASE_PEACE,
@@ -3258,12 +3426,16 @@ def make_business_state() -> State:
 
 
 def expected_after_selling_war_supplies() -> State:
-    """Build the State expected after choosing only War Supplies.
+    """Build the war State expected after choosing only War Supplies.
 
     Returns:
-        A Business page State selling only War Supplies, with the flag set.
+        A wartime Business page State selling only War Supplies, with the
+        flag set.
     """
-    state = make_business_state()
+    state = make_war_state()
+    state.current_page = PAGE_BUSINESS
+    for goods in state.goods_types:
+        goods.is_selling = False
     state.goods_types[3].is_selling = True
     state.sells_war_supplies = True
     return state
@@ -4484,11 +4656,33 @@ assert_equal(total_strike_risk(
     [make_test_policy(True), make_test_policy(False)]), 0.03)
 
 
+def is_war_goods_locked(goods: GoodsType, game_phase: str) -> bool:
+    """Check whether a war good can't be sold yet because it is peacetime.
+
+    Args:
+        goods: The goods type.
+        game_phase: One of the PHASE_ constants.
+
+    Returns:
+        True for a war good before the war starts.
+    """
+    return goods.is_war_good and game_phase == PHASE_PEACE
+
+
+# War Supplies (index 3) waits for the war; Household Goods never does.
+assert_equal(is_war_goods_locked(make_new_state().goods_types[3],
+                                 PHASE_PEACE), True)
+assert_equal(is_war_goods_locked(make_new_state().goods_types[3],
+                                 PHASE_WAR), False)
+assert_equal(is_war_goods_locked(make_new_state().goods_types[0],
+                                 PHASE_PEACE), False)
+
+
 def set_goods_choices(state: State, choices: list[bool]) -> None:
     """Record which goods types the player chose to sell.
 
-    Goods whose required research isn't done, or that sanctions ban,
-    stay unsold.
+    Goods whose required research isn't done, war goods in peacetime,
+    and goods that sanctions ban stay unsold.
 
     Args:
         state: The game state to update.
@@ -4498,6 +4692,8 @@ def set_goods_choices(state: State, choices: list[bool]) -> None:
         goods.is_selling = (choices[index]
                             and is_requirement_met(goods.required_research,
                                                    state.research)
+                            and not is_war_goods_locked(goods,
+                                                        state.game_phase)
                             and not is_sanctioned_now(goods, state.research,
                                                       state.companies,
                                                       state.game_phase))
@@ -4903,7 +5099,7 @@ def run_government_supply(state: State) -> None:
     """Hand stock to the Government during the war, if switched on.
 
     The toggle_government_supply route only switches it on after the
-    Parallel Imports Scheme, so this doesn't check the research.
+    Pellucia Re-Export Corridor, so this doesn't check the research.
 
     Args:
         state: The game state to update.
@@ -6364,17 +6560,42 @@ assert_equal(total_artifact_bonus(make_artifact_state().owned_artifacts,
                                   STAT_WAR), 0.0)
 
 
+def research_defense_bonus(research: list[Research]) -> float:
+    """Add up the damage bonus of every finished air defense research.
+
+    Args:
+        research: Every research project.
+
+    Returns:
+        The total fraction (0.10 = +10% damage).
+    """
+    total = 0.0
+    for project in research:
+        if project.is_done and project.name in DEFENSE_RESEARCH_BONUSES:
+            total = total + DEFENSE_RESEARCH_BONUSES[project.name]
+    return total
+
+
+assert_equal(research_defense_bonus(make_new_state().research), 0.0)
+assert_equal(research_defense_bonus(
+    [make_test_research(RADAR_NET, "", True),
+     make_test_research(CREW_DRILLS, "", True),
+     make_test_research(EW_JAMMERS, "", False)]), 0.25)
+
+
 def boosted_dps(state: State, altitude: str) -> float:
-    """Find the air defense damage per second, raised by placed artifacts.
+    """Find the air defense damage per second, raised by bonuses.
 
     Args:
         state: The current game state.
         altitude: One of the ALTITUDE_ constants.
 
     Returns:
-        total_dps x (1 + the placed artifacts' war effectiveness).
+        total_dps x (1 + the placed artifacts' war effectiveness + the
+        air defense research bonus).
     """
-    war_bonus = total_artifact_bonus(state.owned_artifacts, STAT_WAR)
+    war_bonus = (total_artifact_bonus(state.owned_artifacts, STAT_WAR)
+                 + research_defense_bonus(state.research))
     return total_dps(state.defenses, altitude) * (1 + war_bonus)
 
 
@@ -7000,6 +7221,7 @@ def start_war(state: State) -> None:
                 and not is_goods_exempt(state.companies, goods.name)):
             goods.is_selling = False
     state.news_feed = add_news(state.news_feed, SANCTIONS_NEWS)
+    state.news_feed = add_news(state.news_feed, WAR_GOODS_NEWS)
     state.news_feed = add_news(state.news_feed, WAR_START_NEWS)
     unlock_feature(state, FEATURE_WAR)
     send_email(state, EMAIL_CRASH)
@@ -7524,7 +7746,7 @@ def is_sanctioned_now(goods: GoodsType, research: list[Research],
 
     Returns:
         True if it is a sanctioned goods type, the war is on (sanctions
-        lift when it ends), the Parallel Imports Scheme hasn't been
+        lift when it ends), the Pellucia Re-Export Corridor hasn't been
         researched, and no exempt company supplies it.
     """
     return (goods.is_sanctioned and game_phase == PHASE_WAR
@@ -7586,7 +7808,7 @@ assert_equal(sanctions_multiplier(make_war_state().research, PHASE_WAR_OVER),
              1.0)
 assert_equal(round(sanctions_multiplier(make_workaround_state().research,
                                         PHASE_WAR), 2),
-             round(SANCTIONS_INCOME_MULTIPLIER + 3 * WORKAROUND_RECOVERY, 2))
+             round(SANCTIONS_INCOME_MULTIPLIER + 5 * WORKAROUND_RECOVERY, 2))
 
 
 def profit_multiplier(state: State) -> float:
@@ -10477,6 +10699,9 @@ def describe_research_effect(project: Research) -> str:
     if project.name in THREAT_GROWTH_REDUCTIONS:
         text = (text + percent_text(-THREAT_GROWTH_REDUCTIONS[project.name])
                 + " threat growth, ")
+    if project.name in DEFENSE_RESEARCH_BONUSES:
+        text = (text + percent_text(DEFENSE_RESEARCH_BONUSES[project.name])
+                + " air defense damage, ")
     if project.category == CATEGORY_SPEED:
         text = text + "faster ticks, "
     if project.name == PRIVATE_SECURITY:
@@ -10489,7 +10714,11 @@ assert_equal(describe_research_effect(make_test_research("A", "", False)),
              + "+50% Test income")
 assert_equal(describe_research_effect(make_new_state().research[4]), "")
 assert_equal(describe_research_effect(make_new_state().research[14]),
-             "+10% profit under sanctions, sanctioned goods can be sold")
+             "+6% profit under sanctions, sanctioned goods can be sold")
+# The Radar Early Warning Net is the fourth row from the end.
+assert_equal(describe_research_effect(
+    make_new_state().research[len(RESEARCH_ROWS) - 4]),
+             "+10% air defense damage")
 
 
 def research_unlock_text(project: Research, state: State) -> str:
@@ -10573,7 +10802,7 @@ assert_equal(research_summary(make_new_state().research[4], make_new_state()),
              "Unlock · Unlocks: Imported Luxuries (goods)")
 assert_equal(research_summary(make_new_state().research[15],
                               make_new_state()),
-             "Workaround · +10% profit under sanctions")
+             "Workaround · +6% profit under sanctions")
 
 
 def has_research_alert(state: State) -> bool:
@@ -12256,8 +12485,59 @@ assert_equal(item_origin_text(make_new_state().buy_items[9]),
 assert_equal(item_origin_text(make_new_state().buy_items[0]), "")
 
 
+def item_track_class(item: BuyItem) -> str:
+    """Pick the CSS class that colors a buy row by what the item does.
+
+    Args:
+        item: The item.
+
+    Returns:
+        "track-procurement", "track-delivery", "track-warehouse",
+        "track-marketing", or "track-other".
+    """
+    if item.effect_kind == EFFECT_STOCKING:
+        return "track-procurement"
+    if (item.effect_kind == EFFECT_DELIVERY
+            or item.effect_kind == EFFECT_DELIVERY_BOOST):
+        return "track-delivery"
+    if item.effect_kind == EFFECT_CAPACITY:
+        return "track-warehouse"
+    if item.effect_kind == EFFECT_MARKET:
+        return "track-marketing"
+    return "track-other"
+
+
+# Items 0-3 are tier 1's Procurement, Delivery, Warehouse, and Marketing;
+# item 40 unlocks a policy.
+assert_equal(item_track_class(make_new_state().buy_items[0]),
+             "track-procurement")
+assert_equal(item_track_class(make_new_state().buy_items[1]),
+             "track-delivery")
+assert_equal(item_track_class(make_new_state().buy_items[2]),
+             "track-warehouse")
+assert_equal(item_track_class(make_new_state().buy_items[3]),
+             "track-marketing")
+assert_equal(item_track_class(make_new_state().buy_items[40]), "track-other")
+
+
+def build_track_legend() -> Div:
+    """Build the key that explains the buy list's colors.
+
+    Returns:
+        A row of four labelled color marks.
+    """
+    return Div(Span("Procurement", classes="track-procurement"),
+               Span("Delivery", classes="track-delivery"),
+               Span("Warehouse", classes="track-warehouse"),
+               Span("Marketing", classes="track-marketing"),
+               classes="track-legend")
+
+
 def build_buy_list(state: State) -> Div:
     """Build a row for each item the player has unlocked.
+
+    Each row's left edge is colored by what the item does
+    (item_track_class), with a key under the title.
 
     Args:
         state: The current game state.
@@ -12265,7 +12545,8 @@ def build_buy_list(state: State) -> Div:
     Returns:
         A card holding the buy amount buttons and the visible item rows.
     """
-    rows = [build_card_head("Buy List", [build_buy_amount_controls(state)])]
+    rows = [build_card_head("Buy List", [build_buy_amount_controls(state)]),
+            build_track_legend()]
     for item_index, item in enumerate(state.buy_items):
         if is_item_visible(item, state.research):
             rows.append(Div(
@@ -12274,7 +12555,7 @@ def build_buy_list(state: State) -> Div:
                     Div(describe_effect(item) + item_origin_text(item)
                         + " · owned: " + str(item.owned), classes="muted")),
                 build_buy_action(item, item_index, state),
-                classes="buy-row",
+                classes="buy-row " + item_track_class(item),
             ))
     return Div(rows, classes="card")
 
@@ -12511,7 +12792,7 @@ assert_equal(goods_detail_text(make_owner_state(3).goods_types[3],
 
 
 def build_goods_row(goods: GoodsType, state: State) -> Div:
-    """Build one goods type's CheckBox row, or a note if it's sanctioned.
+    """Build one goods type's CheckBox row, or a note if it can't be sold.
 
     Args:
         goods: The goods type.
@@ -12525,6 +12806,10 @@ def build_goods_row(goods: GoodsType, state: State) -> Div:
                          state.game_phase):
         return Div(Span("🚫"), Span(name_text),
                    Span("Sanctioned: can't be sold", classes="muted"),
+                   classes="check-row")
+    if is_war_goods_locked(goods, state.game_phase):
+        return Div(Span("🔒"), Span(name_text),
+                   Span("Only during a war", classes="muted"),
                    classes="check-row")
     return Div(CheckBox(goods.input_name, goods.is_selling), Span(name_text),
                Span(goods_detail_text(goods, state), classes="muted"),
@@ -12624,13 +12909,13 @@ def build_government_card(state: State) -> Div:
 
     Returns:
         A card explaining opinion, with the patriotic contribution button
-        and (after the Parallel Imports Scheme) the supply button.
+        and (after the Pellucia Re-Export Corridor) the supply button.
     """
     cost = contribution_cost(state.contributions_made)
     buttons = [Button("Patriotic Contribution (" + format_money(cost) + ", +"
                       + str(round(OPINION_PER_CONTRIBUTION)) + " opinion)",
                       "make_contribution")]
-    supply_note = ("Research the Parallel Imports Scheme to start "
+    supply_note = ("Research the Pellucia Re-Export Corridor to start "
                    + "supplying the Government.")
     if is_research_done(state.research, PARALLEL_IMPORTS):
         supply_note = ("While supplying during the war, the Government "
@@ -12763,8 +13048,77 @@ def build_company_row(company: Company, company_index: int) -> Div:
     )
 
 
+def indexes_by_cost(costs: list[float]) -> list[int]:
+    """List the indexes of costs from cheapest to most expensive.
+
+    Uses insertion sort: each index is moved left past every index whose
+    cost is higher. Equal costs keep their original order.
+
+    Args:
+        costs: One cost per catalog entry.
+
+    Returns:
+        The indexes 0 to len(costs) - 1, sorted by cost.
+    """
+    order = []
+    for index in range(len(costs)):
+        order.append(index)
+        position = len(order) - 1
+        while position > 0 and costs[order[position - 1]] > costs[index]:
+            order[position] = order[position - 1]
+            position = position - 1
+        order[position] = index
+    return order
+
+
+assert_equal(indexes_by_cost([]), [])
+assert_equal(indexes_by_cost([30.0, 10.0, 20.0]), [1, 2, 0])
+# Equal costs keep their catalog order.
+assert_equal(indexes_by_cost([5.0, 1.0, 5.0, 1.0]), [1, 3, 0, 2])
+
+
+def company_costs(companies: list[Company]) -> list[float]:
+    """List each company's money cost, in catalog order.
+
+    Args:
+        companies: The companies.
+
+    Returns:
+        One cost per company.
+    """
+    costs = []
+    for company in companies:
+        costs.append(company.cost)
+    return costs
+
+
+assert_equal(company_costs(make_new_state().companies)[0],
+             make_new_state().companies[0].cost)
+
+
+def research_costs(research: list[Research]) -> list[float]:
+    """List each research project's cost, in catalog order.
+
+    Args:
+        research: The research projects.
+
+    Returns:
+        One cost per project.
+    """
+    costs = []
+    for project in research:
+        costs.append(project.cost)
+    return costs
+
+
+assert_equal(len(research_costs(make_new_state().research)),
+             len(RESEARCH_ROWS))
+
+
 def build_company_list(state: State) -> Div:
     """Build the card listing every company that is for sale.
+
+    Cheapest first (indexes_by_cost).
 
     Args:
         state: The current game state.
@@ -12776,7 +13130,8 @@ def build_company_list(state: State) -> Div:
                                                 "business_page")]),
             Div("Every acquisition needs the Government's blessing, "
                 + "paid in opinion (the 🏛️ chip).", classes="muted")]
-    for company_index, company in enumerate(state.companies):
+    for company_index in indexes_by_cost(company_costs(state.companies)):
+        company = state.companies[company_index]
         if is_company_for_sale(company, state.companies, state.research,
                                state.game_phase):
             rows.append(build_company_row(company, company_index))
@@ -12859,6 +13214,7 @@ def build_research_column(state: State, is_wartime_column: bool) -> Div:
     """Build the Peacetime or Wartime column of the Research Lab.
 
     Before the war, the Wartime column only says it is classified.
+    Projects are listed cheapest first (indexes_by_cost).
 
     Args:
         state: The current game state.
@@ -12875,7 +13231,8 @@ def build_research_column(state: State, is_wartime_column: bool) -> Div:
     if is_wartime_column and state.game_phase == PHASE_PEACE:
         rows.append(Div("Classified until war.", classes="muted"))
         return Div(rows, classes="card")
-    for research_index, project in enumerate(state.research):
+    for research_index in indexes_by_cost(research_costs(state.research)):
+        project = state.research[research_index]
         if (project.requires_war == is_wartime_column
                 and is_research_available(project, state.research,
                                           state.total_earned,
@@ -13257,8 +13614,9 @@ def pay_guardian_win(state: State, bet: int) -> None:
     """
     payout = bet * GUARDIAN_MULTIPLIER
     state.money = state.money - bet + payout
-    state.last_casino_result = ("🐉 The Divine Guardians win the game for "
-                                + "you. Bet " + format_money(bet)
+    state.last_casino_result = ("🐉 You found the tile. The Divine "
+                                + "Guardians win the game for you. Bet "
+                                + format_money(bet)
                                 + ", paid " + format_money(payout) + ".")
 
 
@@ -13275,8 +13633,54 @@ def state_after_guardian_win() -> State:
 
 assert_equal(state_after_guardian_win().money, STARTING_MONEY + 10)
 assert_equal(state_after_guardian_win().last_casino_result,
-             "🐉 The Divine Guardians win the game for you. Bet Ŧ10.00, "
-             + "paid Ŧ20.00.")
+             "🐉 You found the tile. The Divine Guardians win the game for "
+             + "you. Bet Ŧ10.00, paid Ŧ20.00.")
+
+
+def roll_guardian_tile() -> int:
+    """Pick which Divine Sight tile is the off-color one.
+
+    Uses randomness, so it has no unit test.
+
+    Returns:
+        A tile number from 0 to GUARDIAN_GRID_SIZE x GUARDIAN_GRID_SIZE - 1.
+    """
+    return random.randint(0, GUARDIAN_GRID_SIZE * GUARDIAN_GRID_SIZE - 1)
+
+
+def begin_divine_sight(state: State, game: str, bet: int,
+                       odd_tile: int) -> None:
+    """Open the Divine Sight screen instead of dealing the game.
+
+    No money is taken yet: pay_guardian_win or begin_casino_game takes
+    the bet once a tile is picked.
+
+    Args:
+        state: The current game state; its round and message are updated.
+        game: The GAME_ constant the player chose.
+        bet: The bet, already checked by bet_refusal.
+        odd_tile: The off-color tile (from roll_guardian_tile).
+    """
+    state.casino_round = CasinoRound(GAME_GUARDIAN, bet, odd_tile, 0)
+    state.guardian_game = game
+    state.last_casino_result = SIGHT_START_TEXT
+
+
+def state_after_sight_opens() -> State:
+    """Open Divine Sight for a Ŧ10 trivia game with tile 7 off-color.
+
+    Returns:
+        The Guardian casino State with the sight screen open.
+    """
+    state = make_guardian_casino_state()
+    begin_divine_sight(state, GAME_TRIVIA, 10, 7)
+    return state
+
+
+assert_equal(state_after_sight_opens().casino_round,
+             CasinoRound(GAME_GUARDIAN, 10, 7, 0))
+assert_equal(state_after_sight_opens().guardian_game, GAME_TRIVIA)
+assert_equal(state_after_sight_opens().money, STARTING_MONEY)
 
 
 def begin_casino_game(state: State, game: str, bet: int) -> None:
@@ -13541,32 +13945,68 @@ assert_equal(state_after_trick(0),
                                   + "2.5%."))
 
 
-def build_bet_buttons(state: State, game: str) -> Div:
-    """Build one bet button per BET_MINUTES entry for a game.
+def next_bet_minutes(minutes: int, direction: int) -> int:
+    """Move a bet one step along BET_MINUTE_STEPS.
+
+    Args:
+        minutes: The current bet in minutes of income.
+        direction: 1 for a bigger bet, -1 for a smaller one.
+
+    Returns:
+        The next step, or the same one at either end of the list.
+    """
+    index = 0
+    while (index < len(BET_MINUTE_STEPS)
+           and BET_MINUTE_STEPS[index] != minutes):
+        index = index + 1
+    if index == len(BET_MINUTE_STEPS):
+        return BET_MINUTE_STEPS[0]
+    index = index + direction
+    if index < 0:
+        index = 0
+    if index >= len(BET_MINUTE_STEPS):
+        index = len(BET_MINUTE_STEPS) - 1
+    return BET_MINUTE_STEPS[index]
+
+
+assert_equal(next_bet_minutes(1, 1), 2)
+assert_equal(next_bet_minutes(5, -1), 3)
+# The ends of the list stay put.
+assert_equal(next_bet_minutes(1, -1), 1)
+assert_equal(next_bet_minutes(60, 1), 60)
+# A value that is not a step starts over at the smallest bet.
+assert_equal(next_bet_minutes(7, 1), 1)
+
+
+def build_bet_controls(state: State) -> Div:
+    """Build the card that sets how many minutes of income each game bets.
 
     Args:
         state: The current game state.
-        game: One of the GAME_ constants.
 
     Returns:
-        A row of buttons, such as "1 min (Ŧ10.00)".
+        A card with the bet and its ▼ and ▲ buttons.
     """
-    buttons = []
-    for minutes in BET_MINUTES:
-        buttons.append(Button(str(minutes) + " min ("
-                              + format_money(current_bet(state, minutes))
-                              + ")", "start_casino_game",
-                              [Argument("game", game),
-                               Argument("minutes", minutes)]))
-    return Div(buttons, classes="button-row")
+    bet_text = (str(state.bet_minutes) + " min of income = "
+                + format_money(current_bet(state, state.bet_minutes)))
+    return Div(build_card_head("🎲 Your Bet", []),
+               Div(Button("▼ Less", "change_bet_minutes",
+                          [Argument("direction", -1)]),
+                   Span(bet_text, classes="item-name"),
+                   Button("▲ More", "change_bet_minutes",
+                          [Argument("direction", 1)]),
+                   classes="button-row"),
+               Div("Every game below bets this much. The amount follows "
+                   + "your income when the game starts.", classes="muted"),
+               classes="card")
 
 
-assert_equal(len(build_bet_buttons(make_new_state(), GAME_TRICK).content[0]),
-             len(BET_MINUTES))
+assert_equal(build_bet_controls(make_new_state()).content[1].content[1],
+             Span("1 min of income = Ŧ10.00", classes="item-name"))
 
 
 def build_game_menu(state: State) -> list:
-    """Build one card per casino game, each with its bet buttons.
+    """Build the bet card, then one card per game with its Play button.
 
     The bets are shown as they were when the page was drawn; a game
     always takes the bet for the income at the moment it starts.
@@ -13577,15 +14017,20 @@ def build_game_menu(state: State) -> list:
     Returns:
         A list of cards.
     """
-    cards = []
+    cards = [build_bet_controls(state)]
+    bet_text = format_money(current_bet(state, state.bet_minutes))
     for row in GAME_ROWS:
         cards.append(Div(build_card_head(row[1], []),
                          Div(row[2], classes="muted"),
-                         build_bet_buttons(state, row[0]), classes="card"))
+                         Div(Button("Play for " + bet_text,
+                                    "start_casino_game",
+                                    [Argument("game", row[0])]),
+                             classes="button-row"),
+                         classes="card"))
     return cards
 
 
-assert_equal(len(build_game_menu(make_new_state())), len(GAME_ROWS))
+assert_equal(len(build_game_menu(make_new_state())), len(GAME_ROWS) + 1)
 
 
 def build_typing_form(typing_round: TypingRound) -> Div:
@@ -13624,6 +14069,51 @@ def build_answer_buttons(answers: list[str], route: str) -> Div:
     return Div(buttons, classes="button-row")
 
 
+def sight_tile_classes(tile: int, odd_tile: int) -> str:
+    """Pick the CSS classes for one Divine Sight tile.
+
+    Every tile shares one color set (chosen by the odd tile's number), and
+    the odd tile gets the slightly different shade.
+
+    Args:
+        tile: This tile's number.
+        odd_tile: The off-color tile's number.
+
+    Returns:
+        Classes such as "sight-tile sight-3" or "sight-tile sight-3
+        sight-odd".
+    """
+    classes = "sight-tile sight-" + str(odd_tile % GUARDIAN_PALETTES)
+    if tile == odd_tile:
+        classes = classes + " sight-odd"
+    return classes
+
+
+assert_equal(sight_tile_classes(0, 7), "sight-tile sight-3")
+assert_equal(sight_tile_classes(7, 7), "sight-tile sight-3 sight-odd")
+
+
+def build_sight_grid(odd_tile: int) -> Div:
+    """Build the Divine Sight grid: one button per tile.
+
+    Args:
+        odd_tile: The off-color tile's number.
+
+    Returns:
+        A grid of GUARDIAN_GRID_SIZE x GUARDIAN_GRID_SIZE buttons.
+    """
+    tiles = []
+    for tile in range(GUARDIAN_GRID_SIZE * GUARDIAN_GRID_SIZE):
+        tiles.append(Button(" ", "pick_guardian_tile",
+                            [Argument("tile", tile)],
+                            classes=sight_tile_classes(tile, odd_tile)))
+    return Div(tiles, classes="sight-grid")
+
+
+assert_equal(len(build_sight_grid(7).content[0]),
+             GUARDIAN_GRID_SIZE * GUARDIAN_GRID_SIZE)
+
+
 def build_round_card(casino_round: CasinoRound) -> Div:
     """Build the table for the game in progress.
 
@@ -13633,6 +14123,12 @@ def build_round_card(casino_round: CasinoRound) -> Div:
     Returns:
         A card with that game's question or controls.
     """
+    if casino_round.game == GAME_GUARDIAN:
+        return Div(build_card_head("🐉 Divine Sight", []),
+                   Div("Pick the tile that is slightly off-color to win "
+                       + "the game outright. A wrong tile deals the game "
+                       + "normally.", classes="muted"),
+                   build_sight_grid(casino_round.number))
     if casino_round.game == GAME_HIGHER_LOWER:
         payout = higher_lower_payout(casino_round.bet, casino_round.guesses)
         return Div(build_card_head("🃏 Higher or Lower", []),
@@ -13923,16 +14419,20 @@ def save_goods(state: State, sell_household: bool = False,
                       [sell_household, sell_canned_food, sell_electronics,
                        sell_war_supplies, sell_imported_luxuries,
                        sell_body_armor, sell_drone_parts])
-    state.sells_war_supplies = sell_war_supplies
+    state.sells_war_supplies = state.goods_types[3].is_selling
     return business_page(state)
 
 
 assert_equal(save_goods(
-    make_new_state(), False, False, False, True).state.goods_types,
+    make_war_state(), False, False, False, True).state.goods_types,
              expected_after_selling_war_supplies().goods_types)
 assert_equal(save_goods(
+    make_war_state(), False, False, False, True).state.sells_war_supplies,
+             True)
+# In peacetime, War Supplies stays locked.
+assert_equal(save_goods(
     make_new_state(), False, False, False, True).state.sells_war_supplies,
-             expected_after_selling_war_supplies().sells_war_supplies)
+             False)
 # Imported Luxuries stays unsold until Import Licenses is researched.
 assert_equal(save_goods(make_new_state(), False, False, False, False,
                         True).state.current_page,
@@ -14339,7 +14839,7 @@ assert_equal(make_contribution(make_beloved_state()).state.money,
 def toggle_government_supply(state: State) -> Page:
     """Start or stop supplying the Government from stock.
 
-    It can only be switched on after the Parallel Imports Scheme.
+    It can only be switched on after the Pellucia Re-Export Corridor.
 
     Args:
         state: The current game state.
@@ -14356,7 +14856,7 @@ assert_equal(toggle_government_supply(
     make_workaround_state()).state.supplies_government, True)
 assert_equal(toggle_government_supply(
     make_supplier_state(10)).state.supplies_government, False)
-# Without the Parallel Imports Scheme, nothing changes.
+# Without the Pellucia Re-Export Corridor, nothing changes.
 assert_equal(toggle_government_supply(
     make_war_state()).state.supplies_government, False)
 
@@ -14557,27 +15057,26 @@ assert_equal(casino_page(make_typing_state()).state.current_page,
 
 
 @route
-def start_casino_game(state: State, game: str, minutes: int) -> Page:
-    """Bet some minutes of income and start a casino game.
+def start_casino_game(state: State, game: str) -> Page:
+    """Bet State.bet_minutes of income and start a casino game.
 
-    With the Divine Guardians of the Eastern Wind placed, the game is won
-    at once. Otherwise the game is dealt with randomness, so only the
-    refused bet and the Guardian win, which roll nothing, are tested.
+    With the Divine Guardians of the Eastern Wind placed, the Divine
+    Sight screen opens first. Both that and dealing a game use
+    randomness, so only the refused bets, which roll nothing, are tested.
 
     Args:
         state: The current game state.
         game: One of the GAME_ constants.
-        minutes: How many minutes of income to bet (from BET_MINUTES).
 
     Returns:
         The refreshed Casino page.
     """
-    bet = current_bet(state, minutes)
+    bet = current_bet(state, state.bet_minutes)
     refusal = bet_refusal(state, bet)
     if refusal != "":
         state.last_casino_result = refusal
     elif has_placed_ability(state.owned_artifacts, ABILITY_CASINO_WIN):
-        pay_guardian_win(state, bet)
+        begin_divine_sight(state, game, bet, roll_guardian_tile())
     else:
         begin_casino_game(state, game, bet)
     return casino_page(state)
@@ -14606,19 +15105,76 @@ def expected_broke_refusal() -> State:
 
 
 # The Ŧ10 bet is over 80% of Ŧ5.
-assert_equal(start_casino_game(make_broke_casino_state(), GAME_TRIVIA,
-                               1).state.last_casino_result,
+assert_equal(start_casino_game(make_broke_casino_state(),
+                               GAME_TRIVIA).state.last_casino_result,
              expected_broke_refusal().last_casino_result)
 # A second start during a round changes nothing but the message.
 assert_equal(start_casino_game(make_round_state(GAME_WORDLE, 2, 0),
-                               GAME_TRICK, 1).state.last_casino_result,
+                               GAME_TRICK).state.last_casino_result,
              expected_wordle(0, BUSY_MESSAGE).last_casino_result)
-assert_equal(start_casino_game(make_guardian_casino_state(), GAME_TYPING,
-                               1).state.money,
+
+
+@route
+def change_bet_minutes(state: State, direction: int) -> Page:
+    """Make every casino game's bet one step bigger or smaller.
+
+    Args:
+        state: The current game state.
+        direction: 1 for a bigger bet, -1 for a smaller one.
+
+    Returns:
+        The refreshed Casino page.
+    """
+    state.bet_minutes = next_bet_minutes(state.bet_minutes, direction)
+    return casino_page(state)
+
+
+assert_equal(change_bet_minutes(make_casino_view_state(""),
+                                1).state.bet_minutes, 2)
+assert_equal(change_bet_minutes(make_casino_view_state(""),
+                                -1).state.bet_minutes, 1)
+
+
+@route
+def pick_guardian_tile(state: State, tile: int) -> Page:
+    """Pick a tile on the Divine Sight screen.
+
+    The off-color tile wins the game (pay_guardian_win). A wrong tile
+    deals the chosen game normally, which uses randomness, so only the
+    right tile and the "no sight open" paths are tested.
+
+    Args:
+        state: The current game state.
+        tile: The tile number that was clicked.
+
+    Returns:
+        The refreshed Casino page.
+    """
+    if state.casino_round.game == GAME_GUARDIAN:
+        bet = state.casino_round.bet
+        game = state.guardian_game
+        is_right = tile == state.casino_round.number
+        state.casino_round = make_no_casino_round()
+        state.guardian_game = GAME_NONE
+        if is_right:
+            pay_guardian_win(state, bet)
+        elif bet_refusal(state, bet) != "":
+            state.last_casino_result = INVALID_BET_MESSAGE
+        else:
+            begin_casino_game(state, game, bet)
+            state.last_casino_result = GUARDIAN_MISS_TEXT
+    return casino_page(state)
+
+
+# Tile 7 is the odd one: the game is won and the table is cleared.
+assert_equal(pick_guardian_tile(state_after_sight_opens(), 7).state.money,
              state_after_guardian_win().money)
-assert_equal(start_casino_game(make_guardian_casino_state(), GAME_TYPING,
-                               1).state.last_casino_result,
-             state_after_guardian_win().last_casino_result)
+assert_equal(pick_guardian_tile(state_after_sight_opens(),
+                                7).state.casino_round,
+             make_no_casino_round())
+# With no Divine Sight open, a stray pick changes nothing.
+assert_equal(pick_guardian_tile(make_casino_view_state(""), 7).state.money,
+             STARTING_MONEY)
 
 
 @route

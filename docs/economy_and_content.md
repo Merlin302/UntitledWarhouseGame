@@ -65,7 +65,7 @@ using the checkpoint table.
 | Wartime acquisition | 6-10 minutes (plus Government opinion) |
 | Defenses for wave n | Buying the "recommended" defenses for the next wave costs about 50% of the income earned during one intermission |
 | Expedition | 1 minute of income at the time artifacts are revealed, × 1.06 each |
-| Casino bets | 1 / 5 / 15 minutes of *current* income (spec section 8) |
+| Casino bets | 1 to 60 minutes of *current* income, set with ▼/▲ (`BET_MINUTE_STEPS`; the spec section 8 asked for 1 / 5 / 15) |
 
 **Effect growth:** each tier's per-unit effect is about **4.5×** the tier
 below. Each tier's first-unit price is about **6×** the tier below's first

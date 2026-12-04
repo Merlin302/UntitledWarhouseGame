@@ -144,6 +144,14 @@ other than `@dataclass` and `@route`, try/except, generators, JavaScript.
    legend. Run:
    `py -3.10 tools/polish_map.py`; the preview is
    `docs/screenshots/world_map_preview.png` (headless Edge screenshot).
+0c. **Spreadsheet export** (`tools/export_spreadsheets.py`): a tool,
+   not part of the game. It imports `main.py` like the simulator and
+   writes `docs/spreadsheets/weapons_and_gear.csv` (attackers, air
+   defenses, air defense research) and `docs/spreadsheets/drop_chances.csv`
+   (attacker pick chance per era, artifact find chance). Re-run it after
+   changing `ATTACKER_ROWS`, `DEFENSE_ROWS`, `DEFENSE_RESEARCH_BONUSES`,
+   `ARTIFACT_ROWS`, or `RARITY_WEIGHTS`:
+   `py -3.10 tools/export_spreadsheets.py`.
 1. **All balance numbers are global constants in one block at the top of
    `main.py`** (prices, rates, bonuses, cost growth, tick interval). I will
    tune these later without touching logic.
@@ -264,13 +272,18 @@ and a World News feed (a list of recent flavor-text strings).
   Organization" (unlocks a policy), 41 the Better Conveyor Belt.
 - Each repeat purchase costs more (cost * COST_GROWTH ** owned).
 - X1 / X5 / X10 buttons set how many units one Buy click purchases.
+- Each row's left edge is colored by track (`item_track_class`:
+  procurement, delivery, warehouse, marketing, other; `--track-` CSS
+  variables), with a key under the title (`build_track_legend`).
 - New items appear only through research (`required_research`), never
   from earnings alone, so a tick never has to redraw the Buy list.
 - Increase/lower markup buttons.
 
 **Business page:** checkboxes for which goods types to sell (each adds an
-income bonus once its supplier is owned, see Acquisitions; "War supplies"
-gives a huge bonus and will later attract the war), and checkboxes for policies (each has an upside and a downside, e.g.
+income bonus once its supplier is owned, see Acquisitions; war goods,
+including "War Supplies", can only be sold once the war starts:
+`is_war_goods_locked` in `set_goods_choices`, a "🔒 Only during a war"
+row in `build_goods_row`, and `WAR_GOODS_NEWS` from `start_war`), and checkboxes for policies (each has an upside and a downside, e.g.
 unpaid overtime: +stocking, -loyalty, raises strike risk). Strikes (labor
 unrest from policies) cause temporary penalties.
 
@@ -314,7 +327,9 @@ relations are revealed, or war).
 (prerequisite done and unlocked by total_earned; money is ignored, per
 rule 8). The Lab has two columns (`build_research_column`): Peacetime
 and Wartime (`Research.requires_war`); before the war the Wartime column
-only says "Classified until war". Effects are bold (`.fx`). Each
+only says "Classified until war". Both columns, and the Acquisitions
+list, show the cheapest first (`indexes_by_cost`, an insertion sort, on
+`research_costs` / `company_costs`). Effects are bold (`.fx`). Each
 `Research` (catalog: `RESEARCH_ROWS`) is bought once with money and takes
 effect instantly, posting a World News headline. Categories: stat (%
 stocking/delivery), equipment (unlocks a buy item), unlock (unlocks a goods
@@ -391,8 +406,8 @@ Wartime Price Gouging, Hire Draft Dodgers), and foreign-made buy items
 bought during the war (`BuyItem.is_foreign`; `foreign_purchase_opinion_loss`
 in `buy_item`). Sanction workarounds cost nothing. Raised by: patriotic
 contributions (`make_contribution`; price grows by
-`CONTRIBUTION_COST_GROWTH` per `contributions_made`) and, after the Parallel
-Imports Scheme, supplying the Government (`toggle_government_supply` sets
+`CONTRIBUTION_COST_GROWTH` per `contributions_made`) and, after the Pellucia
+Re-Export Corridor, supplying the Government (`toggle_government_supply` sets
 `State.supplies_government`; during the war `run_government_supply` hands
 over `GOVERNMENT_SUPPLY_UNITS_PER_TICK` units of stock per tick, before
 selling, for `OPINION_PER_SUPPLIED_UNIT` each). Both buttons sit in the
@@ -414,9 +429,12 @@ version cut all revenue, which made each sale lose money and softlocked
 the game). The multiplier is `SANCTIONS_INCOME_MULTIPLIER` (0.30, a 70%
 cut, so the war-start drop is about 50%) plus
 `Research.sanction_recovery` of each completed workaround research
-(`CATEGORY_WORKAROUND`, war-only: Parallel Imports Scheme, Offshore Shell
-Company, Patriotic Rebranding; each `WORKAROUND_RECOVERY`). The Parallel
-Imports Scheme also makes sanctioned goods sellable again
+(`CATEGORY_WORKAROUND`, war-only, a chain of five: Third-Country
+Supplier Search (`SUPPLIER_SEARCH`), Pellucia Re-Export Corridor
+(`PARALLEL_IMPORTS`), Payment Agent Network (`PAYMENT_AGENTS`), Offshore
+Holding Structure (`SHELL_COMPANY`), Country-of-Origin Relabeling
+(`REBRANDING`); each `WORKAROUND_RECOVERY` = 6%, 30% in total). The
+Re-Export Corridor also makes sanctioned goods sellable again
 (`is_sanctioned_now`). There is no free wartime goods bonus. Target: about
 1.5x pre-war income by the end of the war; every workaround plus the war
 goods suppliers gives about 1.16x (at markup 1.5), and artifacts, food
@@ -442,8 +460,13 @@ the
 warehouse. The economy reflects that: the world sanctions the player's
 country, foreign owners flee, and the Government is hostile. In wartime, sanctioned goods
 (`GoodsType.is_sanctioned`: Electronics, Imported Luxuries) are shown as
-"🚫 Sanctioned" and forced off until the Parallel Imports Scheme is
+"🚫 Sanctioned" and forced off until the Pellucia Re-Export Corridor is
 researched or the war ends, and all income is cut (see Sanctions crash).
+Air defense research (`CATEGORY_AIR_DEFENSE`, war-only chain: Radar
+Early Warning Net, Interceptor Crew Drills, Electronic Warfare Jammers,
+Layered Air Defense Doctrine) raises every air defense's damage by
+`DEFENSE_RESEARCH_BONUSES` (`research_defense_bonus`, added in
+`boosted_dps`).
 War research (`Research.requires_war`): Defense Procurement License
 (unlocks the war goods Body Armor and Drone Components), the workarounds,
 and the wartime food research (see Wartime food). `war_goods_sold` adds
@@ -597,21 +620,31 @@ defense damage; `artifact_stat_bonus`, `total_artifact_bonus(owned,
 stat)`), feeding `total_stocking_bonus`, `total_delivery_bonus`,
 `current_market_size`, `calculate_total_bonus`, and `boosted_dps` (the
 War page and `run_wave`). Legendary abilities: `Artifact.ability`
-(`ABILITY_CASINO_WIN` on the Divine Guardians of the Eastern Wind;
-`has_placed_ability`). Only artifacts placed in the 6x2 grid (12 slots)
+(`ABILITY_CASINO_WIN` on the Divine Guardians of the Eastern Wind, see
+Casino; `has_placed_ability`). Only artifacts placed in the 6x2 grid (12 slots)
 count. The bonus summary merges them into one line
 (`artifact_summary_effects`). An "Organize" page uses one SelectBox per
 slot to choose which owned artifact goes there. Adjacency bonuses come in
 a later phase.
 
 **Casino page (overhaul phase 8):** deliberately silly games using
-in-game money. `build_game_menu` shows one card per `GAME_ROWS` game with
-bet buttons for 1 / 5 / 15 minutes of current income (`BET_MINUTES`,
-`bet_for_minutes`, `current_bet`, at least `MIN_BET`); every game starts
-through the route `start_casino_game(game, minutes)` (`bet_refusal`: busy
-or `can_place_bet`; `begin_casino_game` deals it, the only randomness).
-A placed Divine Guardians of the Eastern Wind (`ABILITY_CASINO_WIN`) wins
-any game at once (`pay_guardian_win`, x`GUARDIAN_MULTIPLIER`). Games:
+in-game money. `build_game_menu` shows the bet card
+(`build_bet_controls`: ▼/▲ buttons, route `change_bet_minutes`, moving
+`State.bet_minutes` along `BET_MINUTE_STEPS` with `next_bet_minutes`)
+and one card per `GAME_ROWS` game with a "Play for Ŧx" button
+(`bet_for_minutes`, `current_bet`, at least `MIN_BET`); every game starts
+through the route `start_casino_game(game)` (`bet_refusal`: busy or
+`can_place_bet`; `begin_casino_game` deals it). With the Divine
+Guardians of the Eastern Wind placed (`ABILITY_CASINO_WIN`), starting a
+game opens Divine Sight instead (`begin_divine_sight`;
+`State.casino_round` with game `GAME_GUARDIAN` and the odd tile in
+`number`, the chosen game in `State.guardian_game`): a
+`GUARDIAN_GRID_SIZE` x `GUARDIAN_GRID_SIZE` grid of buttons
+(`build_sight_grid`, `sight_tile_classes`, CSS `.sight-0` to `.sight-3`
+plus `.sight-odd`), one slightly off-color (`roll_guardian_tile`). Route
+`pick_guardian_tile(tile)`: the odd tile wins (`pay_guardian_win`,
+x`GUARDIAN_MULTIPLIER`); a wrong one deals the chosen game normally
+(`GUARDIAN_MISS_TEXT`). Games:
 - Typing test (`State.typing_round`): one prompt pool (`TYPING_PROMPTS`),
   type it (TextArea), reward = bet x accuracy tier x speed tier (real
   seconds: `current_time`; `settle_typing_round` takes the time as an

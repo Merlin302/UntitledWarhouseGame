@@ -31,6 +31,7 @@ add a row here and one `# ADVANCED:` comment.
 | 19 | CSS `user-select: none` | Stops the browser from selecting (and so copying) an element's text. | `build_typing_form` (the rule is in `.prompt` in `THEME_CSS`) | — |
 | 20 | Map polisher modules (`re`, `math.dist`, `math.cos`/`sin`, seeded `random.Random(...)`, `os.makedirs`) | Find the polygons' points in the SVG text with a pattern, do the geometry, and make the random jitter repeatable (the same seed gives the same numbers every run). Build tool only, not part of the game. | module docstring of `tools/polish_map.py` | — |
 | 21 | `base64.b64encode`, `open(..., "rb")`, `.decode("ascii")`, and a `data:` URL | `"rb"` reads a file as raw bytes; base64 turns any bytes into plain letters and digits (`.decode("ascii")` makes them a `str`), so a whole file (the map) fits inside a `data:image/svg+xml;base64,...` URL that a browser shows like an image file. | `world_map_data_url` | — |
+| 22 | The `csv` module and `open(..., "w", encoding="utf-8-sig")` (spreadsheet tool) | `csv.writer(file).writerows(rows)` writes a list of rows as a spreadsheet file that Excel or Google Sheets can open. `"utf-8-sig"` marks the file as UTF-8 so Excel shows the emoji. | `tools/export_spreadsheets.py` (top comment) | — |
 
 ## On the course's "not covered" list, but not used
 
