@@ -91,6 +91,7 @@ def sim_tick(state: game.State) -> None:
     state.play_ms = state.play_ms + interval_ms
     game.run_strikes(state)
     game.run_stocking(state)
+    game.run_emergency_restock(state)
     game.run_government_supply(state)
     game.run_selling(state)
     state.peak_income = max(state.peak_income, state.income_last_tick)
@@ -244,8 +245,7 @@ def best_item_index(state: game.State, kind: str) -> int:
     for index, item in enumerate(state.buy_items):
         if (item.effect_kind == kind and not item.is_one_time
                 and game.is_item_visible(item, state.research)
-                and game.can_afford(item, 1, state.money,
-                                    state.goods_in_stock)):
+                and game.can_afford(item, 1, state.money)):
             value = item.effect_amount / game.item_cost(item, 0)
             if value > best_value:
                 best_value = value
