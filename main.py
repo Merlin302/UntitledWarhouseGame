@@ -882,48 +882,56 @@ BOSS_EXTRA_ATTACKERS = 5
 WAVE_HP_GROWTH = 0.05
 BOSS_HP_MULTIPLIER = 1.5
 
-TOMAHOCK_NAME = 'BGM-190 "Tomahock" cruise missile'
-MIRV_NAME = '"Minuteguy" MIRV warhead'
+FIREAXE_NAME = 'KH-109 "Ognenny Topor" cruise missile'
+MIRV_NAME = '"Molokh" MIRV warhead'
+FPV_NAME = "FPV Drone"
+# The enemy's weapons keep their designations and types in English; only
+# their nicknames are Russian, romanized (e.g. "Sokol" = Falcon).
 # Each row: name, emoji, altitude, the altitude every second attacker of
 # this kind flies at instead, base HP, its era (1-3), its pick weight in
 # that era (0 = only ever spawned), and what it spawns: the attacker's
 # name ("" for none), how many, and after how many ms. A spawner that is
 # still alive when its timer runs out adds those attackers to the wave.
 ATTACKER_ROWS = [
-    ['FP-1 "Lyuty" long-range drone', "🛩️", ALTITUDE_LOW, ALTITUDE_LOW,
-     30.0, 1, 5, "", 0, 0],
-    ['"Baba Yoga" bomber drone', "🧹", ALTITUDE_LOW, ALTITUDE_MEDIUM,
-     40.0, 1, 4, "", 0, 0],
-    ['R-360 "Neptoon" homemade cruise missile', "🧨", ALTITUDE_MEDIUM,
-     ALTITUDE_LOW, 60.0, 1, 3, "", 0, 0],
-    ['"Storm Shadoe" cruise missile', "☄️", ALTITUDE_HIGH,
-     ALTITUDE_MEDIUM, 150.0, 1, 1, "", 0, 0],
-    ['LoM-16SM "Fighting Falkon" fighter jet', "⚔️", ALTITUDE_HIGH,
-     ALTITUDE_MEDIUM, 250.0, 2, 2, "", 0, 0],
-    ['B-25H "Stratofortless" bomber', "✈️", ALTITUDE_HIGH, ALTITUDE_HIGH,
+    ["Converted general aviation carrying 900Kg of TNT", "🛩️",
+     ALTITUDE_LOW, ALTITUDE_LOW, 30.0, 1, 5, "", 0, 0],
+    ['TKH-7T "Flapingo" cruise missile', "🦩", ALTITUDE_LOW,
+     ALTITUDE_MEDIUM, 40.0, 1, 4, "", 0, 0],
+    ['TP-360 "Garpun" anti ship missile [land attack]', "🧨",
+     ALTITUDE_MEDIUM, ALTITUDE_LOW, 60.0, 1, 3, "", 0, 0],
+    ['KH-SALP "Shtormovoy Oryol" stealth cruise missile', "☄️",
+     ALTITUDE_HIGH, ALTITUDE_MEDIUM, 150.0, 1, 1, "", 0, 0],
+    ['LoM-16 "Sokol" fighter jet', "⚔️", ALTITUDE_HIGH, ALTITUDE_MEDIUM,
+     250.0, 2, 2, "", 0, 0],
+    ['BoG-52M "Nebesny Zamok" bomber', "✈️", ALTITUDE_HIGH, ALTITUDE_HIGH,
      400.0, 2, 2, "", 0, 0],
-    [TOMAHOCK_NAME, "🚀", ALTITUDE_MEDIUM, ALTITUDE_LOW, 120.0, 2, 5, "", 0, 0],
-    ['M-124 "GLMRS" guided rocket', "🎆", ALTITUDE_LOW, ALTITUDE_LOW,
-     90.0, 2, 3, "", 0, 0],
-    ['C-71 "Rapid Draggin" missile transport', "🛬", ALTITUDE_HIGH,
-     ALTITUDE_HIGH, 350.0, 2, 1, TOMAHOCK_NAME, 3, 10000],
-    ['AGM-185 "JASSN" stealth cruise missile', "🥷", ALTITUDE_MEDIUM,
+    [FIREAXE_NAME, "🚀", ALTITUDE_MEDIUM, ALTITUDE_LOW, 120.0, 2, 5, "", 0, 0],
+    ['9M140 "TAKMS" theater ballistic missile', "🎆", ALTITUDE_LOW,
+     ALTITUDE_LOW, 90.0, 2, 3, "", 0, 0],
+    ['LoM-130 "Akhilles" cargo plane', "🛬", ALTITUDE_HIGH, ALTITUDE_HIGH,
+     350.0, 2, 1, FIREAXE_NAME, 3, 10000],
+    ['KH-185EUV "Dzh-LRSM" stealth cruise missile', "🥷", ALTITUDE_MEDIUM,
      ALTITUDE_LOW, 300.0, 3, 5, "", 0, 0],
-    ['"Project Unobtanium" experimental weapon', "🧪", ALTITUDE_LOW,
-     ALTITUDE_HIGH, 500.0, 3, 2, "", 0, 0],
-    ['LGM-31 "Minuteguy" ICBM', "🌠", ALTITUDE_HIGH, ALTITUDE_HIGH,
+    ['9M183K "Strela" hypersonic missile', "🏹", ALTITUDE_MEDIUM,
+     ALTITUDE_HIGH, 1500.0, 3, 2, "", 0, 0],
+    ['RS-118 "Molokh" ICBM', "🌠", ALTITUDE_HIGH, ALTITUDE_HIGH,
      1200.0, 3, 1, MIRV_NAME, 4, 8000],
-    # The final wave (FINAL_ERA): the Government's own forces, using the
-    # domestic equipment it pressured you to buy.
-    ['State 9K92 "Zhalo" MANPADS squad', "🧍", ALTITUDE_LOW, ALTITUDE_LOW,
-     120.0, 4, 5, "", 0, 0],
-    ['State MyG-29 "Fulcrumb" fighter', "🛫", ALTITUDE_HIGH,
+    # The final wave (FINAL_ERA): the Government's own forces. They are
+    # domestic, so their names stay in English.
+    ["State AGM-800N anti ship missile [land attack]", "⚓", ALTITUDE_LOW,
+     ALTITUDE_LOW, 120.0, 4, 5, "", 0, 0],
+    ['State F-57 Block 5 "Paker" stealth fighter', "🛫", ALTITUDE_HIGH,
      ALTITUDE_MEDIUM, 300.0, 4, 3, "", 0, 0],
-    ['State Z-300 "Grumbler" SAM battery', "🗼", ALTITUDE_MEDIUM,
-     ALTITUDE_HIGH, 400.0, 4, 2, "", 0, 0],
-    ["State Warehouse Directorate auditor", "📋", ALTITUDE_LOW,
+    ['State MGM-723A1 "Islander" ballistic missile', "🏝️",
+     ALTITUDE_MEDIUM, ALTITUDE_HIGH, 400.0, 4, 2, "", 0, 0],
+    ['State AGM-351G "Caliber" cruise missile', "📐", ALTITUDE_LOW,
      ALTITUDE_MEDIUM, 200.0, 4, 2, "", 0, 0],
     [MIRV_NAME, "💣", ALTITUDE_MEDIUM, ALTITUDE_LOW, 250.0, 3, 0, "", 0, 0],
+    # Era 1's truck is easy to kill but releases 8 FPV drones on its
+    # first tick (spawn timer 1000 ms); the drones are a jump scare.
+    ["Nondescript Truck", "🚚", ALTITUDE_LOW, ALTITUDE_LOW, 20.0, 1, 2,
+     FPV_NAME, 8, 1000],
+    [FPV_NAME, "🪰", ALTITUDE_LOW, ALTITUDE_LOW, 5.0, 1, 0, "", 0, 0],
 ]
 
 # Each row: name, emoji, cost, damage per second against high, medium,
@@ -935,12 +943,13 @@ ATTACKER_ROWS = [
 # OPINION_LOSS_PER_FOREIGN_DEFENSE, since the Government wants the money
 # to go to the domestic arms industry.
 DEFENSE_ROWS = [
-    ['9K92 "Zhalo" MANPADS', "🧍", 1500.0, 0.0, 8.0, 15.0, 2, False],
-    ['QW-2 "Starstruck" MANPADS', "🎯", 2000.0, 0.0, 11.0, 21.0, 0, True],
-    ['MyG-29 "Fulcrumb" fighter', "🛫", 5000.0, 12.0, 12.0, 6.0, 0, False],
-    ['J-11 "Shenfighter Tempest"', "🦅", 6500.0, 17.0, 17.0, 8.0, 0, True],
-    ['Z-300 "Grumbler" SAM', "🗼", 8000.0, 40.0, 10.0, 0.0, 0, False],
-    ['HQ-9 "Sky Shield" SAM', "🛡️", 10000.0, 56.0, 14.0, 0.0, 0, True],
+    ['FIM-333 "Skybolt" MANPADS', "🧍", 1500.0, 0.0, 8.0, 15.0, 2, False],
+    ["Starstruck-N6 HVM MANPADS", "🎯", 2000.0, 0.0, 11.0, 21.0, 0, True],
+    ["F-29 Block 28+ fighter", "🛫", 5000.0, 12.0, 12.0, 6.0, 0, False],
+    ["Hurricane Tranche 20 stealth fighter", "🦅", 6500.0, 17.0, 17.0,
+     8.0, 0, True],
+    ['MIN-300 "Grumpy" SAM', "🗼", 8000.0, 40.0, 10.0, 0.0, 0, False],
+    ["SkyDome FSA Mk.19 SAM", "🛡️", 10000.0, 56.0, 14.0, 0.0, 0, True],
 ]
 OPINION_LOSS_PER_FOREIGN_DEFENSE = 2.0
 
@@ -5315,7 +5324,7 @@ def make_armed_state() -> State:
     """Build a new-game State that owns 10 domestic SAMs.
 
     Returns:
-        A new State with 10 Z-300 SAMs.
+        A new State with 10 MIN-300 "Grumpy" SAMs.
     """
     state = make_new_state()
     state.defenses[4].owned = 10
@@ -6052,7 +6061,7 @@ def attacker_rows_for_era(era: int) -> list[list]:
     return rows
 
 
-assert_equal(len(attacker_rows_for_era(1)), 4)
+assert_equal(len(attacker_rows_for_era(1)), 5)
 assert_equal(len(attacker_rows_for_era(2)), 5)
 assert_equal(len(attacker_rows_for_era(3)), 3)
 
@@ -6072,7 +6081,7 @@ def total_pick_weight(rows: list[list]) -> int:
     return total
 
 
-assert_equal(total_pick_weight(attacker_rows_for_era(1)), 13)
+assert_equal(total_pick_weight(attacker_rows_for_era(1)), 15)
 
 
 def pick_row_index(rows: list[list], roll: int) -> int:
@@ -6150,9 +6159,9 @@ assert_equal(make_attacker(ATTACKER_ROWS[2], 0, 2.0).altitude,
              ALTITUDE_MEDIUM)
 assert_equal(make_attacker(ATTACKER_ROWS[2], 1, 2.0).altitude, ALTITUDE_LOW)
 assert_equal(make_attacker(ATTACKER_ROWS[2], 1, 2.0).hp, 120.0)
-# The missile transport spawns Tomahocks.
+# The cargo plane spawns Fireaxe cruise missiles.
 assert_equal(make_attacker(ATTACKER_ROWS[8], 0, 1.0).spawn_name,
-             TOMAHOCK_NAME)
+             FIREAXE_NAME)
 
 
 def build_wave(wave_number: int, rolls: list[int]) -> list[Attacker]:
@@ -6180,9 +6189,9 @@ def build_wave(wave_number: int, rolls: list[int]) -> list[Attacker]:
 assert_equal(build_wave(1, [0, 0, 0])[0], make_attacker(ATTACKER_ROWS[0], 0,
                                                        1.0))
 assert_equal(len(build_wave(1, [0, 0, 0])), 3)
-# Era 2 rolls 0 and 14 pick the fighter jet and the missile transport.
+# Era 2 rolls 0 and 14 pick the fighter jet and the cargo plane.
 assert_equal(build_wave(11, [0, 14])[1].name,
-             'C-71 "Rapid Draggin" missile transport')
+             'LoM-130 "Akhilles" cargo plane')
 assert_equal(len(build_wave(WAVE_COUNT, [0] * attacker_count(WAVE_COUNT))),
              attacker_count(WAVE_COUNT))
 
@@ -6220,7 +6229,7 @@ def find_attacker_row(name: str) -> int:
     return NOT_FOUND
 
 
-assert_equal(find_attacker_row(MIRV_NAME), len(ATTACKER_ROWS) - 1)
+assert_equal(find_attacker_row(MIRV_NAME), len(ATTACKER_ROWS) - 3)
 assert_equal(find_attacker_row("Nope"), NOT_FOUND)
 
 
@@ -6491,7 +6500,7 @@ def wave_after_threat(rolls: list[int], overflow: int) -> list[Attacker]:
 
 assert_equal(len(wave_after_threat([0, 12], 0)), 3)
 assert_equal(wave_after_threat([0, 12], 0)[2].name,
-             '"Storm Shadoe" cruise missile')
+             'KH-SALP "Shtormovoy Oryol" stealth cruise missile')
 # Two that didn't fit: every attacker gets +10% HP (30 -> 33).
 assert_equal(wave_after_threat([], 2)[0].hp, 33.0)
 
@@ -7974,7 +7983,7 @@ def build_final_wave(rolls: list[int]) -> list[Attacker]:
 
 assert_equal(len(build_final_wave([0, 5, 8])), 3)
 assert_equal(build_final_wave([0, 5, 8])[1].name,
-             'State MyG-29 "Fulcrumb" fighter')
+             'State F-57 Block 5 "Paker" stealth fighter')
 assert_equal(build_final_wave([0])[0].hp, 360.0)
 
 

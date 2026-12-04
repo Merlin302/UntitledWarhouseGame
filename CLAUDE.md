@@ -516,12 +516,15 @@ progress); `start_wave` adds the threat attackers, moves it into
 in `roll_wave_choices` (one weighted roll per attacker); `build_wave`
 (pure, tested) turns rolls into attackers with `pick_row_index`.
 `ATTACKER_ROWS` (columns: era, pick weight, spawn; spoofs of the
-defender's and its allies' weapons): era 1 "Lyuty" long-range drones,
-"Baba Yoga" bomber drones, "Neptoon" homemade cruise missiles, a rare
-"Storm Shadoe"; era 2 "Fighting Falkon" fighters, "Stratofortless"
-bombers, "Tomahock" cruise missiles, "GLMRS" guided rockets, the
-"Rapid Draggin" missile transport (spawner); era 3 "JASSN" stealth cruise
-missiles, Project Unobtanium experimental weapons, the "Minuteguy" ICBM
+defender's and its allies' weapons; enemy names keep designation and
+type in English, with a romanized Russian nickname): era 1 converted
+light aircraft, TKH-7T "Flapingo" and TP-360 "Garpun" missiles, a rare
+KH-SALP "Shtormovoy Oryol", and the Nondescript Truck (spawns 8 FPV
+Drones on its first tick, a jump scare); era 2 LoM-16 "Sokol" fighters,
+BoG-52M "Nebesny Zamok" bombers, KH-109 "Ognenny Topor" cruise missiles,
+9M140 "TAKMS" ballistic missiles, the LoM-130 "Akhilles" cargo plane
+(spawner); era 3 KH-185EUV "Dzh-LRSM" stealth cruise missiles, 9M183K
+"Strela" hypersonic missiles, the RS-118 "Molokh" ICBM
 (spawner; MIRV warheads have weight 0, spawned only). **Spawners:** `run_spawners` (in `run_wave`)
 counts down `Attacker.spawn_ms_left` of living spawners; when it runs out,
 `spawn_attackers` adds `spawn_count` x `spawn_name`, never past
@@ -533,10 +536,9 @@ cost): each kind has a domestic and a better foreign version
 Government wants the domestic arms industry funded; foreign gear is
 made in the Union of Khamere, `FRIENDLY_COUNTRY` (green), with
 British-sounding names, labeled `FOREIGN_MADE_TEXT`, also on foreign buy
-items via `item_origin_text`): Zhalo / QW-2 "Starstruck"
-MANPADS, Fulcrumb / J-11 "Shenfighter Tempest" fighters, Grumbler /
-HQ-9 "Sky Shield" SAMs;
-2 Zhalo MANPADS at the start. A wave lasts `wave_duration_ms(wave)`:
+items via `item_origin_text`): FIM-333 "Skybolt" / Starstruck-N6 HVM
+MANPADS, F-29 Block 28+ / Hurricane Tranche 20 fighters, MIN-300
+"Grumpy" / SkyDome FSA Mk.19 SAMs; 2 Skybolt MANPADS at the start. A wave lasts `wave_duration_ms(wave)`:
 its era's `ERA_WAVE_DURATION_MS` (45/60/75 s) / `DEBUG_WAR_SPEED` (spawn
 timers are sped up too). `run_wave`: each altitude's damage hits the
 first living attacker there, leftovers carry over; once every attacker
@@ -571,7 +573,7 @@ route `start_final_wave` (button in the Nationalization card) calls
 (`FINAL_WAVE_ATTACKERS` x0.8 at opinion >= `FINALE_HIGH_OPINION`, x1.3
 below `FINALE_LOW_OPINION`), rolled by `roll_final_choices` and built by
 `build_final_wave` from the `FINAL_ERA` rows of `ATTACKER_ROWS` (the
-Government's forces with the domestic gear's names) at
+Government's forces, English names) at
 `FINAL_WAVE_HP_MULTIPLIER`, lasting `FINAL_WAVE_DURATION_MS`. When it
 ends, `end_wave` calls `finish_final_wave`: `State.ending` is
 `ENDING_WON` (keep everything) or `ENDING_LOST` (every company is

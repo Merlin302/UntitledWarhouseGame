@@ -1,20 +1,21 @@
 ﻿Table,Name,Emoji,Group,Weight,Chance (%),Notes
-Attacker pick,"FP-1 ""Lyuty"" long-range drone",🛩️,Era 1,5,38.5,Each attacker in a wave is one pick
-Attacker pick,"""Baba Yoga"" bomber drone",🧹,Era 1,4,30.8,Each attacker in a wave is one pick
-Attacker pick,"R-360 ""Neptoon"" homemade cruise missile",🧨,Era 1,3,23.1,Each attacker in a wave is one pick
-Attacker pick,"""Storm Shadoe"" cruise missile",☄️,Era 1,1,7.7,Each attacker in a wave is one pick
-Attacker pick,"LoM-16SM ""Fighting Falkon"" fighter jet",⚔️,Era 2,2,15.4,Each attacker in a wave is one pick
-Attacker pick,"B-25H ""Stratofortless"" bomber",✈️,Era 2,2,15.4,Each attacker in a wave is one pick
-Attacker pick,"BGM-190 ""Tomahock"" cruise missile",🚀,Era 2,5,38.5,Each attacker in a wave is one pick
-Attacker pick,"M-124 ""GLMRS"" guided rocket",🎆,Era 2,3,23.1,Each attacker in a wave is one pick
-Attacker pick,"C-71 ""Rapid Draggin"" missile transport",🛬,Era 2,1,7.7,Each attacker in a wave is one pick
-Attacker pick,"AGM-185 ""JASSN"" stealth cruise missile",🥷,Era 3,5,62.5,Each attacker in a wave is one pick
-Attacker pick,"""Project Unobtanium"" experimental weapon",🧪,Era 3,2,25.0,Each attacker in a wave is one pick
-Attacker pick,"LGM-31 ""Minuteguy"" ICBM",🌠,Era 3,1,12.5,Each attacker in a wave is one pick
-Attacker pick,"State 9K92 ""Zhalo"" MANPADS squad",🧍,Era 4,5,41.7,Each attacker in a wave is one pick
-Attacker pick,"State MyG-29 ""Fulcrumb"" fighter",🛫,Era 4,3,25.0,Each attacker in a wave is one pick
-Attacker pick,"State Z-300 ""Grumbler"" SAM battery",🗼,Era 4,2,16.7,Each attacker in a wave is one pick
-Attacker pick,State Warehouse Directorate auditor,📋,Era 4,2,16.7,Each attacker in a wave is one pick
+Attacker pick,Converted general aviation carrying 900Kg of TNT,🛩️,Era 1,5,33.3,Each attacker in a wave is one pick
+Attacker pick,"TKH-7T ""Flapingo"" cruise missile",🦩,Era 1,4,26.7,Each attacker in a wave is one pick
+Attacker pick,"TP-360 ""Garpun"" anti ship missile [land attack]",🧨,Era 1,3,20.0,Each attacker in a wave is one pick
+Attacker pick,"KH-SALP ""Shtormovoy Oryol"" stealth cruise missile",☄️,Era 1,1,6.7,Each attacker in a wave is one pick
+Attacker pick,Nondescript Truck,🚚,Era 1,2,13.3,Each attacker in a wave is one pick
+Attacker pick,"LoM-16 ""Sokol"" fighter jet",⚔️,Era 2,2,15.4,Each attacker in a wave is one pick
+Attacker pick,"BoG-52M ""Nebesny Zamok"" bomber",✈️,Era 2,2,15.4,Each attacker in a wave is one pick
+Attacker pick,"KH-109 ""Ognenny Topor"" cruise missile",🚀,Era 2,5,38.5,Each attacker in a wave is one pick
+Attacker pick,"9M140 ""TAKMS"" theater ballistic missile",🎆,Era 2,3,23.1,Each attacker in a wave is one pick
+Attacker pick,"LoM-130 ""Akhilles"" cargo plane",🛬,Era 2,1,7.7,Each attacker in a wave is one pick
+Attacker pick,"KH-185EUV ""Dzh-LRSM"" stealth cruise missile",🥷,Era 3,5,62.5,Each attacker in a wave is one pick
+Attacker pick,"9M183K ""Strela"" hypersonic missile",🏹,Era 3,2,25.0,Each attacker in a wave is one pick
+Attacker pick,"RS-118 ""Molokh"" ICBM",🌠,Era 3,1,12.5,Each attacker in a wave is one pick
+Attacker pick,State AGM-800N anti ship missile [land attack],⚓,Era 4,5,41.7,Each attacker in a wave is one pick
+Attacker pick,"State F-57 Block 5 ""Paker"" stealth fighter",🛫,Era 4,3,25.0,Each attacker in a wave is one pick
+Attacker pick,"State MGM-723A1 ""Islander"" ballistic missile",🏝️,Era 4,2,16.7,Each attacker in a wave is one pick
+Attacker pick,"State AGM-351G ""Caliber"" cruise missile",📐,Era 4,2,16.7,Each attacker in a wave is one pick
 Artifact find,Clippers Desktop Assistant,📎,common,8689,5.79,With none owned yet
 Artifact find,RGB Gaming Chair,🪑,common,8689,5.79,With none owned yet
 Artifact find,Coffee Additives,☕,common,8689,5.79,With none owned yet
