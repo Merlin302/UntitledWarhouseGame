@@ -167,7 +167,7 @@ WARTIME_LOGISTICS_3 = "Wartime Logistics III"
 WARTIME_LOGISTICS_4 = "Wartime Logistics IV"
 WARTIME_LOGISTICS_5 = "Wartime Logistics V"
 # Needed before the final wave can start.
-PRIVATE_SECURITY = "Private Security Charter"
+PRIVATE_SECURITY = "Start Private Military Company"
 NO_REQUIREMENT = ""
 
 # Each row: name, emoji, base cost, effect kind, effect amount, whether
@@ -839,13 +839,14 @@ THREAT_HP_PER_EXTRA = 0.05
 # Civil defense research (once done) and two artifacts (once placed) slow
 # the threat meter by these fractions, at most MAX_THREAT_REDUCTION.
 MAX_THREAT_REDUCTION = 0.75
-HARD_HAT_ARTIFACT = "Hard Hat of Plausible Deniability"
-RADIO_ARTIFACT = "Propaganda Radio"
+DENIAL_DEVICE_ARTIFACT = "Liveleak Footage Denial Device"
+INTERCOM_MUSIC_ARTIFACT = ("Very Loud Motivational Music over the "
+                           + "Intercoms")
 THREAT_GROWTH_REDUCTIONS = {
     SHELTER_RESEARCH: 0.25,
     SIREN_RESEARCH: 0.25,
-    HARD_HAT_ARTIFACT: 0.15,
-    RADIO_ARTIFACT: 0.25,
+    DENIAL_DEVICE_ARTIFACT: 0.15,
+    INTERCOM_MUSIC_ARTIFACT: 0.25,
 }
 # Air defense research (once done) raises the damage of every air defense
 # by these fractions (research_defense_bonus, used by boosted_dps).
@@ -1552,11 +1553,15 @@ STRIKE_NEWS = "Warehouse staff walk out! Management calls it 'unplanned rest'."
 RARITY_COMMON = "common"
 RARITY_RARE = "rare"
 RARITY_LEGENDARY = "legendary"
-# Each row: rarity and its weight. Weights add up to 100, so they read as %.
+RARITY_MYTHIC = "mythic"
+# Each row: rarity and its weight. Weights add up to 10000, so 100 is 1%:
+# rare 13%, legendary 0.1% (1 in 1000), mythic 0.01% (1 in 10000), and
+# common the rest.
 RARITY_WEIGHTS = [
-    [RARITY_COMMON, 85],
-    [RARITY_RARE, 13],
-    [RARITY_LEGENDARY, 2],
+    [RARITY_COMMON, 8689],
+    [RARITY_RARE, 1300],
+    [RARITY_LEGENDARY, 10],
+    [RARITY_MYTHIC, 1],
 ]
 
 # The stats an artifact can boost, in the order of each row's bonus list.
@@ -1572,74 +1577,105 @@ STAT_LABELS = ["stocking", "delivery", "customers", "income", "defense"]
 # Legendary abilities (Artifact.ability); "" means none.
 ABILITY_NONE = ""
 ABILITY_CASINO_WIN = "casino_win"
-CASINO_WIN_TEXT = "Ability: every casino game is an instant win."
+CASINO_WIN_TEXT = ("Ability: opens Divine Sight in the casino (find the "
+                   + "off-color tile to win).")
 NOTHING_LEFT_TEXT = "Nothing left to find."
 
 # Each row: emoji, name, rarity, bonuses as fractions in STAT_ order
 # [procurement, delivery, marketing, income, war], description, ability.
-# 11 common (one small stat), 6 rare (one larger stat or two small ones),
-# 3 legendary (big boosts). The player owns at most one of each.
+# 15 common (one small stat), 10 rare (one larger stat or two small ones),
+# 5 legendary (big boosts), and 1 mythic (every stat). The player owns
+# at most one of each.
 ARTIFACT_ROWS = [
-    ["📎", "Ceremonial Paperclip", RARITY_COMMON, [0.03, 0, 0, 0, 0],
-     "Held the Q3 merger together. Also some receipts.", ABILITY_NONE],
-    ["🪑", "Ergonomic Stool of Compliance", RARITY_COMMON, [0.04, 0, 0, 0, 0],
-     "Designed so that nobody sits for longer than policy allows.",
+    ["📎", "Clippers Desktop Assistant", RARITY_COMMON, [0.03, 0, 0, 0, 0],
+     "It looks like you're trying to restock. Would you like help?",
      ABILITY_NONE],
-    ["☕", "Mug of Eternal Lukewarmness", RARITY_COMMON, [0, 0.03, 0, 0, 0],
-     "Never hot, never cold. Much like the benefits package.",
+    ["🪑", "RGB Gaming Chair", RARITY_COMMON, [0.04, 0, 0, 0, 0],
+     "Adds 30% speed, says the box. Procurement believes the box.",
      ABILITY_NONE],
-    ["🧿", "Eye of the Shift Supervisor", RARITY_COMMON, [0, 0.04, 0, 0, 0],
+    ["☕", "Coffee Additives", RARITY_COMMON, [0, 0.03, 0, 0, 0],
+     "Legally coffee. Spiritually a fuel additive.", ABILITY_NONE],
+    ["🧿", "Work Performance Monitoring Camera", RARITY_COMMON,
+     [0, 0.04, 0, 0, 0],
      "Sees every bathroom break. Forgives none of them.", ABILITY_NONE],
-    ["🏷️", "Clearance Sticker of Destiny", RARITY_COMMON, [0, 0, 0.03, 0, 0],
-     "Everything must go. Including, eventually, you.", ABILITY_NONE],
-    ["🔑", "Key to the Executive Washroom", RARITY_COMMON,
-     [0, 0, 0.04, 0, 0],
-     "Opens nothing. Impresses everyone.", ABILITY_NONE],
-    ["🧾", "Infinite Receipt", RARITY_COMMON, [0, 0, 0, 0.02, 0],
-     "Legal confirms that it is, technically, still printing.",
+    ["🏷️", "210% Markup Sticker", RARITY_COMMON, [0, 0, 0.03, 0, 0],
+     "Customers trust a sticker that admits it.", ABILITY_NONE],
+    ["🥉", "Medal", RARITY_COMMON, [0, 0, 0.04, 0, 0],
+     "Third place in a contest nobody else entered.", ABILITY_NONE],
+    ["🧾", "Paperwork Generator", RARITY_COMMON, [0, 0, 0, 0.02, 0],
+     "Prints forms that request more forms. All of them billable.",
      ABILITY_NONE],
-    ["🖊️", "Pen Chained to the Desk", RARITY_COMMON, [0, 0, 0, 0.03, 0],
-     "Our most trusted long-term asset retention program.", ABILITY_NONE],
-    ["🏆", "Employee of the Millennium", RARITY_COMMON, [0, 0, 0, 0.03, 0],
-     "Awarded to the only worker who never requested a day off.",
+    ["🖊️", "Very Smooth Writing Pen", RARITY_COMMON, [0, 0, 0, 0.03, 0],
+     "Every contract signed with it somehow favors us.", ABILITY_NONE],
+    ["🏆", "W Works", RARITY_COMMON, [0, 0, 0, 0.03, 0],
+     "A trophy for winning. The plaque does not say at what.",
      ABILITY_NONE],
-    ["🧯", "Decorative Fire Extinguisher", RARITY_COMMON, [0, 0, 0, 0, 0.05],
-     "Inspected every year by the same intern. Never once used.",
-     ABILITY_NONE],
-    ["🔭", "Gift Shop Binoculars", RARITY_COMMON, [0, 0, 0, 0, 0.05],
+    ["🧯", "OSHA Compliant Safety Equipment", RARITY_COMMON,
+     [0, 0, 0, 0, 0.05],
+     "Fully compliant with the 1974 edition of the rules.", ABILITY_NONE],
+    ["🔭", "Looking Glass", RARITY_COMMON, [0, 0, 0, 0, 0.05],
      "Spots incoming drones almost as early as hearing them does.",
      ABILITY_NONE],
-    ["🗿", "Head of Human Resources", RARITY_RARE, [0, 0, 0, 0.06, 0],
-     "Stone-faced and unmoved by your complaint. Exceeds expectations.",
+    ["🗿", "Folk", RARITY_RARE, [0, 0, 0, 0.06, 0],
+     "Nobody knows who carved it. Everyone agrees it is judging them.",
      ABILITY_NONE],
-    ["📠", "Fax Machine of the Ancients", RARITY_RARE, [0, 0.08, 0, 0, 0],
-     "Still the only device approved by the accounting department.",
+    ["😺", "Hi (It Was Revealed by Scientists)", RARITY_RARE,
+     [0, 0.08, 0, 0, 0],
+     "Scientists confirm it says hi. Couriers hurry back to see it.",
      ABILITY_NONE],
-    ["🦆", "Senior Rubber Duck Consultant", RARITY_RARE,
-     [0.05, 0.03, 0, 0, 0],
-     "Bills by the hour to listen. Has never once disagreed.",
+    ["🪿", "Untitled Goose", RARITY_RARE, [0.05, 0.03, 0, 0, 0],
+     "Steals stock from rival warehouses. Honks at auditors.",
      ABILITY_NONE],
-    ["📊", "Upward-Only Chart", RARITY_RARE, [0, 0, 0.05, 0.04, 0],
-     "The axes are unlabeled, so the investors are thrilled.",
-     ABILITY_NONE],
+    ["🥈", "Impressive Medal", RARITY_RARE, [0, 0, 0.05, 0.04, 0],
+     "Second place. The goose took the gold.", ABILITY_NONE],
     # These two also slow the war's threat meter while placed
     # (THREAT_GROWTH_REDUCTIONS).
-    ["🪖", HARD_HAT_ARTIFACT, RARITY_RARE, [0, 0, 0, 0, 0.10],
-     "Protects against falling debris and follow-up questions.",
+    ["🪖", DENIAL_DEVICE_ARTIFACT, RARITY_RARE, [0, 0, 0, 0, 0.10],
+     "Whatever you saw, you didn't. The threat analysts agree.",
      ABILITY_NONE],
-    ["📻", RADIO_ARTIFACT, RARITY_RARE, [0, 0, 0.06, 0, 0],
-     "Only plays good news. Every station. Even the weather.",
+    ["📻", INTERCOM_MUSIC_ARTIFACT, RARITY_RARE, [0, 0, 0.06, 0, 0],
+     "Drowns out the sirens, the drones, and most of the questions.",
      ABILITY_NONE],
-    ["👑", "Crown of Synergy", RARITY_LEGENDARY, [0, 0.10, 0.15, 0, 0],
-     "Whoever wears it may say 'circle back' without consequence.",
+    ["👑", "Hat for Aura or Something", RARITY_LEGENDARY,
+     [0, 0.10, 0.15, 0, 0],
+     "Plus one thousand aura. Minus every meeting invitation.",
      ABILITY_NONE],
-    ["💼", "Golden Parachute", RARITY_LEGENDARY, [0.10, 0, 0, 0.20, 0],
-     "Opens automatically the moment anyone asks about the audit.",
+    ["💼", "Briefcase that Never Gets Disorganized", RARITY_LEGENDARY,
+     [0.10, 0, 0, 0.20, 0],
+     "Every file is exactly where the audit will never look.",
      ABILITY_NONE],
     ["🐉", "Divine Guardians of the Eastern Wind", RARITY_LEGENDARY,
      [0, 0, 0, 0, 0.20],
      "Two jade lions from an airport gift shop. The casino has banned "
      "them twice.", ABILITY_CASINO_WIN],
+    ["🥇", "Very Impressive Medal", RARITY_LEGENDARY, [0, 0, 0.15, 0.10, 0],
+     "First place. Solid gold. Slightly bitten.", ABILITY_NONE],
+    ["🏅", "The Medal", RARITY_MYTHIC, [0.10, 0.10, 0.10, 0.10, 0.10],
+     "There are no other medals. There never were.", ABILITY_NONE],
+    # Military salvage: every one raises air defense damage.
+    ["🏏", "Anti FPV Stick", RARITY_COMMON, [0, 0, 0, 0, 0.05],
+     "A very long stick. Alarmingly effective.", ABILITY_NONE],
+    ["🥽", "Red Colored Gen 1 Thermals", RARITY_COMMON, [0, 0, 0, 0, 0.04],
+     "Everything is red. The drones are slightly redder.", ABILITY_NONE],
+    ["⚙️", "Off Center Rotary Cannon Pivot Mount", RARITY_COMMON,
+     [0, 0, 0, 0, 0.04],
+     "Points somewhere near where you aim it.", ABILITY_NONE],
+    ["🧢", "Slightly Soaked Paratrooper's Beret", RARITY_COMMON,
+     [0, 0, 0, 0, 0.04],
+     "Landed in the lake. Morale is still dripping.", ABILITY_NONE],
+    ["📡", "1/295th of an AESA Radar", RARITY_RARE, [0, 0, 0, 0, 0.08],
+     "The other 294 pieces are on back order.", ABILITY_NONE],
+    ["🕹️", "LoM-35 Cockpit Parts", RARITY_RARE, [0, 0, 0, 0, 0.10],
+     "The touchscreen still asks for a software update.", ABILITY_NONE],
+    ["🎯", "Anti Air Recoiless Rifle", RARITY_RARE, [0, 0, 0, 0, 0.08],
+     "Fires at aircraft. Recoils exactly as much as before.",
+     ABILITY_NONE],
+    ["📶", "ECCCCCCCCCCCCCCCM", RARITY_RARE, [0, 0, 0, 0, 0.09],
+     "Electronic countermeasures, with the stutter left in.",
+     ABILITY_NONE],
+    ["⚡", "The Macrowave", RARITY_LEGENDARY, [0, 0, 0, 0, 0.25],
+     "A microwave for the sky. Metal goes in; it was incoming anyway.",
+     ABILITY_NONE],
 ]
 
 EXPEDITION_AMOUNTS = [1, 5, 10, 100]
@@ -6324,10 +6360,10 @@ assert_equal(threat_growth_reduction(make_new_state().research, []), 0.0)
 # Done research counts; an artifact counts only once it is placed.
 assert_equal(threat_growth_reduction(
     [make_test_research(SHELTER_RESEARCH, "", True)],
-    [make_test_artifact(RADIO_ARTIFACT, 0.1, NOT_PLACED)]), 0.25)
+    [make_test_artifact(INTERCOM_MUSIC_ARTIFACT, 0.1, NOT_PLACED)]), 0.25)
 assert_equal(threat_growth_reduction(
     [make_test_research(SHELTER_RESEARCH, "", True)],
-    [make_test_artifact(RADIO_ARTIFACT, 0.1, 0)]), 0.5)
+    [make_test_artifact(INTERCOM_MUSIC_ARTIFACT, 0.1, 0)]), 0.5)
 
 
 def effective_threat_reduction(state: State) -> float:
@@ -8590,7 +8626,7 @@ def total_rarity_weight() -> int:
     return total
 
 
-assert_equal(total_rarity_weight(), 100)
+assert_equal(total_rarity_weight(), 10000)
 
 
 def rarity_for_roll(roll: int) -> str:
@@ -8610,12 +8646,15 @@ def rarity_for_roll(roll: int) -> str:
     return RARITY_COMMON
 
 
+# Rolls 1-8689 are common, 8690-9989 rare, 9990-9999 legendary, and
+# only 10000 is mythic.
 assert_equal(rarity_for_roll(1), RARITY_COMMON)
-assert_equal(rarity_for_roll(85), RARITY_COMMON)
-assert_equal(rarity_for_roll(86), RARITY_RARE)
-assert_equal(rarity_for_roll(98), RARITY_RARE)
-assert_equal(rarity_for_roll(99), RARITY_LEGENDARY)
-assert_equal(rarity_for_roll(100), RARITY_LEGENDARY)
+assert_equal(rarity_for_roll(8689), RARITY_COMMON)
+assert_equal(rarity_for_roll(8690), RARITY_RARE)
+assert_equal(rarity_for_roll(9989), RARITY_RARE)
+assert_equal(rarity_for_roll(9990), RARITY_LEGENDARY)
+assert_equal(rarity_for_roll(9999), RARITY_LEGENDARY)
+assert_equal(rarity_for_roll(10000), RARITY_MYTHIC)
 
 
 def roll_rarity() -> str:
@@ -8669,13 +8708,15 @@ def unowned_rows_of_rarity(owned_artifacts: list[Artifact],
     return matching_rows
 
 
-assert_equal(len(unowned_rows_of_rarity([], RARITY_COMMON)), 11)
-assert_equal(len(unowned_rows_of_rarity([], RARITY_RARE)), 6)
-assert_equal(len(unowned_rows_of_rarity([], RARITY_LEGENDARY)), 3)
+assert_equal(len(unowned_rows_of_rarity([], RARITY_COMMON)), 15)
+assert_equal(len(unowned_rows_of_rarity([], RARITY_RARE)), 10)
+assert_equal(len(unowned_rows_of_rarity([], RARITY_LEGENDARY)), 5)
+assert_equal(len(unowned_rows_of_rarity([], RARITY_MYTHIC)), 1)
 assert_equal(unowned_rows_of_rarity([], "imaginary"), [])
 # Owning the Propaganda Radio leaves 5 rare artifacts to find.
 assert_equal(len(unowned_rows_of_rarity(
-    [make_test_artifact(RADIO_ARTIFACT, 0.0, NOT_PLACED)], RARITY_RARE)), 5)
+    [make_test_artifact(INTERCOM_MUSIC_ARTIFACT, 0.0, NOT_PLACED)],
+    RARITY_RARE)), 9)
 
 
 def count_unowned_artifacts(owned_artifacts: list[Artifact]) -> int:
@@ -8696,7 +8737,7 @@ def count_unowned_artifacts(owned_artifacts: list[Artifact]) -> int:
 
 assert_equal(count_unowned_artifacts([]), len(ARTIFACT_ROWS))
 assert_equal(count_unowned_artifacts(
-    [make_test_artifact(RADIO_ARTIFACT, 0.0, NOT_PLACED)]),
+    [make_test_artifact(INTERCOM_MUSIC_ARTIFACT, 0.0, NOT_PLACED)]),
     len(ARTIFACT_ROWS) - 1)
 
 
@@ -8743,9 +8784,12 @@ assert_equal(available_rarity([], RARITY_RARE), RARITY_RARE)
 # Every common is owned, so a common roll finds a rare one instead.
 assert_equal(available_rarity(own_every_artifact_of(RARITY_COMMON),
                               RARITY_COMMON), RARITY_RARE)
-# Every legendary is owned, so the search wraps around to common.
+# Every legendary is owned, so the search moves on to mythic.
 assert_equal(available_rarity(own_every_artifact_of(RARITY_LEGENDARY),
-                              RARITY_LEGENDARY), RARITY_COMMON)
+                              RARITY_LEGENDARY), RARITY_MYTHIC)
+# Every mythic is owned, so the search wraps around to common.
+assert_equal(available_rarity(own_every_artifact_of(RARITY_MYTHIC),
+                              RARITY_MYTHIC), RARITY_COMMON)
 
 
 def own_every_artifact() -> list[Artifact]:
@@ -8756,7 +8800,8 @@ def own_every_artifact() -> list[Artifact]:
     """
     return (own_every_artifact_of(RARITY_COMMON)
             + own_every_artifact_of(RARITY_RARE)
-            + own_every_artifact_of(RARITY_LEGENDARY))
+            + own_every_artifact_of(RARITY_LEGENDARY)
+            + own_every_artifact_of(RARITY_MYTHIC))
 
 
 assert_equal(available_rarity(own_every_artifact(), RARITY_COMMON), "")

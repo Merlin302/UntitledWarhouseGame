@@ -477,8 +477,9 @@ gone):** `threat` fills per real second between waves (scaled by the tick
 length, x `DEBUG_WAR_SPEED`), faster with more war goods sold, capped at
 `MAX_THREAT_PER_SECOND`, and slowed by `threat_growth_reduction` (the
 civil defense research Basement Bomb Shelter Program / Siren
-Desensitization Training and the placed artifacts Hard Hat of Plausible
-Deniability / Propaganda Radio, repurposed from the old penalty; amounts
+Desensitization Training and the placed artifacts Liveleak Footage
+Denial Device / Very Loud Motivational Music over the Intercoms
+(`DENIAL_DEVICE_ARTIFACT`, `INTERCOM_MUSIC_ARTIFACT`), repurposed from the old penalty; amounts
 in `THREAT_GROWTH_REDUCTIONS`, at most `MAX_THREAT_REDUCTION`). Threat
 never cuts income: when a wave starts, `threat_extra_attackers` turns it
 into `threat x THREAT_ATTACKERS` extra attackers (rolled by
@@ -607,13 +608,18 @@ with its requirements met), plus one button per tick speed
 
 **Artifacts page (gacha, overhaul phase 7):** pay for expeditions
 (buttons X1, X5, X10, X100; each expedition costs `EXPEDITION_COST_GROWTH`
-(6%) more than the last). The player owns at most one of each of the 20
-`ARTIFACT_ROWS` (11 common, 6 rare, 3 legendary; `RARITY_WEIGHTS`
-85/13/2). An expedition finds only unowned artifacts: `roll_rarity`, then
-`available_rarity` moves on to the next rarity with one left, and
+(6%) more than the last). The player owns at most one of each of the 31
+`ARTIFACT_ROWS` (15 common, 10 rare, 5 legendary, 1 mythic: The Medal,
++10% on every stat; the names come from the user's spreadsheet, and the
+last nine rows are military salvage that raises defense damage).
+`RARITY_WEIGHTS` add up to 10000: rare 13%, legendary 0.1% (1 in 1000),
+mythic 0.01%, common the rest. An expedition finds only unowned
+artifacts: `roll_rarity`, then
+`available_rarity` moves on to the next rarity with one left (so once
+every common and rare is owned, legendaries and the mythic come next), and
 `roll_artifact_row` picks among `unowned_rows_of_rarity`.
 `expedition_batch_size` shrinks a batch to what is left (`run_expedition`,
-`build_expedition_controls`; "Nothing left to find." when all 20 are
+`build_expedition_controls`; "Nothing left to find." when all 31 are
 owned). Each artifact boosts one or two stats (`STAT_` order:
 procurement = stocking, delivery, marketing = customers, income, war =
 defense damage; `artifact_stat_bonus`, `total_artifact_bonus(owned,
