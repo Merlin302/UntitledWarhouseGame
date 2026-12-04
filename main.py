@@ -2264,17 +2264,14 @@ body .drafter-body-- button.sight-3.sight-odd:hover {
 .item-name {
   font-weight: 600;
 }
+/* Gray until affordable; build_afford_css turns them amber. */
 body .drafter-body-- .buy-row button,
 body .drafter-body-- .expedition button {
-  background: var(--amber);
-  border-color: var(--amber-dark);
-  color: var(--slate);
   font-weight: 600;
   min-width: 150px;
 }
-body .drafter-body-- .buy-row button:hover,
-body .drafter-body-- .expedition button:hover {
-  background: var(--amber-dark);
+.afford-marker {
+  display: none;
 }
 body .drafter-body-- .check-row input[type=checkbox] {
   flex-shrink: 0;
@@ -2390,7 +2387,81 @@ body .drafter-body-- .card.start h1 {
   }
 }
 """
-add_website_css(THEME_CSS)
+
+
+def afford_css_keys(item_count: int) -> list[str]:
+    """List every key a button's need- class can have.
+
+    Args:
+        item_count: How many buy items the catalog has.
+
+    Returns:
+        "item-0" to "item-(item_count - 1)", then "exped-" plus each
+        EXPEDITION_AMOUNTS entry.
+    """
+    keys = []
+    for item_index in range(item_count):
+        keys.append("item-" + str(item_index))
+    for count in EXPEDITION_AMOUNTS:
+        keys.append("exped-" + str(count))
+    return keys
+
+
+assert_equal(afford_css_keys(2), ["item-0", "item-1", "exped-1", "exped-5",
+                                  "exped-10", "exped-100"])
+
+
+def afford_selectors(keys: list[str], suffix: str) -> str:
+    """Join one CSS selector per key into a selector list.
+
+    Args:
+        keys: Keys from afford_css_keys.
+        suffix: Added to each selector (":hover" or "").
+
+    Returns:
+        The selectors, separated by commas.
+    """
+    selectors = ""
+    for key in keys:
+        if selectors != "":
+            selectors = selectors + ",\n"
+        # ADVANCED: ":has(...)" is CSS that matches an element containing
+        # something. Here the page body matches while the hidden marker
+        # in #live_numbers has the "afford-" class, so the button with the
+        # same "need-" class turns amber without ever being redrawn.
+        selectors = (selectors + "body:has(.afford-" + key + ") "
+                     + ".drafter-body-- button.need-" + key + suffix)
+    return selectors
+
+
+assert_equal(afford_selectors(["item-0"], ":hover"),
+             "body:has(.afford-item-0) .drafter-body-- "
+             + "button.need-item-0:hover")
+
+
+def build_afford_css(keys: list[str]) -> str:
+    """Build the CSS that colors affordable buttons amber.
+
+    Args:
+        keys: Every key from afford_css_keys.
+
+    Returns:
+        Two CSS rules: amber for affordable buttons, darker on hover.
+    """
+    return (afford_selectors(keys, "") + " {\n"
+            + "  background: var(--amber);\n"
+            + "  border-color: var(--amber-dark);\n"
+            + "  color: var(--slate);\n}\n"
+            + afford_selectors(keys, ":hover") + " {\n"
+            + "  background: var(--amber-dark);\n}\n")
+
+
+assert_equal(build_afford_css(["exped-5"])[:59],
+             "body:has(.afford-exped-5) .drafter-body-- button.need-exped")
+
+
+add_website_css(THEME_CSS
+                + build_afford_css(afford_css_keys(len(STARTING_ITEM_ROWS))))
 
 
 # ---------------------------------------------------------------------------
@@ -12207,10 +12278,68 @@ def build_live_numbers(state: State) -> list:
     if state.current_page == PAGE_WAR:
         return [Div(chips + build_wave_chips(state), classes="chips"),
                 build_war_board(state)]
+    if state.current_page == PAGE_ARTIFACTS:
+        return [Div(chips, classes="chips"), build_afford_marker(state)]
     if state.current_page != PAGE_COMPANY:
         return [Div(chips, classes="chips")]
     chips = chips + build_stat_chips(state) + build_strike_chips(state)
-    return [Div(chips, classes="chips"), build_bonus_summary(state)]
+    return [Div(chips, classes="chips"), build_bonus_summary(state),
+            build_afford_marker(state)]
+
+
+def affordable_keys(state: State) -> list[str]:
+    """List the buy items and expedition batches the player can afford.
+
+    Each key matches a button's need- class: "item-" plus the item's
+    index in state.buy_items, or "exped-" plus the batch size button.
+
+    Args:
+        state: The current game state.
+
+    Returns:
+        One key per button whose purchase would go through right now.
+    """
+    keys = []
+    for item_index, item in enumerate(state.buy_items):
+        quantity = purchase_quantity(item, state.buy_amount)
+        if can_afford(item, quantity, state.money, state.goods_in_stock):
+            keys.append("item-" + str(item_index))
+    for count in EXPEDITION_AMOUNTS:
+        size = expedition_batch_size(state.owned_artifacts, count)
+        if size > 0 and can_afford_expedition(state, size):
+            keys.append("exped-" + str(count))
+    return keys
+
+
+# A new game (Ŧ500, empty warehouse) can afford cheap items, but not an
+# expedition (it is Ŧ15 short).
+assert_equal("item-0" in affordable_keys(make_new_state()), True)
+assert_equal("exped-1" in affordable_keys(make_new_state()), False)
+assert_equal("item-0" in affordable_keys(make_rich_state()), True)
+assert_equal("exped-1" in affordable_keys(make_rich_state()), True)
+
+
+def build_afford_marker(state: State) -> Span:
+    """Build the hidden marker that turns affordable buttons amber.
+
+    It sits in #live_numbers, so the tick refreshes it without redrawing
+    any button; the CSS from build_afford_css reads it.
+
+    Args:
+        state: The current game state.
+
+    Returns:
+        An empty, hidden Span with one "afford-" class per affordable
+        button.
+    """
+    classes = "afford-marker"
+    for key in affordable_keys(state):
+        classes = classes + " afford-" + key
+    return Span("", classes=classes)
+
+
+assert_equal(build_afford_marker(make_new_state()).extra_settings["classes"]
+             [:25], "afford-marker afford-item")
 
 
 def nav_section(current_page: str) -> str:
@@ -12500,7 +12629,9 @@ def build_buy_action(item: BuyItem, item_index: int, state: State) -> Div:
 
     The button is shown even when the player can't afford the batch;
     buy_item then refuses the purchase. Keeping the button means a tick
-    never has to redraw it just because money went up or down.
+    never has to redraw it just because money went up or down. It turns
+    amber only when affordable, through its need- class and the marker
+    in #live_numbers (build_afford_marker, build_afford_css).
 
     Args:
         item: The item this row is for.
@@ -12515,7 +12646,8 @@ def build_buy_action(item: BuyItem, item_index: int, state: State) -> Div:
         return Div("Purchased", classes="muted")
     price_text = format_money(batch_cost(item, quantity))
     return Div(Button("Buy x" + str(quantity) + " for " + price_text,
-                      "buy_item", [Argument("item_index", item_index)]))
+                      "buy_item", [Argument("item_index", item_index)],
+                      classes="need-item-" + str(item_index)))
 
 
 def item_origin_text(item: BuyItem) -> str:
@@ -13358,7 +13490,8 @@ def build_expedition_action(state: State, count: int) -> Button:
     size = expedition_batch_size(state.owned_artifacts, count)
     price = expedition_batch_cost(state.expeditions_bought, size)
     return Button("X" + str(size) + " for " + format_money(price),
-                  "run_expedition", [Argument("count", count)])
+                  "run_expedition", [Argument("count", count)],
+                  classes="need-exped-" + str(count))
 
 
 def build_expedition_controls(state: State) -> Div:

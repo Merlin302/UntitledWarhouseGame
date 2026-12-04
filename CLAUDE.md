@@ -196,6 +196,10 @@ other than `@dataclass` and `@route`, try/except, generators, JavaScript.
      chips; never put buttons there.
    - Action buttons stay on screen even when unaffordable; the route
      refuses the action. `controls_signature` must not depend on money.
+     Buy and expedition buttons are gray until affordable: each has a
+     `need-` class, `build_afford_marker` (in `#live_numbers`) lists
+     the affordable ones, and `build_afford_css` (CSS `:has()`) colors
+     them amber, so the tick never redraws a button for money.
    - Keep frequently clicked buttons outside `#live_area` when a page has
      per-tick content besides the top bar (the Company page puts the Buy
      list and Pricing cards in `build_company_controls`, after
