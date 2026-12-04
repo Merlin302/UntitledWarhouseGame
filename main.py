@@ -12274,7 +12274,7 @@ assert_equal("item-0" in affordable_keys(make_new_state()), True)
 assert_equal("exped-1" in affordable_keys(make_new_state()), False)
 assert_equal("item-0" in affordable_keys(make_rich_state()), True)
 assert_equal("exped-1" in affordable_keys(make_rich_state()), True)
-# Exactly the price shown is enough, even with an empty warehouse.
+# The price shown is enough, even with an empty warehouse.
 assert_equal("item-1" in affordable_keys(make_nearly_stranded_state()), True)
 
 
