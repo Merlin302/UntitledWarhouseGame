@@ -1,13 +1,15 @@
 """Spreadsheet export for Untitled Warehouse Inc. (a tool, not the game).
 
-Reads the catalogs in main.py and writes two CSV spreadsheets (they open
-in Excel or Google Sheets):
+Reads the catalogs in main.py and writes three CSV spreadsheets (they
+open in Excel or Google Sheets) and one JSON file:
 - docs/spreadsheets/weapons_and_gear.csv: every attacker, air defense,
   and air defense research, with its numbers.
 - docs/spreadsheets/drop_chances.csv: how likely each attacker is to be
   picked in its era, and each artifact on an expedition.
 - docs/spreadsheets/artifact_descriptions.csv: every artifact's rarity,
   bonuses, ability, and description.
+- docs/spreadsheets/emails.json: every email the game can send (its
+  trigger key, sender, subject, body, and whether it can repeat).
 
 It is not imported by main.py and is not deployed. Run it from the
 repository folder after changing those catalogs:
@@ -19,6 +21,7 @@ repository folder after changing those catalogs:
 import contextlib
 import csv
 import io
+import json
 import os
 import sys
 
@@ -34,6 +37,7 @@ OUTPUT_FOLDER = os.path.join(REPO_FOLDER, "docs", "spreadsheets")
 GEAR_FILE = "weapons_and_gear.csv"
 CHANCES_FILE = "drop_chances.csv"
 ARTIFACTS_FILE = "artifact_descriptions.csv"
+EMAILS_FILE = "emails.json"
 GEAR_HEADER = ["Kind", "Name", "Emoji", "Made by", "Era", "Cost (Ŧ)",
                "Base HP", "Damage/s high", "Damage/s medium",
                "Damage/s low", "Flies at", "Spawns", "Notes"]
@@ -247,12 +251,42 @@ def write_rows(file_name: str, rows: list) -> None:
     print("Wrote " + path + " (" + str(len(rows) - 1) + " rows)")
 
 
+def email_entries() -> list:
+    """Build one dictionary per EMAIL_ROWS template.
+
+    Returns:
+        A list of dictionaries with the email's trigger key, sender,
+        subject, body, and whether it can be sent more than once.
+    """
+    entries = []
+    for row in game.EMAIL_ROWS:
+        entries.append({"trigger": row[0], "sender": row[1],
+                        "subject": row[2], "body": row[3],
+                        "repeatable": row[4]})
+    return entries
+
+
+def write_json(file_name: str, entries: list) -> None:
+    """Write a list as a readable JSON file in OUTPUT_FOLDER.
+
+    Args:
+        file_name: The file's name.
+        entries: The values to write.
+    """
+    path = os.path.join(OUTPUT_FOLDER, file_name)
+    with open(path, "w", encoding="utf-8") as json_file:
+        # indent makes it readable; ensure_ascii=False keeps the emoji.
+        json.dump(entries, json_file, indent=2, ensure_ascii=False)
+    print("Wrote " + path + " (" + str(len(entries)) + " entries)")
+
+
 def main() -> None:
-    """Write both spreadsheets."""
+    """Write every spreadsheet and the emails file."""
     os.makedirs(OUTPUT_FOLDER, exist_ok=True)
     write_rows(GEAR_FILE, gear_rows())
     write_rows(CHANCES_FILE, chance_rows())
     write_rows(ARTIFACTS_FILE, artifact_rows())
+    write_json(EMAILS_FILE, email_entries())
 
 
 main()

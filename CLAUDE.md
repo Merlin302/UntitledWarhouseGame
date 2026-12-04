@@ -150,9 +150,10 @@ other than `@dataclass` and `@route`, try/except, generators, JavaScript.
    defenses, air defense research) and `docs/spreadsheets/drop_chances.csv`
    (attacker pick chance per era, artifact find chance), and
    `docs/spreadsheets/artifact_descriptions.csv` (each artifact's rarity,
-   bonuses, ability, and description). Re-run it after
-   changing `ATTACKER_ROWS`, `DEFENSE_ROWS`, `DEFENSE_RESEARCH_BONUSES`,
-   `ARTIFACT_ROWS`, or `RARITY_WEIGHTS`:
+   bonuses, ability, and description), and `docs/spreadsheets/emails.json`
+   (every `EMAIL_ROWS` template). Re-run it after changing
+   `ATTACKER_ROWS`, `DEFENSE_ROWS`, `DEFENSE_RESEARCH_BONUSES`,
+   `ARTIFACT_ROWS`, `RARITY_WEIGHTS`, or `EMAIL_ROWS`:
    `py -3.10 tools/export_spreadsheets.py`.
 1. **All balance numbers are global constants in one block at the top of
    `main.py`** (prices, rates, bonuses, cost growth, tick interval). I will

@@ -1,0 +1,163 @@
+[
+  {
+    "trigger": "welcome",
+    "sender": "John Johnson, Senior Advisor",
+    "subject": "Welcome aboard (there is no orientation)",
+    "body": "Congratulations on your new warehouse. I am John Johnson, your Senior Advisor. I advise; you are liable.\n\nHow the business works, every tick:\n1. Procurement (interns, for now) buys goods into the warehouse at Ŧ15 each, until it is full or you are broke.\n2. Delivery (bicycle couriers, for now) carries goods to customers. You sell the smallest of three numbers: goods in stock, delivery capacity, and customer demand.\n3. Demand is your customers times their satisfaction. Marketing finds more customers. A higher markup earns more per sale and makes customers less satisfied. They get over it, slowly.\n\nStart on the Company page: buy an intern and a courier. Then watch which number is holding you back, and buy more of that.\n\nRegards,\nJohn Johnson\nSent from my desk, which I am told is temporary",
+    "repeatable": false
+  },
+  {
+    "trigger": "research",
+    "sender": "John Johnson, Senior Advisor",
+    "subject": "We have a Research Lab now (it is a cupboard)",
+    "body": "Good news: we earned enough that the Board approved the concept of 'ideas'.\n\nThe Research button in the top bar opens the Lab. Each project is paid for once and works immediately. Some raise stocking or delivery, some unlock new equipment, and some reveal whole new parts of the business. Start with the Product Catalog.\n\nWhen the Research button glows, there is something new to research. More projects appear as lifetime earnings grow.\n\nJohn Johnson",
+    "repeatable": false
+  },
+  {
+    "trigger": "reveal goods",
+    "sender": "Corporate HQ",
+    "subject": "Memo: we now sell more than one kind of box",
+    "body": "With the Product Catalog approved, the Business page is open.\n\nTick the goods you want to sell and press Save Goods. Goods earn the basic price on their own. Owning a company that supplies them (later) adds an income bonus.\n\nPlease do not sell anything that is not in the catalog. Please do not ask what 'War Supplies' are. They stay locked until there is a war, which there is not.\n\nCorporate HQ",
+    "repeatable": false
+  },
+  {
+    "trigger": "reveal policies",
+    "sender": "John Johnson, Senior Advisor",
+    "subject": "Policies (the fine print, now in larger print)",
+    "body": "The Governance Handbook says we may now set corporate policies. They are on the Business page.\n\nEach policy has an upside and a downside. Unpaid overtime stocks more goods, and makes staff more likely to strike. Strikes halve stocking and delivery for a while. Choose with care, or at least choose quickly.\n\nJohn Johnson",
+    "repeatable": false
+  },
+  {
+    "trigger": "reveal acquisitions",
+    "sender": "John Johnson, Senior Advisor",
+    "subject": "Re: buying companies (yes, whole ones)",
+    "body": "Our new M&A desk has found a few companies willing to be bought. Open Acquisitions from the Business page.\n\nSuppliers give their goods an income bonus. Logistics companies bring customers, media companies make them like us, and banks are useful in ways I hope we never need.\n\nJohn Johnson",
+    "repeatable": false
+  },
+  {
+    "trigger": "reveal speed",
+    "sender": "Corporate HQ",
+    "subject": "Memo: the working day has been optimized",
+    "body": "Operations Planning is complete. The whole company now runs a little faster: every tick of business (stocking, selling, everything) comes sooner. The ⏱️ Tick chip shows how long one tick takes.\n\nFurther Operations Planning will follow. Staff are reminded that time is a resource, and that it belongs to the company.\n\nCorporate HQ",
+    "repeatable": false
+  },
+  {
+    "trigger": "reveal artifacts",
+    "sender": "Dr. Ilse Varga, Curator, National Museum of Commerce",
+    "subject": "Thank you for your generous sponsorship",
+    "body": "Dear sponsor,\n\nThanks to your gift, the museum's basement is open to your expeditions. It holds the relics of a thousand failed companies. Some of them still work.\n\nThe Artifacts page sends teams to dig. Place what they find in your display grid; only displayed artifacts bring good fortune. Please return anything that hums.\n\nWith gratitude,\nDr. Ilse Varga",
+    "repeatable": false
+  },
+  {
+    "trigger": "reveal casino",
+    "sender": "Human Resources",
+    "subject": "Team-building is now mandatory (and has a casino)",
+    "body": "Following the Corporate Retreat, the hotel casino has agreed to keep our tab open. The Casino page is now in the top bar.\n\nGames are voluntary. Losses are not reimbursed. Wins are taxed by HR, emotionally.\n\nHuman Resources",
+    "repeatable": false
+  },
+  {
+    "trigger": "reveal government",
+    "sender": "Government of the Libra Federated States",
+    "subject": "Your registration as a strategic enterprise",
+    "body": "Citizen-Enterprise,\n\nYour company has been registered as a strategic enterprise of the Libra Federated States. This is an honor. It is not optional.\n\nThe State's opinion of you is now shown at the top of every page. It is a number. Numbers can change. You may raise it with a patriotic contribution on the Business page.\n\nYou may have read things in the news about the Union of Tokorovka. You have not. Thank you for your continued existence.",
+    "repeatable": false
+  },
+  {
+    "trigger": "war",
+    "sender": "Government of the Libra Federated States",
+    "subject": "NOTICE: a special intervention has begun",
+    "body": "Citizen-Enterprise,\n\nThe Libra Federated States has begun a special intervention in the Union of Tokorovka. It is not a war, and you will not call it one. You are instructed to remain calm and operational.\n\nEffective immediately:\n- Goods marked 🚫 Sanctioned on the Business page may not be sold.\n- All other trade will be sanctioned by the rest of the world. The Government has no comment on this.\n- A Defense Procurement License is available in your Research Lab. War goods keep the intervention supplied. They also make your warehouse more interesting to the enemy.\n\nA War page has been issued to you. It is called the War page for reasons of brevity. Thank you for your continued existence.",
+    "repeatable": false
+  },
+  {
+    "trigger": "first wave",
+    "sender": "John Johnson, Senior Advisor",
+    "subject": "URGENT: things in the sky (read before wave 1)",
+    "body": "The threat meter is half full, so here is everything I know about air defense. The enemy will not attack until you have opened this email. I asked; they were surprisingly reasonable about it.\n\n- The Union of Tokorovka is striking back, in 30 waves and three eras of ever sillier weapons, more and more of them sent by its friends abroad. You start each wave yourself, with the button on the War page. The War page also previews the next wave.\n- While you wait, the threat meter fills, and the more threat, the more attackers join the next wave. Starting a wave empties it. Selling war goods fills it faster.\n- Attackers fly high, medium, or low. Each defense is good at some altitudes and useless at others. Imported defenses are better, but the Government would rather you funded the domestic arms industry, and it notices who you buy from.\n- Shoot down every attacker before the wave's timer runs out, or the survivors destroy stock and equipment and cut production.\n- Every 10th wave is a boss wave. The front will not let you start it until your war contribution is high enough. Every war good sold adds to it, and every wave you repel makes war goods count (and earn) more. Repel wave 30 to win the war.\n- Air defense is sold on the War page at any time, even mid-wave.\n\nI will be advising from the basement.\n\nJohn Johnson",
+    "repeatable": false
+  },
+  {
+    "trigger": "confiscation",
+    "sender": "Government of the Libra Federated States",
+    "subject": "Notice of Patriotic Contribution",
+    "body": "Citizen-Enterprise,\n\nUnder the Wartime Logistics Act, a portion of your property has been reclassified as 'the State's'. This includes some of your air defense, which the front needs more than your roof does. Its value has been credited to your war contribution.\n\nNo action is required on your part. No action is possible on your part. A receipt will be issued after the war, subject to the outcome of the war.\n\nThe size of future contributions will reflect the State's opinion of you. Banks are, regrettably, harder to search.",
+    "repeatable": true
+  },
+  {
+    "trigger": "acquisition",
+    "sender": "Corporate HQ",
+    "subject": "Fwd: Re: Re: we appear to own a company",
+    "body": "Congratulations on your first acquisition. Legal confirms that we bought it on purpose.\n\nFor the avoidance of doubt:\n- Suppliers give the goods they make an income bonus. Goods without a supplier earn only the basic price.\n- Logistics companies bring their customers with them.\n- Media companies make people like us, at scale.\n\nMore companies come up for sale as research is completed. Staff of acquired companies have been told that nothing will change, which is the first thing that changed.\n\nCorporate HQ",
+    "repeatable": false
+  },
+  {
+    "trigger": "crash",
+    "sender": "John Johnson, Senior Advisor",
+    "subject": "Our profits have been halved (by our own Government)",
+    "body": "Sanctions took effect this morning. Every sale now keeps about a third of the profit it made yesterday, and electronics and luxury imports may no longer be sold. The Government calls this 'shared sacrifice'. I checked, and we are the ones doing the sharing.\n\nHere is my advice, which you are free to ignore and be wrong:\n1. Food. People still eat during a war, and our foreign rivals are fleeing. Acquisitions now lists their food companies (Gourmond, Brunsvik) and their delivery networks (ParcelPro, Ozonix) at fire-sale prices. Then research Dynamic Goods Pricing in the Lab. Own every canned food supplier and finish the canned food research, and food becomes our best business.\n2. 'Creative compliance'. The Lab lists five steps, in order: find suppliers in neutral Pellucia and Vesk, re-export through Pellucia, pay through agents (our banks are cut off), move ownership offshore, and relabel what arrives. Each step wins back part of the income we lost. The Government knows, and has decided not to know, especially if some of what we import ends up in its own warehouses.\n3. The Government. Its opinion of us is now a number on every page, and unofficially a second currency: every acquisition needs its blessing, which costs opinion. Raise it with a patriotic contribution, or by supplying it from our stock once the Re-Export Corridor is running (both on the Business page). Some policies cost opinion while they are active. The lower it goes, the more it 'borrows' from us every 5 waves.\n\nJohn Johnson",
+    "repeatable": false
+  },
+  {
+    "trigger": "collapse",
+    "sender": "John Johnson, Senior Advisor",
+    "subject": "The economy has collapsed (we are fine, for now)",
+    "body": "The ceasefire did what the war could not: it crashed the economy. Nobody needs body armor, the Government needs money, and we have money. You can see where this goes.\n\nI have started sleeping in the server room. It has a lock.\n\nJohn Johnson",
+    "repeatable": false
+  },
+  {
+    "trigger": "nationalization",
+    "sender": "Government of the Libra Federated States",
+    "subject": "Notice of Intent to Nationalize",
+    "body": "Citizen-Enterprise,\n\nIn recognition of your outstanding service, the State Warehouse Directorate will assume management of your strategic assets, namely all of them. This is an honor. Refusal is also an honor, but a shorter one.\n\nFurther notice will follow.",
+    "repeatable": false
+  },
+  {
+    "trigger": "pmc advice",
+    "sender": "John Johnson, Senior Advisor",
+    "subject": "Re: Notice of Intent (do not reply to it)",
+    "body": "They are coming for the companies. We can say no, but only with help. Before the Government arrives we need:\n1. The Private Security Charter (research). Our own army, with a mission statement.\n2. A bank, so the money is somewhere they can't reach.\n3. A media company, so the story is ours.\n4. A war contribution of 40000, so the generals remember whose drones they used.\n\nOne more thing: the more the Government likes us, the fewer troops it sends. Opinion is cheaper than tanks.\n\nThe War page has the checklist.\n\nJohn Johnson",
+    "repeatable": false
+  },
+  {
+    "trigger": "final notice",
+    "sender": "Government of the Libra Federated States",
+    "subject": "FINAL NOTICE",
+    "body": "Citizen-Enterprise,\n\nOur forces stand ready. Out of respect for procedure, they will wait until you are ready too. Please start the meeting from your War page at your convenience.\n\nBring the keys.",
+    "repeatable": false
+  },
+  {
+    "trigger": "high-tech hint",
+    "sender": "Corporate HQ",
+    "subject": "Board minutes (abridged, nervous)",
+    "body": "Minutes of the quarterly Board meeting.\n\nItem 1: Some of our board members are buying chip fabs. They seem nervous. Asked why, one said 'no reason' four times.\nItem 2: Legal notes that a company owned at home is hard to sanction from abroad. Legal did not say why it was looking.\nItem 3: The coffee machine. Tabled again.\n\nAction: none. Acquisitions remain at management's discretion.\n\nCorporate HQ",
+    "repeatable": false
+  },
+  {
+    "trigger": "food empire",
+    "sender": "John Johnson, Senior Advisor",
+    "subject": "Re: Food (we are now the food)",
+    "body": "Every canned food supplier in the country is ours, and the research is done. Canned food now earns more per can than it ever has. Customers complain about the prices, then buy two.\n\nSome numbers, for the Board: we feed the army, the hospitals, and the people writing angry letters about our prices. Nobody can switch suppliers, because there are no other suppliers. That was the plan. I want that noted.\n\nNext, I suggest we keep the Government happy. A monopoly is only safe as long as the people with tanks like it.\n\nJohn Johnson\nSenior Advisor, Food Security (self-appointed)",
+    "repeatable": false
+  },
+  {
+    "trigger": "low opinion",
+    "sender": "Government of the Libra Federated States",
+    "subject": "NOTICE: your standing with the State",
+    "body": "Citizen-Enterprise,\n\nYour recent conduct has been noted, filed, and discussed at a meeting you were not invited to.\n\nThe State's opinion of you is low. Acquisitions require its blessing, which you can no longer easily afford, and future confiscations will be larger. Patriotic contributions are accepted on the Business page and are entirely voluntary, in the sense that you may choose the amount, provided it is the amount we choose.",
+    "repeatable": false
+  },
+  {
+    "trigger": "bailout offer",
+    "sender": "Viktor Bronik, CEO, Bronik Armor Factory",
+    "subject": "An acquisition opportunity (please read before Friday)",
+    "body": "Dear future owner,\n\nCongratulations on your Defense Procurement License. I write as the CEO of Bronik Armor Factory, the nation's leading maker of body armor, and until recently of raincoats.\n\nWe have orders from the army, a factory full of workers, and no money to pay any of them. The army pays in 'promissory notes'. The bank stopped answering after the second note.\n\nI offer you the whole company for a reasonable sum. You would also cover our running costs, as we have none of our own. In return: every vest you sell earns more, and the Ministry of Defense, which very much needs us to stay open, would be grateful to whoever keeps us open. Gratitude from the Ministry is rare. I have seen it once.\n\nYou will find us on your Acquisitions page.\n\nWith hope, and an overdue electricity bill,\nViktor Bronik",
+    "repeatable": false
+  },
+  {
+    "trigger": "bailout warning",
+    "sender": "Government of the Libra Federated States",
+    "subject": "RE: your rescue of the arms industry",
+    "body": "Citizen-Enterprise,\n\nThe Ministry of Defense thanks you for saving Bronik Armor Factory. Its production lines are vital to the war effort, and so, for now, are you.\n\nPlease note: the rest of the arms industry is a matter of national security. Further arms acquisitions will require the State's blessing, priced in its opinion of you, like any other acquisition. The State also expects every factory you buy to stay open, at your expense.\n\nThank you for your continued patriotism.",
+    "repeatable": false
+  }
+]
