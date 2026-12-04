@@ -305,7 +305,7 @@ research, email); `is_unlocked(state, key)` checks one, and
 (`run_reveals`, at `REVEAL_RESEARCH_EARNED`), then research reveals the
 Business page (Product Catalog), policies (Corporate Governance Handbook),
 acquisitions (Mergers & Acquisitions Desk), the ⏱️ Tick chip (Operations
-Planning I), artifacts (Museum Sponsorship), the casino (Corporate
+Planning I), artifacts (Folk Valley Sponsorship), the casino (Corporate
 Retreat) (`reveal_for_research`, from `complete_research`). Government
 relations (opinion chip, Business card, foreshadowing news) appear after
 `FORESHADOW_MS` of play (`State.play_ms`) or at war (`is_government_shown`);

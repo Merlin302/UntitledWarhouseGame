@@ -152,7 +152,7 @@ SIREN_RESEARCH = "Siren Desensitization Training"
 PRODUCT_CATALOG = "Product Catalog"
 GOVERNANCE_HANDBOOK = "Corporate Governance Handbook"
 MERGERS_DESK = "Mergers & Acquisitions Desk"
-MUSEUM_SPONSORSHIP = "Museum Sponsorship"
+FOLK_VALLEY_SPONSORSHIP = "Folk Valley Sponsorship"
 CORPORATE_RETREAT = "Corporate Retreat"
 # Operations Planning I-V each make the tick faster (CATEGORY_SPEED).
 OPERATIONS_PLANNING_1 = "Operations Planning I"
@@ -516,17 +516,18 @@ RESEARCH_ROWS = [
      3000.0, "New M&A desk calls every company in the phone book.",
      False, 0.0],
     [OPERATIONS_PLANNING_1, "⏱️",
-     "Consultants time every task with a stopwatch, then the stopwatch.",
+     "Paint every clock in the building red. Red ones go faster.",
      CATEGORY_SPEED, 2500.0, 0.0, 0.0, 0, "", 0.0, PRODUCT_CATALOG, 4000.0,
-     "Workday shortened by 10%; work stays the same size.", False, 0.0],
-    [MUSEUM_SPONSORSHIP, "🏛️",
-     "Our logo on a museum wing, and the museum's basement on loan.",
+     "Warehouse clocks painted red; the workday is 10% shorter.", False,
+     0.0],
+    [FOLK_VALLEY_SPONSORSHIP, "🏔️",
+     "Our logo on a Folk Valley signpost, and its dig sites on loan.",
      CATEGORY_REVEAL, 4000.0, 0.0, 0.0, 0, "", 0.0, MERGERS_DESK, 6000.0,
-     "Museum renames its Bronze Age wing after a warehouse.",
+     "Folk Valley renames its tallest rock after a warehouse.",
      False, 0.0],
     [CORPORATE_RETREAT, "🎰",
-     "A team-building weekend at a hotel that is mostly casino.",
-     CATEGORY_REVEAL, 6000.0, 0.0, 0.0, 0, "", 0.0, MUSEUM_SPONSORSHIP,
+     "A team-building weekend at a Vega Casinos resort.",
+     CATEGORY_REVEAL, 6000.0, 0.0, 0.0, 0, "", 0.0, FOLK_VALLEY_SPONSORSHIP,
      10000.0, "Executives return from retreat 'stronger, and in debt'.",
      False, 0.0],
     [OPERATIONS_PLANNING_2, "⏱️",
@@ -1062,8 +1063,8 @@ SENDER_ADVISOR = "John Johnson, Senior Advisor"
 SENDER_HQ = "Corporate HQ"
 SENDER_GOVERNMENT = "Government of the " + HOME_COUNTRY
 SENDER_BRONIK = "Viktor Bronik, CEO, " + BRONIK_ARMOR
-SENDER_CURATOR = "Dr. Ilse Varga, Curator, National Museum of Commerce"
-SENDER_HR = "Human Resources"
+SENDER_CURATOR = "John Folk, Folk Valley Expeditions, Inc."
+SENDER_CASINO = "Vega Casinos"
 
 # Trigger keys: send_email(state, key) sends the template with that key.
 EMAIL_WELCOME = "welcome"
@@ -1097,134 +1098,110 @@ EMAIL_ROWS = [
     [EMAIL_WELCOME, SENDER_ADVISOR,
      "Welcome aboard (there is no orientation)",
      "Congratulations on your new warehouse. I am John Johnson, your "
-     + "Senior Advisor. I advise; you are liable.\n\n"
-     + "How the business works, every tick:\n"
-     + "1. Procurement (interns, for now) buys goods into the warehouse "
-     + "at " + CURRENCY_SYMBOL + str(UNIT_COST) + " each, until it is "
-     + "full or you are broke.\n"
-     + "2. Delivery (bicycle couriers, for now) carries goods to "
-     + "customers. You sell the smallest of three numbers: goods in "
-     + "stock, delivery capacity, and customer demand.\n"
-     + "3. Demand is your customers times their satisfaction. Marketing "
-     + "finds more customers. A higher markup earns more per sale and "
-     + "makes customers less satisfied. They get over it, slowly.\n\n"
-     + "Start on the Company page: buy an intern and a courier. Then watch "
-     + "which number is holding you back, and buy more of that.\n\n"
+     + "Senior Advisor.\n\n"
+     + "To get started:\n"
+     + "1. Buy people to buy goods (interns, for now).\n"
+     + "2. Buy bikes to deliver goods.\n"
+     + "3. Customers × satisfaction = goods sold per tick. Marketing "
+     + "finds more customers. Screw around with the markup (higher = "
+     + "more money per item sold, but fewer items sold in total).\n\n"
+     + "Just mess with the buttons until they work. I swear it's not "
+     + "that hard.\n\n"
      + "Regards,\nJohn Johnson\n"
      + "Sent from my desk, which I am told is temporary",
      False],
     [EMAIL_RESEARCH, SENDER_ADVISOR,
-     "We have a Research Lab now (it is a cupboard)",
+     "We have a Research Lab now.",
      "Good news: we earned enough that the Board approved the concept of "
      + "'ideas'.\n\n"
-     + "The Research button in the top bar opens the Lab. Each project "
-     + "is paid for once and works immediately. Some raise stocking or "
-     + "delivery, some unlock new equipment, and some reveal whole new "
-     + "parts of the business. Start with the Product Catalog.\n\n"
+     + "Click the new Research button to get started. Research can "
+     + "improve items, unlock new content, and have a game-changing "
+     + "impact.\n\n"
      + "When the Research button glows, there is something new to "
      + "research. More projects appear as lifetime earnings grow.\n\n"
      + "John Johnson",
      False],
     [EMAIL_REVEAL_GOODS, SENDER_HQ,
-     "Memo: we now sell more than one kind of box",
-     "With the Product Catalog approved, the Business page is open.\n\n"
-     + "Tick the goods you want to sell and press Save Goods. Goods earn "
-     + "the basic price on their own. Owning a company that supplies them "
-     + "(later) adds an income bonus.\n\n"
-     + "Please do not sell anything that is not in the catalog. Please do "
-     + "not ask what 'War Supplies' are. They stay locked until there is "
-     + "a war, which there is not.\n\nCorporate HQ",
+     "Memo: sell goods",
+     "Okay, so we can sell goods now. (We were already selling them, but "
+     + "this is for the LARP.)\n\n"
+     + "Check the boxes for the goods you want to sell and press Save "
+     + "Goods. Each one earns an income bonus once you own a company "
+     + "that supplies it.\n\n"
+     + "Do not worry about the War Supplies; we are just saving them for "
+     + "a rainy day.\n\nCorporate HQ",
      False],
     [EMAIL_REVEAL_POLICIES, SENDER_ADVISOR,
-     "Policies (the fine print, now in larger print)",
-     "The Governance Handbook says we may now set corporate policies. "
-     + "They are on the Business page.\n\n"
-     + "Each policy has an upside and a downside. Unpaid overtime stocks "
-     + "more goods, and makes staff more likely to strike. Strikes halve "
-     + "stocking and delivery for a while. Choose with care, or at least "
-     + "choose quickly.\n\nJohn Johnson",
+     "Policies have been unlocked",
+     "We can set policies now.\n\n"
+     + "Each policy has an upside and a downside. Yes, there are actually "
+     + "strikes (thanks, Claude), so be careful.\n\nJohn Johnson",
      False],
     [EMAIL_REVEAL_ACQUISITIONS, SENDER_ADVISOR,
-     "Re: buying companies (yes, whole ones)",
-     "Our new M&A desk has found a few companies willing to be bought. "
-     + "Open Acquisitions from the Business page.\n\n"
-     + "Suppliers give their goods an income bonus. Logistics companies "
-     + "bring customers, media companies make them like us, and banks "
-     + "are useful in ways I hope we never need.\n\nJohn Johnson",
+     "Re: buying companies",
+     "We can buy companies to increase income now.\n\n"
+     + "Read the fine print on what each company will give you. It's "
+     + "surprising how cheap inputs become when you start making them "
+     + "in-house.\n\nJohn Johnson",
      False],
     [EMAIL_REVEAL_SPEED, SENDER_HQ,
-     "Memo: the working day has been optimized",
-     "Operations Planning is complete. The whole company now runs a "
-     + "little faster: every tick of business (stocking, selling, "
-     + "everything) comes sooner. The ⏱️ Tick chip shows how long one "
-     + "tick takes.\n\n"
-     + "Further Operations Planning will follow. Staff are reminded that "
-     + "time is a resource, and that it belongs to the company.\n\n"
+     "Memo: making the game run faster",
+     "Okay, so we can paint the clocks red to make them go faster.\n\n"
+     + "Check the Research page for the matching upgrades.\n\n"
      + "Corporate HQ",
      False],
     [EMAIL_REVEAL_ARTIFACTS, SENDER_CURATOR,
      "Thank you for your generous sponsorship",
      "Dear sponsor,\n\n"
-     + "Thanks to your gift, the museum's basement is open to your "
-     + "expeditions. It holds the relics of a thousand failed companies. "
-     + "Some of them still work.\n\n"
-     + "The Artifacts page sends teams to dig. Place what they find in "
-     + "your display grid; only displayed artifacts bring good fortune. "
-     + "Please return anything that hums.\n\n"
-     + "With gratitude,\nDr. Ilse Varga",
+     + "Thanks to your gift, Folk Valley is open to your expeditions. You "
+     + "can find objects and items here. Idk, it's a gacha mechanic that "
+     + "only exists to fulfill the project requirements.\n\n"
+     + "Pay money to get W artifacts.\n\n"
+     + "With gratitude,\nJohn Folk",
      False],
-    [EMAIL_REVEAL_CASINO, SENDER_HR,
-     "Team-building is now mandatory (and has a casino)",
-     "Following the Corporate Retreat, the hotel casino has agreed to "
-     + "keep our tab open. The Casino page is now in the top bar.\n\n"
-     + "Games are voluntary. Losses are not reimbursed. Wins are taxed "
-     + "by HR, emotionally.\n\nHuman Resources",
+    [EMAIL_REVEAL_CASINO, SENDER_CASINO,
+     "Yo, wanna gamble?",
+     "You are invited to gamble at our casinos.\n\n"
+     + "We have games of chance here. Good luck.\n\n"
+     + "Thanks for your money, sucker!",
      False],
     [EMAIL_REVEAL_GOVERNMENT, SENDER_GOVERNMENT,
      "Your registration as a strategic enterprise",
      "Citizen-Enterprise,\n\n"
      + "Your company has been registered as a strategic enterprise of the "
-     + HOME_COUNTRY + ". This is an honor. It is not optional.\n\n"
-     + "The State's opinion of you is now shown at the top of every page. "
-     + "It is a number. Numbers can change. You may raise it with a "
-     + "patriotic contribution on the Business page.\n\n"
-     + "You may have read things in the news about the " + ENEMY_COUNTRY
-     + ". You have not. Thank you for your continued existence.",
+     + HOME_COUNTRY + ". Please buy yourself something good with your "
+     + "money, on us.\n\n"
+     + "Anyway, this means we care about you now. Our opinion of you is "
+     + "now shown in the top bar.\n\n"
+     + "Do not worry about our troops on the border with the "
+     + ENEMY_COUNTRY + ".",
      False],
     [EMAIL_WAR, SENDER_GOVERNMENT,
      "NOTICE: a special intervention has begun",
      "Citizen-Enterprise,\n\n"
      + "The " + HOME_COUNTRY + " has begun a special intervention in the "
-     + ENEMY_COUNTRY + ". It is not a war, and you will not call it one. "
-     + "You are instructed to remain calm and operational.\n\n"
+     + ENEMY_COUNTRY + ".\n\n"
      + "Effective immediately:\n"
-     + "- Goods marked 🚫 Sanctioned on the Business page may not be "
-     + "sold.\n"
-     + "- All other trade will be sanctioned by the rest of the world. "
-     + "The Government has no comment on this.\n"
+     + "- We have been sanctioned by the entire world. The Government has "
+     + "no comment on this.\n"
      + "- A Defense Procurement License is available in your Research "
      + "Lab. War goods keep the intervention supplied. They also make "
      + "your warehouse more interesting to the enemy.\n\n"
-     + "A War page has been issued to you. It is called the War page for "
-     + "reasons of brevity. Thank you for your continued existence.",
+     + "A War page has been issued to you.",
      False],
     [EMAIL_FIRST_WAVE, SENDER_ADVISOR,
      "URGENT: things in the sky (read before wave 1)",
-     "The threat meter is half full, so here is everything I know about "
-     + "air defense. The enemy will not attack until you have opened this "
-     + "email. I asked; they were surprisingly reasonable about it.\n\n"
-     + "- The " + ENEMY_COUNTRY + " is striking back, in "
-     + str(WAVE_COUNT) + " waves and three eras of ever sillier weapons, "
-     + "more and more of them sent by its friends abroad. You start each "
-     + "wave yourself, with the button on the War page. The War page "
-     + "also previews the next wave.\n"
-     + "- While you wait, the threat meter fills, and the more threat, "
-     + "the more attackers join the next wave. Starting a wave empties "
-     + "it. Selling war goods fills it faster.\n"
-     + "- Attackers fly high, medium, or low. Each defense is good at "
-     + "some altitudes and useless at others. Imported defenses are "
+     "DUDE, THE TOKOROVKANS ARE TRYING TO BOMB US!\n\n"
+     + "- The " + ENEMY_COUNTRY + " is striking back. Please lock in; I "
+     + "don't want to die. Start each wave with the button on the War "
+     + "page.\n"
+     + "- More threat = more enemies. The longer you wait, the higher the "
+     + "threat.\n"
+     + "- Defenses deal damage at high (H), medium (M), and low (L) "
+     + "altitude. Once an altitude is clear, its leftover damage spills "
+     + "over at " + str(SPILLOVER_FRACTION) + "x. Imported defenses are "
      + "better, but the Government would rather you funded the domestic "
-     + "arms industry, and it notices who you buy from.\n"
+     + "arms industry.\n"
      + "- Shoot down every attacker before the wave's timer runs out, or "
      + "the survivors destroy stock and equipment and cut production.\n"
      + "- Every " + str(BOSS_WAVE_EVERY) + "th wave is a boss wave. The "
@@ -1241,64 +1218,37 @@ EMAIL_ROWS = [
      "Citizen-Enterprise,\n\n"
      + "Under the Wartime Logistics Act, a portion of your property has "
      + "been reclassified as 'the State's'. This includes some of your "
-     + "air defense, which the front needs more than your roof does. "
-     + "Its value has been credited to your war contribution.\n\n"
-     + "No action is required on your part. No action is possible on your "
-     + "part. A receipt will be issued after the war, subject to the "
-     + "outcome of the war.\n\n"
+     + "air defense. Its value has been credited to your war "
+     + "contribution.\n\n"
      + "The size of future contributions will reflect the State's opinion "
      + "of you. Banks are, regrettably, harder to search.",
      True],
     [EMAIL_ACQUISITION, SENDER_HQ,
      "Fwd: Re: Re: we appear to own a company",
-     "Congratulations on your first acquisition. Legal confirms that we "
-     + "bought it on purpose.\n\n"
-     + "For the avoidance of doubt:\n"
-     + "- Suppliers give the goods they make an income bonus. Goods "
-     + "without a supplier earn only the basic price.\n"
-     + "- Logistics companies bring their customers with them.\n"
-     + "- Media companies make people like us, at scale.\n\n"
+     "Congratulations on your first acquisition.\n\n"
      + "More companies come up for sale as research is completed. Staff "
      + "of acquired companies have been told that nothing will change, "
      + "which is the first thing that changed.\n\nCorporate HQ",
      False],
     [EMAIL_CRASH, SENDER_ADVISOR,
-     "Our profits have been halved (by our own Government)",
-     "Sanctions took effect this morning. Every sale now keeps about a "
-     + "third of the profit it made yesterday, and electronics and luxury "
-     + "imports "
-     + "may no longer be sold. The Government calls this 'shared "
-     + "sacrifice'. I checked, and we are the ones doing the sharing.\n\n"
+     "OUR INCOME IS GONE",
+     "OUR INCOME IS GONE. As it turns out, sanctions hurt.\n\n"
      + "Here is my advice, which you are free to ignore and be wrong:\n"
-     + "1. Food. People still eat during a war, and our foreign rivals "
-     + "are fleeing. Acquisitions now lists their food companies "
-     + "(Gourmond, Brunsvik) and their delivery networks (ParcelPro, "
-     + "Ozonix) at fire-sale prices. Then research Dynamic Goods Pricing "
-     + "in the Lab. Own every canned food supplier and finish the canned "
-     + "food research, and food becomes our best business.\n"
-     + "2. 'Creative compliance'. The Lab lists five steps, in order: "
-     + "find suppliers in neutral Pellucia and Vesk, re-export through "
-     + "Pellucia, pay through agents (our banks are cut off), move "
-     + "ownership offshore, and relabel what arrives. Each step wins back "
-     + "part of the income we lost. The Government knows, and "
-     + "has decided not to know, especially if some of what we import "
-     + "ends up in its own warehouses.\n"
-     + "3. The Government. Its opinion of us is now a number on every "
-     + "page, and unofficially a second currency: every acquisition needs "
-     + "its blessing, which costs opinion. Raise it with a patriotic "
-     + "contribution, or by supplying it from our stock once the "
-     + "Re-Export Corridor is running (both on the Business page). Some "
-     + "policies cost opinion while they are active. The lower it goes, "
-     + "the more it 'borrows' from us every " + str(CONFISCATION_EVERY_WAVES)
-     + " waves.\n\n"
+     + "1. Buy up essential goods (people can get by without buying "
+     + "phones, but try doing that with food), then crank up the "
+     + "prices.\n"
+     + "2. 'Creative compliance'. We do some secret squirrel business to "
+     + "get around the sanctions.\n"
+     + "3. The Government. It may be a little mad if we buy up most of "
+     + "the economy (bribe it with patriotic contributions).\n\n"
      + "John Johnson",
      False],
     [EMAIL_COLLAPSE, SENDER_ADVISOR,
      "The economy has collapsed (we are fine, for now)",
      "The ceasefire did what the war could not: it crashed the economy. "
-     + "Nobody needs body armor, the Government needs money, and we have "
-     + "money. You can see where this goes.\n\n"
-     + "I have started sleeping in the server room. It has a lock.\n\n"
+     + "I just want to point out that we have a lot of money, and the "
+     + "Government suddenly needs a lot of money to keep going.\n\n"
+     + "I have started sleeping in the server room.\n\n"
      + "John Johnson",
      False],
     [EMAIL_NATIONALIZATION, SENDER_GOVERNMENT,
@@ -1312,8 +1262,9 @@ EMAIL_ROWS = [
      False],
     [EMAIL_PMC_ADVICE, SENDER_ADVISOR,
      "Re: Notice of Intent (do not reply to it)",
-     "They are coming for the companies. We can say no, but only with "
-     + "help. Before the Government arrives we need:\n"
+     "The Government wants to take our company away. I suggest we form "
+     + "a 'consulting agency' (I mean a Private Military Company). Before "
+     + "the Government arrives we need:\n"
      + "1. The Private Security Charter (research). Our own army, with "
      + "a mission statement.\n"
      + "2. A bank, so the money is somewhere they can't reach.\n"
@@ -1429,7 +1380,7 @@ FEATURE_ROWS = [
     [FEATURE_ACQUISITIONS, "acquisitions", MERGERS_DESK,
      EMAIL_REVEAL_ACQUISITIONS],
     [FEATURE_SPEED, "tick speed", OPERATIONS_PLANNING_1, EMAIL_REVEAL_SPEED],
-    [FEATURE_ARTIFACTS, "artifacts", MUSEUM_SPONSORSHIP,
+    [FEATURE_ARTIFACTS, "artifacts", FOLK_VALLEY_SPONSORSHIP,
      EMAIL_REVEAL_ARTIFACTS],
     [FEATURE_CASINO, "the casino", CORPORATE_RETREAT, EMAIL_REVEAL_CASINO],
     # Revealed after FORESHADOW_MS of play: the war is coming.

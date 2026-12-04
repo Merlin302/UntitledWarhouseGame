@@ -3,105 +3,105 @@
     "trigger": "welcome",
     "sender": "John Johnson, Senior Advisor",
     "subject": "Welcome aboard (there is no orientation)",
-    "body": "Congratulations on your new warehouse. I am John Johnson, your Senior Advisor. I advise; you are liable.\n\nHow the business works, every tick:\n1. Procurement (interns, for now) buys goods into the warehouse at Ŧ15 each, until it is full or you are broke.\n2. Delivery (bicycle couriers, for now) carries goods to customers. You sell the smallest of three numbers: goods in stock, delivery capacity, and customer demand.\n3. Demand is your customers times their satisfaction. Marketing finds more customers. A higher markup earns more per sale and makes customers less satisfied. They get over it, slowly.\n\nStart on the Company page: buy an intern and a courier. Then watch which number is holding you back, and buy more of that.\n\nRegards,\nJohn Johnson\nSent from my desk, which I am told is temporary",
+    "body": "Congratulations on your new warehouse. I am John Johnson, your Senior Advisor.\n\nTo get started:\n1. Buy people to buy goods (interns, for now).\n2. Buy bikes to deliver goods.\n3. Customers × satisfaction = goods sold per tick. Marketing finds more customers. Screw around with the markup (higher = more money per item sold, but fewer items sold in total).\n\nJust mess with the buttons until they work. I swear it's not that hard.\n\nRegards,\nJohn Johnson\nSent from my desk, which I am told is temporary",
     "repeatable": false
   },
   {
     "trigger": "research",
     "sender": "John Johnson, Senior Advisor",
-    "subject": "We have a Research Lab now (it is a cupboard)",
-    "body": "Good news: we earned enough that the Board approved the concept of 'ideas'.\n\nThe Research button in the top bar opens the Lab. Each project is paid for once and works immediately. Some raise stocking or delivery, some unlock new equipment, and some reveal whole new parts of the business. Start with the Product Catalog.\n\nWhen the Research button glows, there is something new to research. More projects appear as lifetime earnings grow.\n\nJohn Johnson",
+    "subject": "We have a Research Lab now.",
+    "body": "Good news: we earned enough that the Board approved the concept of 'ideas'.\n\nClick the new Research button to get started. Research can improve items, unlock new content, and have a game-changing impact.\n\nWhen the Research button glows, there is something new to research. More projects appear as lifetime earnings grow.\n\nJohn Johnson",
     "repeatable": false
   },
   {
     "trigger": "reveal goods",
     "sender": "Corporate HQ",
-    "subject": "Memo: we now sell more than one kind of box",
-    "body": "With the Product Catalog approved, the Business page is open.\n\nTick the goods you want to sell and press Save Goods. Goods earn the basic price on their own. Owning a company that supplies them (later) adds an income bonus.\n\nPlease do not sell anything that is not in the catalog. Please do not ask what 'War Supplies' are. They stay locked until there is a war, which there is not.\n\nCorporate HQ",
+    "subject": "Memo: sell goods",
+    "body": "Okay, so we can sell goods now. (We were already selling them, but this is for the LARP.)\n\nCheck the boxes for the goods you want to sell and press Save Goods. Each one earns an income bonus once you own a company that supplies it.\n\nDo not worry about the War Supplies; we are just saving them for a rainy day.\n\nCorporate HQ",
     "repeatable": false
   },
   {
     "trigger": "reveal policies",
     "sender": "John Johnson, Senior Advisor",
-    "subject": "Policies (the fine print, now in larger print)",
-    "body": "The Governance Handbook says we may now set corporate policies. They are on the Business page.\n\nEach policy has an upside and a downside. Unpaid overtime stocks more goods, and makes staff more likely to strike. Strikes halve stocking and delivery for a while. Choose with care, or at least choose quickly.\n\nJohn Johnson",
+    "subject": "Policies have been unlocked",
+    "body": "We can set policies now.\n\nEach policy has an upside and a downside. Yes, there are actually strikes (thanks, Claude), so be careful.\n\nJohn Johnson",
     "repeatable": false
   },
   {
     "trigger": "reveal acquisitions",
     "sender": "John Johnson, Senior Advisor",
-    "subject": "Re: buying companies (yes, whole ones)",
-    "body": "Our new M&A desk has found a few companies willing to be bought. Open Acquisitions from the Business page.\n\nSuppliers give their goods an income bonus. Logistics companies bring customers, media companies make them like us, and banks are useful in ways I hope we never need.\n\nJohn Johnson",
+    "subject": "Re: buying companies",
+    "body": "We can buy companies to increase income now.\n\nRead the fine print on what each company will give you. It's surprising how cheap inputs become when you start making them in-house.\n\nJohn Johnson",
     "repeatable": false
   },
   {
     "trigger": "reveal speed",
     "sender": "Corporate HQ",
-    "subject": "Memo: the working day has been optimized",
-    "body": "Operations Planning is complete. The whole company now runs a little faster: every tick of business (stocking, selling, everything) comes sooner. The ⏱️ Tick chip shows how long one tick takes.\n\nFurther Operations Planning will follow. Staff are reminded that time is a resource, and that it belongs to the company.\n\nCorporate HQ",
+    "subject": "Memo: making the game run faster",
+    "body": "Okay, so we can paint the clocks red to make them go faster.\n\nCheck the Research page for the matching upgrades.\n\nCorporate HQ",
     "repeatable": false
   },
   {
     "trigger": "reveal artifacts",
-    "sender": "Dr. Ilse Varga, Curator, National Museum of Commerce",
+    "sender": "John Folk, Folk Valley Expeditions, Inc.",
     "subject": "Thank you for your generous sponsorship",
-    "body": "Dear sponsor,\n\nThanks to your gift, the museum's basement is open to your expeditions. It holds the relics of a thousand failed companies. Some of them still work.\n\nThe Artifacts page sends teams to dig. Place what they find in your display grid; only displayed artifacts bring good fortune. Please return anything that hums.\n\nWith gratitude,\nDr. Ilse Varga",
+    "body": "Dear sponsor,\n\nThanks to your gift, Folk Valley is open to your expeditions. You can find objects and items here. Idk, it's a gacha mechanic that only exists to fulfill the project requirements.\n\nPay money to get W artifacts.\n\nWith gratitude,\nJohn Folk",
     "repeatable": false
   },
   {
     "trigger": "reveal casino",
-    "sender": "Human Resources",
-    "subject": "Team-building is now mandatory (and has a casino)",
-    "body": "Following the Corporate Retreat, the hotel casino has agreed to keep our tab open. The Casino page is now in the top bar.\n\nGames are voluntary. Losses are not reimbursed. Wins are taxed by HR, emotionally.\n\nHuman Resources",
+    "sender": "Vega Casinos",
+    "subject": "Yo, wanna gamble?",
+    "body": "You are invited to gamble at our casinos.\n\nWe have games of chance here. Good luck.\n\nThanks for your money, sucker!",
     "repeatable": false
   },
   {
     "trigger": "reveal government",
     "sender": "Government of the Libra Federated States",
     "subject": "Your registration as a strategic enterprise",
-    "body": "Citizen-Enterprise,\n\nYour company has been registered as a strategic enterprise of the Libra Federated States. This is an honor. It is not optional.\n\nThe State's opinion of you is now shown at the top of every page. It is a number. Numbers can change. You may raise it with a patriotic contribution on the Business page.\n\nYou may have read things in the news about the Union of Tokorovka. You have not. Thank you for your continued existence.",
+    "body": "Citizen-Enterprise,\n\nYour company has been registered as a strategic enterprise of the Libra Federated States. Please buy yourself something good with your money, on us.\n\nAnyway, this means we care about you now. Our opinion of you is now shown in the top bar.\n\nDo not worry about our troops on the border with the Union of Tokorovka.",
     "repeatable": false
   },
   {
     "trigger": "war",
     "sender": "Government of the Libra Federated States",
     "subject": "NOTICE: a special intervention has begun",
-    "body": "Citizen-Enterprise,\n\nThe Libra Federated States has begun a special intervention in the Union of Tokorovka. It is not a war, and you will not call it one. You are instructed to remain calm and operational.\n\nEffective immediately:\n- Goods marked 🚫 Sanctioned on the Business page may not be sold.\n- All other trade will be sanctioned by the rest of the world. The Government has no comment on this.\n- A Defense Procurement License is available in your Research Lab. War goods keep the intervention supplied. They also make your warehouse more interesting to the enemy.\n\nA War page has been issued to you. It is called the War page for reasons of brevity. Thank you for your continued existence.",
+    "body": "Citizen-Enterprise,\n\nThe Libra Federated States has begun a special intervention in the Union of Tokorovka.\n\nEffective immediately:\n- We have been sanctioned by the entire world. The Government has no comment on this.\n- A Defense Procurement License is available in your Research Lab. War goods keep the intervention supplied. They also make your warehouse more interesting to the enemy.\n\nA War page has been issued to you.",
     "repeatable": false
   },
   {
     "trigger": "first wave",
     "sender": "John Johnson, Senior Advisor",
     "subject": "URGENT: things in the sky (read before wave 1)",
-    "body": "The threat meter is half full, so here is everything I know about air defense. The enemy will not attack until you have opened this email. I asked; they were surprisingly reasonable about it.\n\n- The Union of Tokorovka is striking back, in 30 waves and three eras of ever sillier weapons, more and more of them sent by its friends abroad. You start each wave yourself, with the button on the War page. The War page also previews the next wave.\n- While you wait, the threat meter fills, and the more threat, the more attackers join the next wave. Starting a wave empties it. Selling war goods fills it faster.\n- Attackers fly high, medium, or low. Each defense is good at some altitudes and useless at others. Imported defenses are better, but the Government would rather you funded the domestic arms industry, and it notices who you buy from.\n- Shoot down every attacker before the wave's timer runs out, or the survivors destroy stock and equipment and cut production.\n- Every 10th wave is a boss wave. The front will not let you start it until your war contribution is high enough. Every war good sold adds to it, and every wave you repel makes war goods count (and earn) more. Repel wave 30 to win the war.\n- Air defense is sold on the War page at any time, even mid-wave.\n\nI will be advising from the basement.\n\nJohn Johnson",
+    "body": "DUDE, THE TOKOROVKANS ARE TRYING TO BOMB US!\n\n- The Union of Tokorovka is striking back. Please lock in; I don't want to die. Start each wave with the button on the War page.\n- More threat = more enemies. The longer you wait, the higher the threat.\n- Defenses deal damage at high (H), medium (M), and low (L) altitude. Once an altitude is clear, its leftover damage spills over at 0.5x. Imported defenses are better, but the Government would rather you funded the domestic arms industry.\n- Shoot down every attacker before the wave's timer runs out, or the survivors destroy stock and equipment and cut production.\n- Every 10th wave is a boss wave. The front will not let you start it until your war contribution is high enough. Every war good sold adds to it, and every wave you repel makes war goods count (and earn) more. Repel wave 30 to win the war.\n- Air defense is sold on the War page at any time, even mid-wave.\n\nI will be advising from the basement.\n\nJohn Johnson",
     "repeatable": false
   },
   {
     "trigger": "confiscation",
     "sender": "Government of the Libra Federated States",
     "subject": "Notice of Patriotic Contribution",
-    "body": "Citizen-Enterprise,\n\nUnder the Wartime Logistics Act, a portion of your property has been reclassified as 'the State's'. This includes some of your air defense, which the front needs more than your roof does. Its value has been credited to your war contribution.\n\nNo action is required on your part. No action is possible on your part. A receipt will be issued after the war, subject to the outcome of the war.\n\nThe size of future contributions will reflect the State's opinion of you. Banks are, regrettably, harder to search.",
+    "body": "Citizen-Enterprise,\n\nUnder the Wartime Logistics Act, a portion of your property has been reclassified as 'the State's'. This includes some of your air defense. Its value has been credited to your war contribution.\n\nThe size of future contributions will reflect the State's opinion of you. Banks are, regrettably, harder to search.",
     "repeatable": true
   },
   {
     "trigger": "acquisition",
     "sender": "Corporate HQ",
     "subject": "Fwd: Re: Re: we appear to own a company",
-    "body": "Congratulations on your first acquisition. Legal confirms that we bought it on purpose.\n\nFor the avoidance of doubt:\n- Suppliers give the goods they make an income bonus. Goods without a supplier earn only the basic price.\n- Logistics companies bring their customers with them.\n- Media companies make people like us, at scale.\n\nMore companies come up for sale as research is completed. Staff of acquired companies have been told that nothing will change, which is the first thing that changed.\n\nCorporate HQ",
+    "body": "Congratulations on your first acquisition.\n\nMore companies come up for sale as research is completed. Staff of acquired companies have been told that nothing will change, which is the first thing that changed.\n\nCorporate HQ",
     "repeatable": false
   },
   {
     "trigger": "crash",
     "sender": "John Johnson, Senior Advisor",
-    "subject": "Our profits have been halved (by our own Government)",
-    "body": "Sanctions took effect this morning. Every sale now keeps about a third of the profit it made yesterday, and electronics and luxury imports may no longer be sold. The Government calls this 'shared sacrifice'. I checked, and we are the ones doing the sharing.\n\nHere is my advice, which you are free to ignore and be wrong:\n1. Food. People still eat during a war, and our foreign rivals are fleeing. Acquisitions now lists their food companies (Gourmond, Brunsvik) and their delivery networks (ParcelPro, Ozonix) at fire-sale prices. Then research Dynamic Goods Pricing in the Lab. Own every canned food supplier and finish the canned food research, and food becomes our best business.\n2. 'Creative compliance'. The Lab lists five steps, in order: find suppliers in neutral Pellucia and Vesk, re-export through Pellucia, pay through agents (our banks are cut off), move ownership offshore, and relabel what arrives. Each step wins back part of the income we lost. The Government knows, and has decided not to know, especially if some of what we import ends up in its own warehouses.\n3. The Government. Its opinion of us is now a number on every page, and unofficially a second currency: every acquisition needs its blessing, which costs opinion. Raise it with a patriotic contribution, or by supplying it from our stock once the Re-Export Corridor is running (both on the Business page). Some policies cost opinion while they are active. The lower it goes, the more it 'borrows' from us every 5 waves.\n\nJohn Johnson",
+    "subject": "OUR INCOME IS GONE",
+    "body": "OUR INCOME IS GONE. As it turns out, sanctions hurt.\n\nHere is my advice, which you are free to ignore and be wrong:\n1. Buy up essential goods (people can get by without buying phones, but try doing that with food), then crank up the prices.\n2. 'Creative compliance'. We do some secret squirrel business to get around the sanctions.\n3. The Government. It may be a little mad if we buy up most of the economy (bribe it with patriotic contributions).\n\nJohn Johnson",
     "repeatable": false
   },
   {
     "trigger": "collapse",
     "sender": "John Johnson, Senior Advisor",
     "subject": "The economy has collapsed (we are fine, for now)",
-    "body": "The ceasefire did what the war could not: it crashed the economy. Nobody needs body armor, the Government needs money, and we have money. You can see where this goes.\n\nI have started sleeping in the server room. It has a lock.\n\nJohn Johnson",
+    "body": "The ceasefire did what the war could not: it crashed the economy. I just want to point out that we have a lot of money, and the Government suddenly needs a lot of money to keep going.\n\nI have started sleeping in the server room.\n\nJohn Johnson",
     "repeatable": false
   },
   {
@@ -115,7 +115,7 @@
     "trigger": "pmc advice",
     "sender": "John Johnson, Senior Advisor",
     "subject": "Re: Notice of Intent (do not reply to it)",
-    "body": "They are coming for the companies. We can say no, but only with help. Before the Government arrives we need:\n1. The Private Security Charter (research). Our own army, with a mission statement.\n2. A bank, so the money is somewhere they can't reach.\n3. A media company, so the story is ours.\n4. A war contribution of 40000, so the generals remember whose drones they used.\n\nOne more thing: the more the Government likes us, the fewer troops it sends. Opinion is cheaper than tanks.\n\nThe War page has the checklist.\n\nJohn Johnson",
+    "body": "The Government wants to take our company away. I suggest we form a 'consulting agency' (I mean a Private Military Company). Before the Government arrives we need:\n1. The Private Security Charter (research). Our own army, with a mission statement.\n2. A bank, so the money is somewhere they can't reach.\n3. A media company, so the story is ours.\n4. A war contribution of 40000, so the generals remember whose drones they used.\n\nOne more thing: the more the Government likes us, the fewer troops it sends. Opinion is cheaper than tanks.\n\nThe War page has the checklist.\n\nJohn Johnson",
     "repeatable": false
   },
   {

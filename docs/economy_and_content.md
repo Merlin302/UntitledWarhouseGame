@@ -137,7 +137,7 @@ unlocks. Existing research keeps its place. Fit these around it.
 | Product Catalog | Business page (goods) | Peace |
 | Corporate Governance Handbook | Policies | Peace |
 | Mergers & Acquisitions Desk | Acquisitions | Peace |
-| Museum Sponsorship | Artifacts | Peace |
+| Folk Valley Sponsorship | Artifacts | Peace |
 | Corporate Retreat | Casino | Peace |
 | Operations Planning I-II | Tick speed 1.3 s, 1.1 s | Peace |
 | Operations Planning III-V | Tick speed 0.9, 0.7, 0.5 s | War |
