@@ -12259,7 +12259,7 @@ def affordable_keys(state: State) -> list[str]:
     keys = []
     for item_index, item in enumerate(state.buy_items):
         quantity = purchase_quantity(item, state.buy_amount)
-        if can_afford(item, quantity, state.money, state.goods_in_stock):
+        if can_afford(item, quantity, state.money):
             keys.append("item-" + str(item_index))
     for count in EXPEDITION_AMOUNTS:
         size = expedition_batch_size(state.owned_artifacts, count)
@@ -12268,12 +12268,14 @@ def affordable_keys(state: State) -> list[str]:
     return keys
 
 
-# A new game (Ŧ500, empty warehouse) can afford cheap items, but not an
-# expedition (it is Ŧ15 short).
+# A new game (Ŧ200) can afford cheap items, but not an expedition
+# (Ŧ500).
 assert_equal("item-0" in affordable_keys(make_new_state()), True)
 assert_equal("exped-1" in affordable_keys(make_new_state()), False)
 assert_equal("item-0" in affordable_keys(make_rich_state()), True)
 assert_equal("exped-1" in affordable_keys(make_rich_state()), True)
+# Exactly the price shown is enough, even with an empty warehouse.
+assert_equal("item-1" in affordable_keys(make_nearly_stranded_state()), True)
 
 
 def build_afford_marker(state: State) -> Span:
