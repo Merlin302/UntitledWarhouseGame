@@ -41,6 +41,10 @@ TICK_SPEED_LEVELS_MS = [BASE_TICK_MS, 1800, 1600, 1400, 1200, 1000]
 
 STARTING_MONEY = 200.0
 UNIT_COST = 15
+# If the warehouse is empty and money can't buy one unit, the supplier
+# sends this many units free, so the game can never get stuck
+# (run_emergency_restock). Purchases may spend every last coin.
+EMERGENCY_RESTOCK_UNITS = 1
 
 STARTING_MARKUP = 1.5
 MARKUP_STEP = 0.1
@@ -3720,11 +3724,12 @@ def make_broke_state() -> State:
 
 
 def make_nearly_stranded_state() -> State:
-    """Build a State where buying a courier would leave too little to stock.
+    """Build a State where buying a courier leaves too little to stock.
 
     Returns:
         A new-game State with an empty warehouse and 40 money (a courier
-        costs 30, which would leave less than one unit's cost).
+        costs 30, which leaves less than one unit's cost; the emergency
+        restock then keeps the game going).
     """
     state = make_new_state()
     state.money = 40.0
@@ -7669,28 +7674,6 @@ assert_equal(state_after_email_triggers(
     make_bailout_state()).inbox[0].key, EMAIL_BAILOUT_OFFER)
 
 
-def safe_money_required(cost: float, goods_in_stock: int) -> float:
-    """Calculate the money needed to safely pay for research or defenses.
-
-    Like money_required, it keeps enough money to restock an empty
-    warehouse, so research can never end the game.
-
-    Args:
-        cost: The research's price.
-        goods_in_stock: Units currently in the warehouse.
-
-    Returns:
-        The price, plus one unit's cost if the warehouse is empty.
-    """
-    if goods_in_stock == 0:
-        return cost + UNIT_COST
-    return cost
-
-
-assert_equal(safe_money_required(800.0, 5), 800.0)
-assert_equal(safe_money_required(800.0, 0), 800.0 + UNIT_COST)
-
-
 def is_valid_index(index: int, count: int) -> bool:
     """Check that a position from a Button really exists in a list.
 
@@ -7725,7 +7708,7 @@ def can_buy_research(state: State, research_index: int) -> bool:
     if not is_valid_index(research_index, len(state.research)):
         return False
     project = state.research[research_index]
-    required = safe_money_required(project.cost, state.goods_in_stock)
+    required = project.cost
     available = is_research_available(project, state.research,
                                       state.total_earned, state.game_phase)
     return available and required <= state.money
@@ -7753,7 +7736,7 @@ def can_buy_defense(state: State, defense_index: int) -> bool:
     if not is_valid_index(defense_index, len(state.defenses)):
         return False
     cost = state.defenses[defense_index].cost
-    required = safe_money_required(cost, state.goods_in_stock)
+    required = cost
     return is_wartime(state.game_phase) and required <= state.money
 
 
@@ -8386,13 +8369,12 @@ def can_buy_company(state: State, company_index: int) -> bool:
 
     Returns:
         True if it exists, is for sale, the Government's opinion covers
-        its opinion cost, and the player can afford it (keeping enough
-        money to restock an empty warehouse).
+        its opinion cost, and the player can afford it.
     """
     if not is_valid_index(company_index, len(state.companies)):
         return False
     company = state.companies[company_index]
-    required = safe_money_required(company.cost, state.goods_in_stock)
+    required = company.cost
     return (is_company_for_sale(company, state.companies, state.research,
                                 state.game_phase)
             and state.government_opinion >= company.opinion_cost
@@ -8649,31 +8631,6 @@ assert_equal(expedition_batch_cost(0, 0), 0.0)
 assert_equal(round(expedition_batch_cost(0, 2), 2), 1030.0)
 
 
-def expedition_money_required(expeditions_bought: int, count: int,
-                              goods_in_stock: int) -> float:
-    """Calculate the money needed to safely buy an expedition batch.
-
-    Like money_required, this stops the player spending the last of their
-    money with an empty warehouse, which would end the game.
-
-    Args:
-        expeditions_bought: Expeditions bought before this batch.
-        count: How many expeditions are in the batch.
-        goods_in_stock: Units currently in the warehouse.
-
-    Returns:
-        The batch price, plus one unit's cost if the warehouse is empty.
-    """
-    price = expedition_batch_cost(expeditions_bought, count)
-    if goods_in_stock == 0:
-        return price + UNIT_COST
-    return price
-
-
-assert_equal(expedition_money_required(0, 1, 5), 500.0)
-assert_equal(expedition_money_required(0, 1, 0), 500.0 + UNIT_COST)
-
-
 def can_afford_expedition(state: State, count: int) -> bool:
     """Check whether a whole expedition batch can be bought right now.
 
@@ -8684,13 +8641,13 @@ def can_afford_expedition(state: State, count: int) -> bool:
     Returns:
         True if the player has enough money for the batch.
     """
-    required = expedition_money_required(state.expeditions_bought, count,
-                                         state.goods_in_stock)
-    return required <= state.money
+    price = expedition_batch_cost(state.expeditions_bought, count)
+    return price <= state.money
 
 
-# A new game has 500 money and an empty warehouse, so it is 15 short.
+# A new game has Ŧ200; one expedition costs Ŧ500.
 assert_equal(can_afford_expedition(make_new_state(), 1), False)
+assert_equal(can_afford_expedition(make_rich_state(), 1), True)
 
 
 def total_rarity_weight() -> int:
@@ -9818,6 +9775,46 @@ def run_stocking(state: State) -> None:
     state.goods_stocked_last_tick = units
 
 
+def run_emergency_restock(state: State) -> None:
+    """Send free units when the company could never restock again.
+
+    With no goods and not enough money for one unit, nothing could be
+    stocked or sold ever again, so the supplier sends
+    EMERGENCY_RESTOCK_UNITS free. Selling them earns enough to restock.
+
+    Args:
+        state: The game state to update.
+    """
+    if (state.goods_in_stock == 0
+            and state.money < current_unit_cost(state)):
+        state.goods_in_stock = EMERGENCY_RESTOCK_UNITS
+
+
+def state_after_emergency_restock(money: float, stock: int) -> State:
+    """Run run_emergency_restock on a new State with some money and stock.
+
+    Args:
+        money: The money to start with.
+        stock: The goods in stock to start with.
+
+    Returns:
+        The State afterwards.
+    """
+    state = make_new_state()
+    state.money = money
+    state.goods_in_stock = stock
+    run_emergency_restock(state)
+    return state
+
+
+# Broke with an empty warehouse: one free unit arrives.
+assert_equal(state_after_emergency_restock(10.0, 0).goods_in_stock,
+             EMERGENCY_RESTOCK_UNITS)
+# Enough money to restock, or goods left: nothing is sent.
+assert_equal(state_after_emergency_restock(15.0, 0).goods_in_stock, 0)
+assert_equal(state_after_emergency_restock(0.0, 3).goods_in_stock, 3)
+
+
 def run_selling(state: State) -> None:
     """Sell goods to customers and collect the income.
 
@@ -9935,32 +9932,6 @@ assert_equal(batch_cost(make_test_item(EFFECT_STOCKING, 1, 0), 2),
              100.0 + 100.0 * COST_GROWTH)
 
 
-def money_required(item: BuyItem, quantity: int,
-                   goods_in_stock: int) -> float:
-    """Calculate the money needed to safely buy a batch.
-
-    With an empty warehouse, the player must keep enough money to stock one
-    unit. Otherwise nothing could be stocked or sold ever again.
-
-    Args:
-        item: The item being bought.
-        quantity: How many units to buy.
-        goods_in_stock: Units currently in the warehouse.
-
-    Returns:
-        The batch price, plus one unit's cost if the warehouse is empty.
-    """
-    if goods_in_stock == 0:
-        return batch_cost(item, quantity) + UNIT_COST
-    return batch_cost(item, quantity)
-
-
-assert_equal(money_required(make_test_item(EFFECT_STOCKING, 1, 0), 1, 3),
-             100.0)
-assert_equal(money_required(make_test_item(EFFECT_STOCKING, 1, 0), 1, 0),
-             100.0 + UNIT_COST)
-
-
 def is_sold_out(item: BuyItem) -> bool:
     """Check whether a one-time item has already been bought.
 
@@ -9978,32 +9949,27 @@ assert_equal(is_sold_out(make_one_time_item(1)), True)
 assert_equal(is_sold_out(make_test_item(EFFECT_STOCKING, 1, 4)), False)
 
 
-def can_afford(item: BuyItem, quantity: int, money: float,
-               goods_in_stock: int) -> bool:
+def can_afford(item: BuyItem, quantity: int, money: float) -> bool:
     """Check whether the full batch can be purchased right now.
 
     Args:
         item: The item being bought.
         quantity: How many units to buy.
         money: The money available to spend.
-        goods_in_stock: Units currently in the warehouse.
 
     Returns:
         True if the item is for sale and the whole batch is affordable.
     """
-    required = money_required(item, quantity, goods_in_stock)
-    return not is_sold_out(item) and required <= money
+    return not is_sold_out(item) and batch_cost(item, quantity) <= money
 
 
-assert_equal(can_afford(make_test_item(EFFECT_STOCKING, 1, 0), 1, 100.0, 5),
+assert_equal(can_afford(make_test_item(EFFECT_STOCKING, 1, 0), 1, 100.0),
              True)
-assert_equal(can_afford(make_test_item(EFFECT_STOCKING, 1, 0), 2, 100.0, 5),
+assert_equal(can_afford(make_test_item(EFFECT_STOCKING, 1, 0), 2, 100.0),
              False)
-assert_equal(can_afford(make_test_item(EFFECT_STOCKING, 1, 0), 1, 100.0, 0),
+assert_equal(can_afford(make_test_item(EFFECT_STOCKING, 1, 0), 1, 99.0),
              False)
-assert_equal(can_afford(make_test_item(EFFECT_STOCKING, 1, 0), 1, 115.0, 0),
-             True)
-assert_equal(can_afford(make_one_time_item(1), 1, 9999.0, 5), False)
+assert_equal(can_afford(make_one_time_item(1), 1, 9999.0), False)
 
 
 def is_item_visible(item: BuyItem, research: list[Research]) -> bool:
@@ -10386,31 +10352,22 @@ def current_bet(state: State, minutes: int) -> int:
 assert_equal(current_bet(make_new_state(), 15), MIN_BET)
 
 
-def can_place_bet(bet: int, money: float, goods_in_stock: int) -> bool:
-    """Check that a bet is positive, under the cap, and safe.
-
-    With an empty warehouse the player must also keep enough to stock one
-    unit, or nothing could be stocked or sold ever again.
+def can_place_bet(bet: int, money: float) -> bool:
+    """Check that a bet is positive and under the cap.
 
     Args:
         bet: The whole-number bet.
         money: The money available.
-        goods_in_stock: Units currently in the warehouse.
 
     Returns:
         True if the bet is allowed.
     """
-    if bet <= 0 or bet > money * CASINO_MAX_BET_FRACTION:
-        return False
-    return goods_in_stock > 0 or bet + UNIT_COST <= money
+    return 0 < bet <= money * CASINO_MAX_BET_FRACTION
 
 
-assert_equal(can_place_bet(0, 500.0, 5), False)
-assert_equal(can_place_bet(400, 500.0, 5), True)
-assert_equal(can_place_bet(401, 500.0, 5), False)
-# Within the 80% cap, but only 10 would be left for restocking.
-assert_equal(can_place_bet(40, 50.0, 0), False)
-assert_equal(can_place_bet(35, 50.0, 0), True)
+assert_equal(can_place_bet(0, 500.0), False)
+assert_equal(can_place_bet(400, 500.0), True)
+assert_equal(can_place_bet(401, 500.0), False)
 
 
 def card_name(card: int) -> str:
@@ -13781,7 +13738,7 @@ def bet_refusal(state: State, bet: int) -> str:
     """
     if is_casino_busy(state):
         return BUSY_MESSAGE
-    if not can_place_bet(bet, state.money, state.goods_in_stock):
+    if not can_place_bet(bet, state.money):
         return INVALID_BET_MESSAGE
     return ""
 
@@ -14978,13 +14935,10 @@ def can_make_contribution(state: State) -> bool:
         state: The current game state.
 
     Returns:
-        True if the opinion can still rise and the player can afford it
-        (keeping enough money to restock an empty warehouse).
+        True if the opinion can still rise and the player can afford it.
     """
     cost = contribution_cost(state.contributions_made)
-    return (state.government_opinion < MAX_OPINION
-            and safe_money_required(cost, state.goods_in_stock)
-            <= state.money)
+    return state.government_opinion < MAX_OPINION and cost <= state.money
 
 
 assert_equal(can_make_contribution(make_contribution_state()), True)
@@ -15577,7 +15531,7 @@ def buy_item(state: State, item_index: int) -> Page:
     item = state.buy_items[item_index]
     quantity = purchase_quantity(item, state.buy_amount)
     policies_before = policy_unlock_flags(state)
-    if can_afford(item, quantity, state.money, state.goods_in_stock):
+    if can_afford(item, quantity, state.money):
         state.money = state.money - batch_cost(item, quantity)
         item.owned = item.owned + quantity
         change_opinion(state, -foreign_purchase_opinion_loss(
@@ -15595,8 +15549,9 @@ assert_equal(buy_item(make_broke_state(), 1).state.money,
 # No item at that position: nothing changes.
 assert_equal(buy_item(make_new_state(), 99).state.money,
              make_new_state().money)
-assert_equal(buy_item(make_nearly_stranded_state(), 1).state.money,
-             make_nearly_stranded_state().money)
+# Spending down to Ŧ10 with an empty warehouse is allowed; the next tick's
+# run_emergency_restock sends a free unit.
+assert_equal(buy_item(make_nearly_stranded_state(), 1).state.money, 10.0)
 
 
 @route
@@ -15994,6 +15949,7 @@ def tick(state: State) -> Fragment:
     state.play_ms = state.play_ms + interval_ms
     run_strikes(state)
     run_stocking(state)
+    run_emergency_restock(state)
     run_government_supply(state)
     run_selling(state)
     state.peak_income = max(state.peak_income, state.income_last_tick)

@@ -223,6 +223,9 @@ Currency symbol: Ŧ.
    `current_sell_limit`); "Stockpile" fills the warehouse at full rate.
 2. Selling: units sold = the smallest of goods in stock, delivery capacity,
    and customer demand.
+   Purchases may spend every last coin: if the warehouse is empty and
+   money can't buy one unit, `run_emergency_restock` (after stocking)
+   sends `EMERGENCY_RESTOCK_UNITS` free, so the game can't get stuck.
 3. Customers vs satisfaction (overhaul phase 2): demand =
    `current_market_size` (customers: `MARKET_SIZE` + Marketing items +
    logistics acquisitions + research + `location_market_bonus`) x
