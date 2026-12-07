@@ -790,10 +790,11 @@ FRIENDLY_COUNTRY = "Union of Khamere"
 FOREIGN_MADE_TEXT = "🌍 Made in Khamere"
 
 # The war breaks out once income per tick reaches WAR_INCOME_THRESHOLD,
-# but never before WAR_EARLIEST_MS of play. The news warns
-# WAR_WARNING_MS ahead.
-WAR_INCOME_THRESHOLD = 300000.0
-WAR_EARLIEST_MS = 25 * 60 * 1000
+# but never before WAR_EARLIEST_MS of play, and at WAR_LATEST_MS of play
+# whatever the income. The news warns WAR_WARNING_MS ahead.
+WAR_INCOME_THRESHOLD = 100000.0
+WAR_EARLIEST_MS = 15 * 60 * 1000
+WAR_LATEST_MS = 25 * 60 * 1000
 WAR_WARNING_MS = 60000
 WAR_WARNING_NEWS = ("Troops mass on the border 'for an exercise'; "
                     + "officials promise nothing happens within the minute.")
@@ -946,16 +947,20 @@ ATTACKER_ROWS = [
 # the foreign
 # one is always better, but buying it lowers the Government's opinion by
 # OPINION_LOSS_PER_FOREIGN_DEFENSE, since the Government wants the money
-# to go to the domestic arms industry.
+# to go to the domestic arms industry. The cost is the first unit's
+# price: each unit owned makes the next one DEFENSE_COST_GROWTH times
+# dearer (defense_unit_cost), so a big bank balance can't simply buy
+# the war.
 DEFENSE_ROWS = [
-    ['FIM-333 "Skybolt" MANPADS', "🧍", 1500.0, 0.0, 8.0, 15.0, 2, False],
-    ["Starstruck-N6 HVM MANPADS", "🎯", 2000.0, 0.0, 11.0, 21.0, 0, True],
-    ["F-29 Block 28+ fighter", "🛫", 5000.0, 12.0, 12.0, 6.0, 0, False],
-    ["Hurricane Tranche 20 stealth fighter", "🦅", 6500.0, 17.0, 17.0,
+    ['FIM-333 "Skybolt" MANPADS', "🧍", 30000.0, 0.0, 8.0, 15.0, 2, False],
+    ["Starstruck-N6 HVM MANPADS", "🎯", 40000.0, 0.0, 11.0, 21.0, 0, True],
+    ["F-29 Block 28+ fighter", "🛫", 100000.0, 12.0, 12.0, 6.0, 0, False],
+    ["Hurricane Tranche 20 stealth fighter", "🦅", 130000.0, 17.0, 17.0,
      8.0, 0, True],
-    ['MIN-300 "Grumpy" SAM', "🗼", 8000.0, 40.0, 10.0, 0.0, 0, False],
-    ["SkyDome FSA Mk.19 SAM", "🛡️", 10000.0, 56.0, 14.0, 0.0, 0, True],
+    ['MIN-300 "Grumpy" SAM', "🗼", 160000.0, 40.0, 10.0, 0.0, 0, False],
+    ["SkyDome FSA Mk.19 SAM", "🛡️", 200000.0, 56.0, 14.0, 0.0, 0, True],
 ]
+DEFENSE_COST_GROWTH = 1.12
 OPINION_LOSS_PER_FOREIGN_DEFENSE = 2.0
 
 # What a failed wave costs: each surviving attacker destroys some stock,
@@ -1043,9 +1048,9 @@ CONFISCATION_BASE_FRACTION = 0.05
 CONFISCATION_OPINION_FRACTION = 0.25
 # The same confiscation also takes this fraction of each kind of air
 # defense (rounded down). The company is credited war goods sold for
-# them: this many per Ŧ1 of the equipment's price.
+# them: this many per Ŧ1 of the equipment's first-unit price.
 DEFENSE_CONFISCATION_FRACTION = 0.2
-CONTRIBUTION_PER_CONFISCATED_MONEY = 0.05
+CONTRIBUTION_PER_CONFISCATED_MONEY = 0.0025
 
 # ---------------------------------------------------------------------------
 # Emails: the inbox and its catalog of templates
@@ -1390,7 +1395,7 @@ FEATURE_ROWS = [
     [FEATURE_WAR, "the war", NO_REQUIREMENT, EMAIL_WAR],
 ]
 REVEAL_RESEARCH_EARNED = 1000.0
-FORESHADOW_MS = 20 * 60 * 1000
+FORESHADOW_MS = 10 * 60 * 1000
 # The Wave 31 lead-up: each row is ms after the ceasefire and the email
 # sent then. The last one lets the final wave start.
 FINALE_EMAIL_TIMES = [
@@ -2652,7 +2657,7 @@ class DefenseEquipment:
     Attributes:
         name: The equipment's display name.
         emoji: A placeholder picture.
-        cost: The price of one unit.
+        cost: The price of the first unit (see defense_unit_cost).
         dps_high: Damage per second against high altitude attackers.
         dps_medium: Damage per second against medium altitude attackers.
         dps_low: Damage per second against low altitude attackers.
@@ -3768,6 +3773,17 @@ def make_rich_early_state() -> State:
     return state
 
 
+def make_late_poor_state() -> State:
+    """Build a State with no income that has played until WAR_LATEST_MS.
+
+    Returns:
+        A new State with play_ms at WAR_LATEST_MS.
+    """
+    state = make_new_state()
+    state.play_ms = WAR_LATEST_MS
+    return state
+
+
 def make_war_imminent_state() -> State:
     """Build a peacetime State whose war warning runs out within 1000 ms.
 
@@ -4216,10 +4232,10 @@ def make_rich_war_state() -> State:
     """Build the war State with 10000 money and some stock.
 
     Returns:
-        A war State that can afford any air defense.
+        A war State with Ŧ1,000,000, which can afford any air defense.
     """
     state = make_war_state()
-    state.money = 10000.0
+    state.money = 1000000.0
     state.goods_in_stock = 10
     return state
 
@@ -4232,7 +4248,7 @@ def expected_after_buying_manpads() -> State:
     """
     state = make_rich_war_state()
     state.current_page = PAGE_WAR
-    state.money = 10000.0 - DEFENSE_ROWS[0][2]
+    state.money = 1000000.0 - DEFENSE_ROWS[0][2] * DEFENSE_COST_GROWTH ** 2
     state.defenses[0].owned = 3
     return state
 
@@ -7307,8 +7323,11 @@ def is_war_due(state: State) -> bool:
 
     Returns:
         True once income per tick reaches WAR_INCOME_THRESHOLD and at
-        least WAR_EARLIEST_MS have been played.
+        least WAR_EARLIEST_MS have been played, or once WAR_LATEST_MS
+        have been played, whatever the income.
     """
+    if state.play_ms >= WAR_LATEST_MS:
+        return True
     return (state.income_last_tick >= WAR_INCOME_THRESHOLD
             and state.play_ms >= WAR_EARLIEST_MS)
 
@@ -7317,6 +7336,8 @@ assert_equal(is_war_due(make_new_state()), False)
 assert_equal(is_war_due(make_war_due_state()), True)
 # Rich too early: no war yet.
 assert_equal(is_war_due(make_rich_early_state()), False)
+# Poor but late: the war comes anyway.
+assert_equal(is_war_due(make_late_poor_state()), True)
 
 
 def run_war_countdown(state: State, interval_ms: int) -> None:
@@ -7671,6 +7692,25 @@ assert_equal(can_buy_research(make_new_state(), 0), False)
 assert_equal(can_buy_research(make_research_state(), 99), False)
 
 
+def defense_unit_cost(defense: DefenseEquipment) -> float:
+    """Find the price of the next unit of one kind of air defense.
+
+    Args:
+        defense: The equipment.
+
+    Returns:
+        Its first-unit cost x DEFENSE_COST_GROWTH for each unit owned.
+    """
+    return defense.cost * DEFENSE_COST_GROWTH ** defense.owned
+
+
+assert_equal(defense_unit_cost(DefenseEquipment("S", "S", 100.0, 1.0, 1.0,
+                                                1.0, 0, False)), 100.0)
+assert_equal(round(defense_unit_cost(DefenseEquipment(
+    "S", "S", 100.0, 1.0, 1.0, 1.0, 2, False)), 2),
+    round(100.0 * DEFENSE_COST_GROWTH ** 2, 2))
+
+
 def can_buy_defense(state: State, defense_index: int) -> bool:
     """Check whether one unit of air defense can be bought right now.
 
@@ -7686,9 +7726,8 @@ def can_buy_defense(state: State, defense_index: int) -> bool:
     """
     if not is_valid_index(defense_index, len(state.defenses)):
         return False
-    cost = state.defenses[defense_index].cost
-    required = cost
-    return is_wartime(state.game_phase) and required <= state.money
+    cost = defense_unit_cost(state.defenses[defense_index])
+    return is_wartime(state.game_phase) and cost <= state.money
 
 
 assert_equal(can_buy_defense(make_rich_war_state(), 0), True)
@@ -11888,7 +11927,8 @@ def build_defense_row(defense: DefenseEquipment, defense_index: int) -> Div:
             Div(defense_origin_text(defense) + " · Each: "
                 + dps_text(defense.dps_high, defense.dps_medium,
                            defense.dps_low), classes="muted")),
-        Button("Buy for " + format_money(defense.cost), "buy_defense",
+        Button("Buy for " + format_money(defense_unit_cost(defense)),
+               "buy_defense",
                [Argument("defense_index", defense_index)]),
         classes="buy-row",
     )
@@ -14780,7 +14820,7 @@ def buy_defense(state: State, defense_index: int) -> Page:
     """
     if can_buy_defense(state, defense_index):
         defense = state.defenses[defense_index]
-        state.money = state.money - defense.cost
+        state.money = state.money - defense_unit_cost(defense)
         defense.owned = defense.owned + 1
         if defense.is_foreign:
             change_opinion(state, -OPINION_LOSS_PER_FOREIGN_DEFENSE)
@@ -15883,6 +15923,42 @@ assert_equal(debug_set_speed(make_new_state(), 3).content[0],
 assert_equal(debug_set_speed(make_new_state(), 99).state.speed_level, 0)
 
 
+def release_drafter_memory() -> int:
+    """Stop Drafter from piling up a copy of the game on every tick.
+
+    Even with its debug panel hidden, Drafter keeps a full copy of the
+    State and sends a description of the State and page to that panel
+    on every request, and never throws any of it away: hundreds of KB
+    per tick, until the browser runs out of memory and slows to a crawl.
+    The tick calls this first, so nothing builds up.
+
+    Returns:
+        How many debug panel listeners were removed (only the first
+        call in the browser finds one).
+    """
+    # ADVANCED: get_main_server() is Drafter's own server object. Its
+    # state.history list holds a copy of every State, and its event_bus
+    # sends every event to listeners (subscribers); the debug panel's
+    # listener is the method named "handle_server_event". getattr(x,
+    # name, "") reads an attribute by its name, or "" if it has none.
+    server = get_main_server()
+    server.state.history.clear()
+    removed = 0
+    for subscription in server.event_bus.subscribers.copy():
+        name = getattr(subscription.handler, "__name__", "")
+        if name == "handle_server_event":
+            server.event_bus.unsubscribe(subscription)
+            removed = removed + 1
+    return removed
+
+
+# The first call removes the debug panel's listener (in the browser);
+# after it, nothing is left to remove and no copies are kept.
+release_drafter_memory()
+assert_equal(release_drafter_memory(), 0)
+assert_equal(len(get_main_server().state.history), 0)
+
+
 @route
 def tick(state: State) -> Fragment:
     """Run one game tick and refresh only the live part of the page.
@@ -15898,6 +15974,7 @@ def tick(state: State) -> Fragment:
         A Fragment that replaces #live_numbers or, if the buttons or news
         changed, all of #live_area.
     """
+    release_drafter_memory()
     interval_ms = tick_interval(state)
     state.play_ms = state.play_ms + interval_ms
     run_strikes(state)

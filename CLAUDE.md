@@ -99,6 +99,14 @@ other than `@dataclass` and `@route`, try/except, generators, JavaScript.
 
 - Docs: https://drafter-edu.github.io/drafter/ — check the docs (especially
   the Components, Timers, Testing, and Deploy pages) instead of guessing APIs.
+- **Drafter's memory (`release_drafter_memory`, first line of `tick`):**
+  Drafter keeps a copy of the State after every request and sends each
+  State and page to its debug panel (built even when hidden), which
+  keeps them all, so memory grows by megabytes per tick and the game
+  slows and crashes after 20-30 minutes. The helper clears
+  `get_main_server().state.history` and unsubscribes the debug panel's
+  `handle_server_event` listener. Keep it as the tick's first call; the
+  debug panel shows nothing as a result (it is hidden anyway).
 - **The game tick:** use one Drafter `Clock` that calls a `tick` route. The
   tick route updates State and returns a `Fragment` targeting the stats area,
   so the page (and the clock) isn't re-rendered every tick. Per the docs:
@@ -457,9 +465,9 @@ by the constants and is tested below `calculate_income`
 
 **The War (phase W1 built: war economy):** `State.game_phase` goes
 peace -> war -> war_over (`PHASE_` constants). The war starts when
-income per tick (`max_income_per_tick`) reaches
-`WAR_INCOME_THRESHOLD`, but not before `WAR_EARLIEST_MS` of play
-(`is_war_due`). `run_war_countdown` (from `run_war_economy`) then posts
+last tick's income (`income_last_tick`) reaches
+`WAR_INCOME_THRESHOLD`, but not before `WAR_EARLIEST_MS` of play, and
+at `WAR_LATEST_MS` of play whatever the income (`is_war_due`). `run_war_countdown` (from `run_war_economy`) then posts
 `WAR_WARNING_NEWS` and counts `State.war_warning_ms_left` down from
 `WAR_WARNING_MS` (the "⚔️ War in" chip, `build_war_warning_chips`) before
 calling `start_war`, which posts headlines. The player's country,
@@ -546,7 +554,12 @@ made in the Union of Khamere, `FRIENDLY_COUNTRY` (green), with
 British-sounding names, labeled `FOREIGN_MADE_TEXT`, also on foreign buy
 items via `item_origin_text`): FIM-333 "Skybolt" / Starstruck-N6 HVM
 MANPADS, F-29 Block 28+ / Hurricane Tranche 20 fighters, MIN-300
-"Grumpy" / SkyDome FSA Mk.19 SAMs; 2 Skybolt MANPADS at the start. A wave lasts `wave_duration_ms(wave)`:
+"Grumpy" / SkyDome FSA Mk.19 SAMs; 2 Skybolt MANPADS at the start.
+`DefenseEquipment.cost` is the first unit's price: each unit owned
+makes the next `DEFENSE_COST_GROWTH` times dearer (`defense_unit_cost`,
+used by `can_buy_defense`, `buy_defense`, the shop, and the simulator),
+so savings can't simply buy the war. Confiscation values defenses at
+the first-unit price. A wave lasts `wave_duration_ms(wave)`:
 its era's `ERA_WAVE_DURATION_MS` (45/60/75 s) / `DEBUG_WAR_SPEED` (spawn
 timers are sped up too). `run_wave`: each altitude's damage hits the
 first living attacker there, leftovers carry over; once every attacker

@@ -19,7 +19,7 @@ because tick speed changes.
 | 15 | 1.3 s | 12,000 | 9,000 | Acquisitions, artifacts |
 | 20 | 1.1 s | 50,000 | 45,000 | Speed II, tier 4, war foreshadowing |
 | 25 | 1.1 s | 150,000 | 135,000 | Tier 5, casino |
-| 30 | 1.1 s | 400,000 | 360,000 | War starts (needs `WAR_INCOME_THRESHOLD` ≈ 300k/tick) |
+| 30 | 1.1 s | 400,000 | 360,000 | War starts at 15-25 min since 2026-12-07 (`WAR_INCOME_THRESHOLD` 100k/tick after `WAR_EARLIEST_MS`, or `WAR_LATEST_MS`); this row predates that |
 
 ### War (30-120 min)
 

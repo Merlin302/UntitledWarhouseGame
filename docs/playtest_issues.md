@@ -11,6 +11,7 @@ pass.
 
 | # | Found | Area | Issue | Status |
 |---|-------|------|-------|--------|
+| 44 | 2026-12-07, balance simulator | Pacing | The war is over in about 9 minutes in the simulator (target 60-90): waves are small (3 attackers at wave 1, about 13 by wave 20), a new wave can start as soon as the last one ends, and wartime income climbs from about Ŧ40k to Ŧ10M+ per tick within those minutes. The scripted player wins waves 1-20 owning 2-8 air defenses. Possible fixes: a minimum wait between waves, bigger waves, or more HP per wave. | open |
 | 1 | 2026-11-10, Research | Pacing | Early research appears too fast: the Business badge reached 3 within about 10 seconds of a new game. `unlock_at_earned` values in `RESEARCH_ROWS` are probably too low. | deferred |
 | 2 | 2026-11-10, Research (seen again in W2 and W3) | UI | Lost clicks, what remains after R4: a tick that redraws `#live_area` (a headline, a war phase or War badge change, or new research while on the Research page) can still swallow a click on the nav buttons, the Research page's buy buttons, or the Artifacts expedition buttons if it lands between mouse-down and mouse-up. Harmless (nothing happens; click again). **Don't worry about it during bug testing.** | won't fix |
 | 3 | 2026-11-11, W1 | Pacing | Threat meter pacing not tuned yet (`THREAT_PER_SECOND`, `THREAT_PER_WAR_UNIT`, `MAX_THREAT_PER_SECOND`). Intermissions are about 50 s at the base rate. | deferred |
@@ -51,6 +52,8 @@ pass.
 
 | # | Found | Area | Issue | Fix |
 |---|-------|------|-------|-----|
+| 42 | 2026-12-07, player reports | Performance | Heavy lag at high incomes and right after the war started, then crashes. Cause: Drafter (even with its debug panel hidden) kept a copy of the State after every tick and sent about 410 KB per tick to the hidden debug panel, which never threw any away; memory grew by megabytes per tick until the browser struggled (about the time the war starts). Game code itself takes under 1 ms per tick in peace and war. | `release_drafter_memory` in `tick`: memory and page size now stay flat |
+| 43 | 2026-12-07, player reports | Balance | The war started too late, and players could buy victory: air defense cost a flat Ŧ1,500-10,000 against Ŧ100k+ per tick. | War: `WAR_INCOME_THRESHOLD` 100k, `WAR_EARLIEST_MS` 15 min, new `WAR_LATEST_MS` 25 min, `FORESHADOW_MS` 10 min. Defense: prices x20, each unit `DEFENSE_COST_GROWTH` (1.12) dearer (`defense_unit_cost`); confiscation contribution per Ŧ divided by 20 to match |
 | 28 | 2026-12-03, overhaul 1 | Events | Events had no effect yet. Phase 2 added supply effects (`EVENT_ROWS` columns 8-9, `event_stocking_multiplier`, `current_unit_cost`) and the Stocking mode toggle. | overhaul 2 |
 | R1 | 2026-11-11, W1 | Business | Unsure whether goods selected before the war lose their bonus when sanctioned. Checked: `start_war` switches off every sanctioned goods type, so its bonus stops counting. A test was added (`make_veteran_electronics_state`). | 4278116 |
 | R2 | 2026-11-11, W2 | War | A failed dire wave reported "air defenses damaged" even when the 25% loss rounded down to 0 units. It now reports the real number lost. | 4278116 |

@@ -353,14 +353,15 @@ def buy_recommended_defenses(state: game.State) -> bool:
         best_index = -1
         best_value = 0.0
         for index, defense in enumerate(state.defenses):
-            value = defense_dps(defense, missing) / defense.cost
+            value = (defense_dps(defense, missing)
+                     / game.defense_unit_cost(defense))
             if not defense.is_foreign and value > best_value:
                 best_value = value
                 best_index = index
         if best_index == -1 or not game.can_buy_defense(state, best_index):
             return False
         defense = state.defenses[best_index]
-        state.money = state.money - defense.cost
+        state.money = state.money - game.defense_unit_cost(defense)
         defense.owned = defense.owned + 1
     return False
 
